@@ -136,6 +136,7 @@ export interface ReadingQuestion {
 export interface ReadingPassage {
   id: string;
   level: HskLevel;
+  standard?: HskStandard;
   category: string;
   titleZh: string;
   titlePinyin: string;

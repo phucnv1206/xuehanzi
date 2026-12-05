@@ -84,7 +84,7 @@ const TOUR_STEPS: TourStep[] = [
     targetSelector: '[data-tour="nav-reading"]',
     title: 'Luyện đọc phân cấp',
     description:
-      'Đọc 24 đoạn văn HSK 1–4, chạm vào từ để tra nghĩa nhanh và nghe đọc nối tiếp cả bài.',
+      'Đọc kho đoạn văn HSK 2.0 & 3.0 đa chủ đề, chạm vào từ để tra nghĩa nhanh và nghe đọc nối tiếp cả bài.',
     icon: BookOpenText,
   },
   {

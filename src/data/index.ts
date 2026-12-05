@@ -30,7 +30,31 @@ import { GRAMMAR_POINTS, getGrammarByLevel } from './grammar';
 import { SENTENCE_ORDER_ITEMS, getSentenceOrdersByLevel } from './sentenceOrders';
 import { SPECIAL_NOTES, getSpecialNotesForWord } from './specialNotes';
 import { DAILY_LIFE_THEMES, DAILY_LIFE_WORDS, getDailyLifeByTheme } from './dailyLifeVocab';
-import { READING_PASSAGES, getReadingByLevel, getReadingById } from './readingPassages';
+import { READING_PASSAGES as READING_HSK20_PASSAGES } from './readingPassages';
+import { READING_HSK30_1 } from './readingHsk30_1';
+import { READING_HSK30_2 } from './readingHsk30_2';
+import { READING_HSK30_3 } from './readingHsk30_3';
+import { READING_HSK30_4 } from './readingHsk30_4';
+
+export const READING_HSK30_PASSAGES: ReadingPassage[] = [
+  ...READING_HSK30_1,
+  ...READING_HSK30_2,
+  ...READING_HSK30_3,
+  ...READING_HSK30_4,
+];
+
+export const READING_PASSAGES: ReadingPassage[] = [
+  ...READING_HSK20_PASSAGES,
+  ...READING_HSK30_PASSAGES,
+];
+
+export function getReadingByLevel(level: HskLevel): ReadingPassage[] {
+  return READING_PASSAGES.filter((p) => p.level === level);
+}
+
+export function getReadingById(id: string): ReadingPassage | undefined {
+  return READING_PASSAGES.find((p) => p.id === id);
+}
 
 export {
   HSK1_WORDS,
@@ -56,9 +80,11 @@ export {
   DAILY_LIFE_THEMES,
   DAILY_LIFE_WORDS,
   getDailyLifeByTheme,
-  READING_PASSAGES,
-  getReadingByLevel,
-  getReadingById,
+  READING_HSK20_PASSAGES,
+  READING_HSK30_1,
+  READING_HSK30_2,
+  READING_HSK30_3,
+  READING_HSK30_4,
 };
 
 export const ALL_WORDS: VocabWord[] = [
