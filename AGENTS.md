@@ -18,7 +18,8 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
 |    paints <100ms offline -> mainWindow (show:false) reveals once BOTH        |
 |    'ready-to-show' & 'did-finish-load' fire (8s fallback) -> destroy splash  |
 |  - Privileged protocol: app://xuehanzi/  ---> serves dist/ (+ SPA fallback)  |
-|  - Preload IPC bridge: window.xuehanziUpdater -> GitHub Releases auto-update |
+|  - Preload IPC bridge: window.xuehanziUpdater -> app.asar (~6.4 MB) hot-upd |
+|    via original-fs + PS .bak rollback (or silent /S /D=<dir> fallback)       |
 |  - BrowserWindow 1280x820 (min 960x640), sandbox:true, contextIsolation:true |
 +--------------------------------------+---------------------------------------+
                                        | loads app://xuehanzi/index.html
@@ -29,7 +30,7 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
 |        ├── Sync localStorage auto-save ('xuehanzi_progress_v1') + cross-tab  |
 |        └── Layout (src/components/layout/Layout.tsx)                         |
 |              ├── Header (7 desktop tabs, streak, saved badge) + Mobile bar   |
-|              ├── UpdateBanner (silent check) + "XueHanzi vX.Y.Z" -> Modal    |
+|              ├── UpdateBanner + UpdateScreen + "XueHanzi vX.Y.Z" -> Modal    |
 |              └── Active Page (AppPage union):                                |
 |                   1. DashboardPage  (HSK 2.0 & 3.0 KPIs, SRS due, history)   |
 |                   2. VocabPage      (HSK 2.0 / HSK 3.0 / Daily Life, SRS)    |
@@ -74,7 +75,8 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
    - ALWAYS clear the target DOM container (`container.innerHTML = ''`) and guard async callbacks with a `let cancelled = false` cleanup flag inside `useEffect` to prevent duplicate SVGs under React 19 StrictMode.
    - Whenever new CJK chars are added to `src/data/charInfo.ts`, run `npm.cmd run bundle:hanzi` (also runs automatically during `prebuild`) so `public/hanzi-data/` stays synced.
 5. **Electron Packaging, Splash, Auto-Updater & Licensing Rules**:
-   - `package.json` `"build.files"` intentionally includes `"dist/**/*"`, `"electron/**/*"`, `"build/icon.png"`, `"LICENSE"`, and `"!node_modules/**/*"` with `"npmRebuild": false` because Vite bundles all frontend dependencies into `dist/` and `electron/{main.cjs,preload.cjs}` use ONLY Node/Electron built-ins (`fs`, `path`, `electron` — including `net.fetch` for the zero-dependency GitHub Releases updater). NEVER `require()` an npm package inside `electron/` unless you also update `"build.files"`.
+   - `package.json` `"build.files"` intentionally includes `"dist/**/*"`, `"electron/**/*"`, `"build/icon.png"`, `"LICENSE"`, and `"!node_modules/**/*"` with `"npmRebuild": false` because Vite bundles all frontend dependencies into `dist/` and `electron/{main.cjs,preload.cjs}` use ONLY Node/Electron built-ins (`fs`, `original-fs`, `path`, `electron` — including rate-limit-free `net.request` HEAD `redirect: 'manual'` & `net.fetch` for the zero-dependency GitHub Releases updater). NEVER `require()` an npm package inside `electron/` unless you also update `"build.files"`.
+   - **ASAR Hot-Update Rule (`original-fs`)**: Electron patches Node `fs` so `.asar` paths behave as read-only virtual filesystems (`fs.accessSync(..., W_OK)` throws `EACCES`). ALWAYS use Electron built-in `require('original-fs')` for real-disk `resources/app.asar` writability probes, `.asar` streaming, and magic-header validation (`04 00 00 00`), and preserve the detached PowerShell swap script's `.bak` rollback + auto-relaunch and silent `/S /D=<installDir>` installer fallback when `resources/` is non-writable (e.g. `Program Files`).
    - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC methods via `contextBridge.exposeInMainWorld('xuehanziUpdater', ...)`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
    - Keep `electron/splash.html` 100% self-contained offline (inline CSS/SVG, zero external fonts/URLs) so the splash paints in <100ms, and preserve `mainWindow` reveal synchronization (`ready-to-show` + `did-finish-load` + `8000ms` fallback) before `destroySplash()`.
    - Keep assisted NSIS installer settings (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `deleteAppDataOnUninstall: false`), `"electronLanguages": ["vi", "en-US", "zh-CN"]`, and `"compression": "maximum"` so users can pick any install path (default `%LOCALAPPDATA%\Programs\xuehanzi` without UAC, or elevated paths like `C:\Program Files\...`) while keeping `XueHanzi-Setup.exe` lean (~109 MB) with fast ~1–2s installed launches.
@@ -96,7 +98,7 @@ node scripts/validate_data.mjs  # Validate all datasets & 100% CJK coverage (mus
 npm.cmd run bundle:hanzi        # Copy all CJK stroke JSONs from hanzi-writer-data -> public/hanzi-data/
 npm.cmd run build               # prebuild (bundle:hanzi) -> tsc -b -> vite build (0 errors required)
 npm.cmd run electron:dev        # Launch Electron against app://xuehanzi/ (or $env:ELECTRON_DEV_URL)
-npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.exe -> copied to root XueHanzi-Setup.exe
+npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.exe -> root XueHanzi-Setup.exe + release/app-vX.Y.Z.asar
 ```
 
 > **Windows NSIS Installer Note**: `electron:build` builds the assisted NSIS installer `release/XueHanzi-Setup-v${version}.exe` and copies it to root `XueHanzi-Setup.exe` (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false` — lets users choose any install path, defaulting to `%LOCALAPPDATA%\Programs\xuehanzi\XueHanzi.exe` without UAC, creates Desktop + Start Menu shortcuts, and preserves `%APPDATA%\XueHanzi` across upgrades/uninstalls). Close any running `XueHanzi.exe` before upgrading locally (`Start-Process .\XueHanzi-Setup.exe -ArgumentList '/S' -Wait` for silent install to default path, or `/S /D=C:\Custom\Path`).
@@ -108,7 +110,7 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 | Path | Responsibility & Key Exports |
 | --- | --- |
 | `LICENSE`, `package.json`, `vite.config.ts` | MIT license + notices; build scripts, `electron-builder` config, `__APP_VERSION__` define, `manualChunks` (`vendor`, `hanzi-writer`, `icons`, `hsk-data`, `hsk30-data`, `hsk-charinfo`, `hsk-reading`). |
-| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → `mainWindow` (`ready-to-show` + `did-finish-load` + 8s fallback) handoff, `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, zero-dep GitHub Releases IPC updater (`updater:check`, `updater:download-and-install`, `updater:open-releases` via `net.fetch` → `phucnv1206/xuehanzi`), external link guard (`shell.openExternal`). |
+| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → `mainWindow` (`ready-to-show` + `did-finish-load` + 8s fallback) handoff, `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, zero-dep GitHub Releases IPC updater (`updater:check` via rate-limit-free `net.request` HEAD `redirect: 'manual'`, `updater:download-and-install` with `original-fs` `app-vX.Y.Z.asar` ~6.4 MB hot-update + detached PowerShell `.bak` rollback & relaunch + silent `/S /D=<installDir>` installer fallback, `updater:open-releases`), external link guard (`shell.openExternal`). |
 | `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater` (`checkForUpdate`, `downloadAndInstall`, `onDownloadProgress`, `openReleasesPage`; typed in `src/vite-env.d.ts`). |
 | `electron/splash.html` | Self-contained offline startup splash (`420×270`, `#FAF8F5` card, inline SVG `#C83E37` seal `学`, dynamic `?v=` version pill, animated progress bar, `"Đang khởi động..."`). |
 | `build/icon.{png,ico}` | 256×256 PNG + multi-res ICO (16..256px) cinnabar `#C83E37` seal with STKaiti `学`. |
@@ -121,7 +123,7 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 | `src/utils/tts.ts` | `speakChinese(text, rate?)`, `stopSpeaking()`, `isSpeechSupported()` (prefers `zh-CN` → `zh-TW` → `zh`, refreshes via `voiceschanged`). |
 | `src/utils/pinyin.ts` | `stripPinyinTones(pinyin)`, `numberedToToneMarks(input)`, `matchPinyin(userInput, targetPinyin, strictTones?)`. |
 | `src/data/index.ts` | Barrel exporting `HSK1_WORDS`..`HSK4_WORDS`, `ALL_WORDS`, `HSK30_1_WORDS`..`HSK30_4_WORDS`, `HSK30_ALL_WORDS`, `LESSONS`, `CHAR_INFO_MAP`, `GRAMMAR_POINTS`, `SENTENCE_ORDER_ITEMS`, `SPECIAL_NOTES`, `DAILY_LIFE_THEMES`, `DAILY_LIFE_WORDS`, `READING_PASSAGES`, plus helpers: `getWordsByLevel`, `getWordsByLesson`, `getHsk30WordsByLevel`, `getHsk30WordsByLesson`, `getHsk30LessonCount`, `getWordById` (handles `hsk*`, `hsk30-*`, and `life-*`!), `getLessonsByLevel`, `getCharInfo`, `getWordHanViet`, `getRadicalGroups` (deduped HSK 2.0 + 3.0), `getGrammarByLevel`, `getSentenceOrdersByLevel`, `getSpecialNotesForWord`, `getDailyLifeByTheme`, `getReadingByLevel`, `getReadingById`, `lookupWordByHanzi` (HSK 2.0/Daily-Life first, HSK 3.0 fallback). |
-| `src/components/layout/` | `Layout.tsx` (7-tab desktop/mobile shell + clickable `XueHanzi vX.Y.Z` badge + `UpdateBanner`), `UpdateBanner.tsx` (silent GitHub update check 2.5s after mount, compact non-intrusive card + download progress bar), `AboutLicenseModal.tsx` (version, manual "Kiểm tra cập nhật" button, GitHub repo link, MIT license text, open-source attributions, local privacy statement). |
+| `src/components/layout/` | `Layout.tsx` (7-tab desktop/mobile shell + clickable `XueHanzi vX.Y.Z` badge + `UpdateBanner` + `UpdateScreen`), `UpdateBanner.tsx` (silent GitHub update check 2.5s after mount, compact non-intrusive card launching `UpdateScreen`), `UpdateScreen.tsx` (dedicated full-window update overlay: `vX.Y.Z → vA.B.C`, progress bar + MB counter, 3-step live checklist, 100% data-safety banner, non-trapping error recovery), `AboutLicenseModal.tsx` (version, manual "Kiểm tra cập nhật" button, GitHub repo link, MIT license text, open-source attributions, local privacy statement). |
 | `src/pages/DashboardPage.tsx` | Overall HSK 2.0 & HSK 3.0 (Chuẩn mới) KPIs/bars, SRS due banner, Daily-Life/Reading/Grammar KPIs, quick actions, review queue, quiz history, reset progress. |
 | `src/pages/VocabPage.tsx` + `src/components/vocab/*` | 3-way switcher (`HSK 2.0 (1.200)` ↔ `HSK 3.0 Mới (3.181)` ↔ `Đời sống (120)`), `VocabListView`, `VocabFlashcardView` (SM-2 SRS buttons), `CharEtymologyPanel`, `SpecialNotesBox`, `StatusPills`. |
 | `src/pages/ReadingPage.tsx` + `src/components/reading/*` | `ReadingLibrary`, `ReadingRoom` (Pinyin/translation toggles, per-sentence eye peek, sequential TTS), `WordLookupCard`, `ReadingComprehension`, `readingHelpers.ts` (`segmentSentence`, `speakSentenceTracked`). |
@@ -208,12 +210,15 @@ interface StoredProgressData {
 2. Add any new field as optional/defaulted defensively in BOTH `createEmptyState()` AND `loadFromStorage()` (guarding with `Array.isArray(...)` or `typeof ... === 'object'`).
 3. Expose clean getters/mutators on `ProgressStoreValue` and ALWAYS update through `commit((prev) => ({ ...prev, ... }))` so synchronous save + cross-tab `storage` sync + `lastSavedAt` indicator work automatically.
 
-### Playbook 8: Versioning & Releasing a New `XueHanzi-Setup.exe` (Assisted NSIS Installer + Auto-Update)
-1. Bump `"version"` in `package.json` (e.g. `"1.1.0"`). Vite automatically injects `__APP_VERSION__` into the bottom-right `XueHanzi v1.1.0` badge (`Layout.tsx`) and `AboutLicenseModal.tsx`, `electron/main.cjs` passes `?v=${app.getVersion()}` to `electron/splash.html`, and `electron-builder` embeds it into installer metadata and `release/XueHanzi-Setup-v1.1.0.exe`.
+### Playbook 8: Versioning & Releasing a New `XueHanzi-Setup.exe` (Assisted NSIS + `app.asar` Hot-Update)
+1. Bump `"version"` in `package.json` (e.g. `"1.2.1"`). Vite automatically injects `__APP_VERSION__` into `Layout.tsx` and `AboutLicenseModal.tsx`, `electron/main.cjs` passes `?v=${app.getVersion()}` to `electron/splash.html`, and `electron-builder` embeds it into installer metadata, `release/XueHanzi-Setup-v1.2.1.exe`, and `release/app-v1.2.1.asar`.
 2. Close any running `XueHanzi.exe` window so Windows releases file locks during build/install.
-3. Run `node scripts/validate_data.mjs` → `npm.cmd run electron:build` (copies `release/XueHanzi-Setup-vX.Y.Z.exe` → root `XueHanzi-Setup.exe`).
+3. Run `node scripts/validate_data.mjs` → `npm.cmd run electron:build` (outputs `release/XueHanzi-Setup-vX.Y.Z.exe` → copied to root `XueHanzi-Setup.exe`, plus `release/app-vX.Y.Z.asar` ~6.4 MB for in-app hot-updates).
 4. Double-click `XueHanzi-Setup.exe` to run the interactive wizard with directory picker (or test silently via `Start-Process .\XueHanzi-Setup.exe -ArgumentList '/S' -Wait` → installs to `%LOCALAPPDATA%\Programs\xuehanzi\XueHanzi.exe`), updates Desktop & Start Menu shortcuts, and preserves `%APPDATA%\XueHanzi` (`deleteAppDataOnUninstall: false`).
-5. **Publishing an Auto-Update Release**: Push a GitHub Release tagged `vX.Y.Z` on `phucnv1206/xuehanzi` and attach `XueHanzi-Setup-vX.Y.Z.exe` (or `XueHanzi-Setup.exe`). Installed desktop clients automatically detect the newer semver via `updater:check`, download into `%TEMP%` with live progress, and launch the installer cleanly.
+5. **Publishing a GitHub Release (`vX.Y.Z` on `phucnv1206/xuehanzi`)**: Create a browser-friendly zip (`Compress-Archive release/XueHanzi-Setup-vX.Y.Z.exe release/XueHanzi-Setup-vX.Y.Z.zip -Force`) and upload ALL **3 assets** to the GitHub Release:
+   - `app-vX.Y.Z.asar` (~6.4 MB — primary fast in-app hot-update via `original-fs` + PowerShell `.bak` rollback swap & auto-relaunch)
+   - `XueHanzi-Setup-vX.Y.Z.exe` (full installer + automatic silent `/S /D=<installDir>` fallback when `resources/` is not writable)
+   - `XueHanzi-Setup-vX.Y.Z.zip` (browser-friendly download for fresh installs)
 
 ---
 

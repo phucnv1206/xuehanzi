@@ -15,6 +15,7 @@ import {
 interface AboutLicenseModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onStartUpdate?: (info: UpdateCheckResult) => void;
 }
 
 const GITHUB_REPO_URL = 'https://github.com/phucnv1206/xuehanzi';
@@ -72,16 +73,13 @@ const THIRD_PARTY_CREDITS: { name: string; role: string; license: string }[] = [
 export default function AboutLicenseModal({
   isOpen,
   onClose,
+  onStartUpdate,
 }: AboutLicenseModalProps) {
   const [showFullMit, setShowFullMit] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<UpdateCheckResult | null>(
     null,
   );
-  const [downloading, setDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] =
-    useState<UpdateProgressPayload | null>(null);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -94,23 +92,14 @@ export default function AboutLicenseModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    const updater = window.xuehanziUpdater;
-    if (!updater || !downloading) return;
-    return updater.onDownloadProgress((payload) => {
-      setDownloadProgress(payload);
-    });
-  }, [downloading]);
-
   if (!isOpen) return null;
 
   const hasDesktopUpdater = Boolean(window.xuehanziUpdater);
 
   const handleCheckUpdate = async () => {
     const updater = window.xuehanziUpdater;
-    if (!updater || checking || downloading) return;
+    if (!updater || checking) return;
     setChecking(true);
-    setDownloadError(null);
     try {
       const res = await updater.checkForUpdate();
       setCheckResult(res);
@@ -124,6 +113,9 @@ export default function AboutLicenseModal({
         downloadUrl: '',
         assetName: '',
         assetSize: 0,
+        asarUrl: '',
+        asarName: '',
+        canHotUpdate: false,
         error: 'Không thể kết nối máy chủ cập nhật (kiểm tra kết nối mạng).',
       });
     } finally {
@@ -131,30 +123,12 @@ export default function AboutLicenseModal({
     }
   };
 
-  const handleDownloadAndInstall = async () => {
-    const updater = window.xuehanziUpdater;
-    if (!updater || !checkResult || downloading) return;
-    if (!checkResult.downloadUrl) {
-      await updater.openReleasesPage(checkResult.releaseUrl);
-      return;
-    }
-
-    setDownloading(true);
-    setDownloadError(null);
-    setDownloadProgress({
-      percent: 0,
-      transferred: 0,
-      total: checkResult.assetSize,
-    });
-
-    const res = await updater.downloadAndInstall(
-      checkResult.downloadUrl,
-      checkResult.assetName,
-    );
-
-    if (!res.ok) {
-      setDownloading(false);
-      setDownloadError(res.error || 'Tải bản cập nhật thất bại.');
+  const handleTriggerUpdate = () => {
+    if (!checkResult) return;
+    if (onStartUpdate) {
+      onStartUpdate(checkResult);
+    } else if (window.xuehanziUpdater) {
+      window.xuehanziUpdater.openReleasesPage(checkResult.releaseUrl);
     }
   };
 
@@ -199,8 +173,8 @@ export default function AboutLicenseModal({
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">
-                XueHanzi (学汉字) — Ứng dụng học tiếng Trung HSK 1–4, Đời sống,
-                Luyện đọc &amp; Thư pháp Khải / Hành thư
+                XueHanzi (学汉字) — Ứng dụng học tiếng Trung HSK 2.0 &amp; 3.0,
+                Đời sống, Luyện đọc &amp; Thư pháp Khải / Hành thư
               </p>
             </div>
           </div>
@@ -232,7 +206,7 @@ export default function AboutLicenseModal({
               {hasDesktopUpdater && (
                 <button
                   type="button"
-                  disabled={checking || downloading}
+                  disabled={checking}
                   onClick={handleCheckUpdate}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-red-50 text-[#1C1917] hover:text-[#C83E37] border border-[#E7E2DA] hover:border-[#C83E37]/40 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                 >
@@ -246,7 +220,7 @@ export default function AboutLicenseModal({
               )}
             </div>
 
-            {checkResult && !downloading && (
+            {checkResult && (
               <div className="pt-1 border-t border-[#F0ECE6] flex flex-wrap items-center justify-between gap-2 text-xs">
                 {checkResult.status === 'up-to-date' && (
                   <span className="inline-flex items-center gap-1.5 text-[#15803D] font-medium">
@@ -262,11 +236,11 @@ export default function AboutLicenseModal({
                     </span>
                     <button
                       type="button"
-                      onClick={handleDownloadAndInstall}
+                      onClick={handleTriggerUpdate}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#C83E37] hover:bg-[#A9322C] text-white font-semibold transition-colors cursor-pointer"
                     >
                       <ArrowDownToLine className="w-3.5 h-3.5" />
-                      <span>Tải &amp; cập nhật</span>
+                      <span>Cập nhật</span>
                     </button>
                   </>
                 )}
@@ -286,38 +260,6 @@ export default function AboutLicenseModal({
                     </button>
                   </div>
                 )}
-              </div>
-            )}
-
-            {downloading && (
-              <div className="pt-1 border-t border-[#F0ECE6] space-y-1.5 text-xs">
-                <div className="flex items-center justify-between font-medium text-stone-600">
-                  <span>Đang tải bản cập nhật...</span>
-                  <span>{downloadProgress?.percent ?? 0}%</span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-[#F0ECE6] overflow-hidden">
-                  <div
-                    className="h-full bg-[#C83E37] transition-all duration-200"
-                    style={{ width: `${downloadProgress?.percent ?? 0}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {downloadError && (
-              <div className="pt-1 border-t border-[#F0ECE6] flex items-center justify-between gap-2 text-xs">
-                <span className="text-[#C83E37]">{downloadError}</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleOpenGitHub(
-                      checkResult?.releaseUrl || `${GITHUB_REPO_URL}/releases`,
-                    )
-                  }
-                  className="text-[#C83E37] font-semibold hover:underline shrink-0 cursor-pointer"
-                >
-                  Mở GitHub
-                </button>
               </div>
             )}
           </section>

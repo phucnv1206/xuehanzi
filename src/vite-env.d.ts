@@ -2,6 +2,9 @@
 
 declare const __APP_VERSION__: string;
 
+type UpdateStage = 'downloading' | 'applying' | 'restarting' | 'error';
+type UpdateMode = 'asar' | 'installer';
+
 interface UpdateCheckResult {
   status: 'available' | 'up-to-date' | 'error';
   currentVersion: string;
@@ -11,17 +14,33 @@ interface UpdateCheckResult {
   downloadUrl: string;
   assetName: string;
   assetSize: number;
+  asarUrl: string;
+  asarName: string;
+  asarSize?: number;
+  canHotUpdate: boolean;
   error?: string;
 }
 
 interface UpdateProgressPayload {
+  stage: UpdateStage;
+  mode: UpdateMode;
   percent: number;
   transferred: number;
   total: number;
+  message: string;
+}
+
+interface UpdateDownloadOptions {
+  downloadUrl: string;
+  assetName?: string;
+  asarUrl?: string;
+  asarName?: string;
+  latestVersion?: string;
 }
 
 interface UpdateDownloadResult {
   ok: boolean;
+  mode?: UpdateMode;
   filePath?: string;
   error?: string;
 }
@@ -29,8 +48,8 @@ interface UpdateDownloadResult {
 interface XueHanziUpdaterBridge {
   checkForUpdate: () => Promise<UpdateCheckResult>;
   downloadAndInstall: (
-    downloadUrl: string,
-    assetName?: string,
+    options: UpdateDownloadOptions | string,
+    legacyAssetName?: string,
   ) => Promise<UpdateDownloadResult>;
   onDownloadProgress: (
     callback: (payload: UpdateProgressPayload) => void,

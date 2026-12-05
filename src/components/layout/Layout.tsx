@@ -14,6 +14,7 @@ import type { AppPage } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
 import AboutLicenseModal from './AboutLicenseModal';
 import UpdateBanner from './UpdateBanner';
+import UpdateScreen from './UpdateScreen';
 
 interface LayoutProps {
   currentPage: AppPage;
@@ -79,6 +80,14 @@ export default function Layout({
   const { streakDays, lastSavedAt } = useProgressStore();
   const [showSavedBadge, setShowSavedBadge] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
+  const [activeUpdate, setActiveUpdate] = useState<UpdateCheckResult | null>(
+    null,
+  );
+
+  const handleStartUpdate = (info: UpdateCheckResult) => {
+    setShowAboutModal(false);
+    setActiveUpdate(info);
+  };
 
   useEffect(() => {
     if (!lastSavedAt) return;
@@ -195,11 +204,20 @@ export default function Layout({
         <span>XueHanzi v{__APP_VERSION__}</span>
       </button>
 
-      <UpdateBanner />
+      <UpdateBanner
+        onStartUpdate={handleStartUpdate}
+        isUpdating={Boolean(activeUpdate)}
+      />
 
       <AboutLicenseModal
         isOpen={showAboutModal}
         onClose={() => setShowAboutModal(false)}
+        onStartUpdate={handleStartUpdate}
+      />
+
+      <UpdateScreen
+        updateInfo={activeUpdate}
+        onClose={() => setActiveUpdate(null)}
       />
 
       {/* Mobile Bottom Navigation */}

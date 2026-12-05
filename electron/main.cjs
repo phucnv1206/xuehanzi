@@ -1,5 +1,13 @@
 const { app, BrowserWindow, ipcMain, net, protocol, shell } = require('electron');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const origFs = (() => {
+  try {
+    return require('original-fs');
+  } catch {
+    return fs;
+  }
+})();
 const path = require('node:path');
 
 const APP_SCHEME = 'app';
@@ -15,6 +23,7 @@ const GITHUB_LATEST_WEB = `${GITHUB_RELEASES_URL}/latest`;
 const GITHUB_LATEST_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
 const UPDATE_CHECK_TIMEOUT_MS = 8000;
 const API_ENRICH_TIMEOUT_MS = 3000;
+const MIN_VALID_ASAR_BYTES = 1_000_000;
 
 // Ensure consistent %APPDATA%\XueHanzi storage directory across installs/upgrades
 app.setName('XueHanzi');
@@ -69,6 +78,22 @@ function getIconPath() {
   const pngPath = path.join(app.getAppPath(), 'build', 'icon.png');
   if (fs.existsSync(pngPath)) return pngPath;
   return undefined;
+}
+
+function canHotUpdateNow() {
+  if (!app.isPackaged || process.platform !== 'win32') return false;
+  try {
+    const resourcesDir = process.resourcesPath;
+    const asarPath = path.join(resourcesDir, 'app.asar');
+    if (!origFs.existsSync(asarPath)) return false;
+    // Probe real Windows ACL writability on resourcesDir via unpatched original-fs
+    const probePath = path.join(resourcesDir, `.update-probe-${process.pid}`);
+    origFs.writeFileSync(probePath, '');
+    origFs.unlinkSync(probePath);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function parseSemver(raw) {
@@ -129,6 +154,16 @@ function sanitizeGithubUrl(rawUrl) {
     // Fallback below
   }
   return GITHUB_RELEASES_URL;
+}
+
+function escapePsSingleQuote(str) {
+  return String(str).replace(/'/g, "''");
+}
+
+function emitUpdateProgress(payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('updater:progress', payload);
+  }
 }
 
 function resolveGithubLatestRedirect(method, userAgent, timeoutMs) {
@@ -203,9 +238,165 @@ function resolveGithubLatestRedirect(method, userAgent, timeoutMs) {
   });
 }
 
+async function streamDownloadFile(url, destPath, mode, initialMessage) {
+  if (!isAllowedDownloadUrl(url)) {
+    return {
+      ok: false,
+      status: 0,
+      error: 'Liên kết tải xuống không hợp lệ hoặc không thuộc kho GitHub chính thức.',
+    };
+  }
+
+  let fileStream = null;
+  try {
+    const response = await net.fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      headers: {
+        'User-Agent': `XueHanzi/${app.getVersion()}`,
+        Accept: 'application/octet-stream',
+      },
+    });
+
+    if (!response.ok || !response.body) {
+      return {
+        ok: false,
+        status: response.status,
+        error: `Không thể tải gói cập nhật (HTTP ${response.status})`,
+      };
+    }
+
+    if (response.url && !isAllowedDownloadUrl(response.url)) {
+      return {
+        ok: false,
+        status: 0,
+        error: 'Máy chủ chuyển hướng tải xuống không được phép.',
+      };
+    }
+
+    const total = Number.parseInt(
+      response.headers.get('content-length') || '0',
+      10,
+    );
+    const totalBytes = Number.isFinite(total) && total > 0 ? total : 0;
+
+    fileStream = origFs.createWriteStream(destPath);
+    const reader = response.body.getReader();
+    let transferred = 0;
+    let lastEmitAt = 0;
+
+    const emit = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastEmitAt < 120) return;
+      lastEmitAt = now;
+      const percent =
+        totalBytes > 0
+          ? Math.min(100, Math.round((transferred / totalBytes) * 100))
+          : 0;
+      emitUpdateProgress({
+        stage: 'downloading',
+        mode,
+        percent,
+        transferred,
+        total: totalBytes,
+        message: initialMessage,
+      });
+    };
+
+    emit(true);
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength > 0) {
+        const buf = Buffer.from(value);
+        transferred += buf.byteLength;
+        if (!fileStream.write(buf)) {
+          await new Promise((resolve) => fileStream.once('drain', resolve));
+        }
+        emit(false);
+      }
+    }
+
+    await new Promise((resolve, reject) => {
+      fileStream.on('finish', resolve);
+      fileStream.on('error', reject);
+      fileStream.end();
+    });
+    fileStream = null;
+
+    const stat = await origFs.promises.stat(destPath);
+    emit(true);
+
+    return { ok: true, status: response.status, size: stat.size };
+  } catch (err) {
+    if (fileStream) {
+      try {
+        fileStream.destroy();
+      } catch {
+        // Ignore close error
+      }
+    }
+    try {
+      if (origFs.existsSync(destPath)) origFs.unlinkSync(destPath);
+    } catch {
+      // Ignore cleanup error
+    }
+    return {
+      ok: false,
+      status: 0,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+async function isValidAsarFile(filePath) {
+  try {
+    const stat = await origFs.promises.stat(filePath);
+    if (!stat || stat.size <= MIN_VALID_ASAR_BYTES) return false;
+    const fd = await origFs.promises.open(filePath, 'r');
+    try {
+      const header = Buffer.alloc(4);
+      const { bytesRead } = await fd.read(header, 0, 4, 0);
+      if (bytesRead < 4) return false;
+      // Valid Chromium/Electron ASAR pickle header starts with uint32 LE === 4
+      return header.readUInt32LE(0) === 4;
+    } finally {
+      await fd.close();
+    }
+  } catch {
+    return false;
+  }
+}
+
+function spawnDetachedPsScript(scriptPath, scriptContent) {
+  // Write UTF-8 with BOM so Windows PowerShell 5.1 reads accented paths cleanly
+  fs.writeFileSync(scriptPath, `\uFEFF${scriptContent}`, 'utf8');
+  const child = spawn(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-WindowStyle',
+      'Hidden',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
+      scriptPath,
+    ],
+    {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    },
+  );
+  child.unref();
+}
+
 function registerUpdaterIpc() {
   ipcMain.handle('updater:check', async () => {
     const currentVersion = app.getVersion();
+    const hotUpdateEligible = canHotUpdateNow();
 
     try {
       const userAgent = `XueHanzi/${currentVersion}`;
@@ -250,6 +441,10 @@ function registerUpdaterIpc() {
           downloadUrl: '',
           assetName: '',
           assetSize: 0,
+          asarUrl: '',
+          asarName: '',
+          asarSize: 0,
+          canHotUpdate: hotUpdateEligible,
         };
       }
 
@@ -266,6 +461,10 @@ function registerUpdaterIpc() {
           downloadUrl: '',
           assetName: '',
           assetSize: 0,
+          asarUrl: '',
+          asarName: '',
+          asarSize: 0,
+          canHotUpdate: hotUpdateEligible,
           error: `GitHub trả về mã lỗi ${result.statusCode}`,
         };
       }
@@ -281,6 +480,10 @@ function registerUpdaterIpc() {
           downloadUrl: '',
           assetName: '',
           assetSize: 0,
+          asarUrl: '',
+          asarName: '',
+          asarSize: 0,
+          canHotUpdate: hotUpdateEligible,
           error: 'Không xác định được phiên bản phát hành mới nhất.',
         };
       }
@@ -288,10 +491,14 @@ function registerUpdaterIpc() {
       const tagName = decodeURIComponent(tagMatch[1]);
       const latestVersion = tagName.replace(/^v/i, '');
       const releaseUrl = sanitizeGithubUrl(resolvedUrl);
+      const encodedTag = encodeURIComponent(tagName);
       let assetName = `XueHanzi-Setup-${tagName}.exe`;
-      let downloadUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${encodeURIComponent(tagName)}/${encodeURIComponent(assetName)}`;
+      let downloadUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${encodedTag}/${encodeURIComponent(assetName)}`;
+      let asarName = `app-${tagName}.asar`;
+      let asarUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${encodedTag}/${encodeURIComponent(asarName)}`;
       let releaseNotes = '';
       let assetSize = 0;
+      let asarSize = 0;
 
       const isNewer =
         Boolean(latestVersion) &&
@@ -339,9 +546,23 @@ function registerUpdaterIpc() {
                 assetSize = exeAsset.size;
               }
             }
+
+            const asarAsset = assets.find(
+              (a) =>
+                typeof a?.name === 'string' &&
+                a.name.toLowerCase().endsWith('.asar') &&
+                typeof a?.browser_download_url === 'string',
+            );
+            if (asarAsset) {
+              asarName = asarAsset.name;
+              asarUrl = asarAsset.browser_download_url;
+              if (typeof asarAsset.size === 'number') {
+                asarSize = asarAsset.size;
+              }
+            }
           }
         } catch {
-          // Silently fall back to direct releases/download URL when API is rate-limited
+          // Silently fall back to direct releases/download URLs when API is rate-limited
         } finally {
           clearTimeout(apiTimer);
         }
@@ -356,6 +577,10 @@ function registerUpdaterIpc() {
         downloadUrl: isNewer ? downloadUrl : '',
         assetName: isNewer ? assetName : '',
         assetSize: isNewer ? assetSize : 0,
+        asarUrl: isNewer ? asarUrl : '',
+        asarName: isNewer ? asarName : '',
+        asarSize: isNewer ? asarSize : 0,
+        canHotUpdate: hotUpdateEligible,
       };
     } catch (err) {
       const message =
@@ -373,6 +598,10 @@ function registerUpdaterIpc() {
         downloadUrl: '',
         assetName: '',
         assetSize: 0,
+        asarUrl: '',
+        asarName: '',
+        asarSize: 0,
+        canHotUpdate: hotUpdateEligible,
         error: message,
       };
     }
@@ -387,133 +616,242 @@ function registerUpdaterIpc() {
 
       const downloadUrl =
         typeof payload?.downloadUrl === 'string' ? payload.downloadUrl : '';
-      const rawName =
+      const rawExeName =
         typeof payload?.assetName === 'string' && payload.assetName.trim()
           ? payload.assetName.trim()
           : 'XueHanzi-Setup.exe';
+      const asarUrl =
+        typeof payload?.asarUrl === 'string' ? payload.asarUrl : '';
+      const rawAsarName =
+        typeof payload?.asarName === 'string' && payload.asarName.trim()
+          ? payload.asarName.trim()
+          : 'app-update.asar';
 
-      if (!isAllowedDownloadUrl(downloadUrl)) {
-        return {
-          ok: false,
-          error: 'Liên kết tải xuống không hợp lệ hoặc không thuộc kho GitHub chính thức.',
-        };
-      }
-
-      let safeName = path
-        .basename(rawName)
-        .replace(/[^a-zA-Z0-9._-]/g, '_');
-      if (!safeName.toLowerCase().endsWith('.exe')) {
-        safeName = `${safeName}.exe`;
-      }
-
-      const destPath = path.join(app.getPath('temp'), safeName);
       isDownloadingUpdate = true;
-      let fileStream = null;
 
       try {
-        const response = await net.fetch(downloadUrl, {
-          method: 'GET',
-          redirect: 'follow',
-          headers: {
-            'User-Agent': `XueHanzi/${app.getVersion()}`,
-            Accept: 'application/octet-stream',
-          },
-        });
-
-        if (!response.ok || !response.body) {
-          throw new Error(`Không thể tải tệp cài đặt (HTTP ${response.status})`);
-        }
-
-        if (response.url && !isAllowedDownloadUrl(response.url)) {
-          throw new Error('Máy chủ chuyển hướng tải xuống không được phép.');
-        }
-
-        const total = Number.parseInt(
-          response.headers.get('content-length') || '0',
-          10,
-        );
-        const totalBytes = Number.isFinite(total) && total > 0 ? total : 0;
-
-        fileStream = fs.createWriteStream(destPath);
-        const reader = response.body.getReader();
-        let transferred = 0;
-        let lastEmitAt = 0;
-
-        const emitProgress = (force = false) => {
-          const now = Date.now();
-          if (!force && now - lastEmitAt < 120) return;
-          lastEmitAt = now;
-          const percent =
-            totalBytes > 0
-              ? Math.min(100, Math.round((transferred / totalBytes) * 100))
-              : 0;
-          if (mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.webContents.send('updater:progress', {
-              percent,
-              transferred,
-              total: totalBytes,
-            });
+        // 1. Primary Path: Ultra-lightweight app.asar hot-update (~6.4 MB, ~2s, zero wizard!)
+        if (canHotUpdateNow() && asarUrl && isAllowedDownloadUrl(asarUrl)) {
+          let safeAsarName = path
+            .basename(rawAsarName)
+            .replace(/[^a-zA-Z0-9._-]/g, '_');
+          if (!safeAsarName.toLowerCase().endsWith('.asar')) {
+            safeAsarName = `${safeAsarName}.asar`;
           }
-        };
+          const tempAsarPath = path.join(app.getPath('temp'), safeAsarName);
 
-        emitProgress(true);
+          const dl = await streamDownloadFile(
+            asarUrl,
+            tempAsarPath,
+            'asar',
+            'Đang tải gói cập nhật nhanh...',
+          );
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value && value.byteLength > 0) {
-            const buf = Buffer.from(value);
-            transferred += buf.byteLength;
-            if (!fileStream.write(buf)) {
-              await new Promise((resolve) => fileStream.once('drain', resolve));
+          if (dl.ok) {
+            const validAsar = await isValidAsarFile(tempAsarPath);
+            if (validAsar) {
+              emitUpdateProgress({
+                stage: 'applying',
+                mode: 'asar',
+                percent: 100,
+                transferred: dl.size,
+                total: dl.size,
+                message:
+                  'Đang áp dụng bản cập nhật (bảo toàn 100% dữ liệu học)...',
+              });
+
+              const targetAsar = path.join(process.resourcesPath, 'app.asar');
+              const backupAsar = path.join(
+                process.resourcesPath,
+                'app.asar.bak',
+              );
+              const exePath = process.execPath;
+              const scriptPath = path.join(
+                app.getPath('temp'),
+                'xuehanzi-apply-update.ps1',
+              );
+
+              const psScript = `
+$ErrorActionPreference = 'Stop'
+$targetPid = ${process.pid}
+$tempAsar = '${escapePsSingleQuote(tempAsarPath)}'
+$targetAsar = '${escapePsSingleQuote(targetAsar)}'
+$backupAsar = '${escapePsSingleQuote(backupAsar)}'
+$exePath = '${escapePsSingleQuote(exePath)}'
+
+for ($i = 0; $i -lt 75; $i++) {
+  if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 200
+}
+Start-Sleep -Milliseconds 300
+
+$backedUp = $false
+try {
+  for ($attempt = 0; $attempt -lt 15; $attempt++) {
+    try {
+      if (Test-Path -LiteralPath $backupAsar) {
+        Remove-Item -LiteralPath $backupAsar -Force -ErrorAction SilentlyContinue
+      }
+      Move-Item -LiteralPath $targetAsar -Destination $backupAsar -Force
+      $backedUp = $true
+      break
+    } catch {
+      Start-Sleep -Milliseconds 300
+    }
+  }
+  if (-not $backedUp) { throw 'Could not back up existing app.asar' }
+
+  $moved = $false
+  for ($attempt = 0; $attempt -lt 15; $attempt++) {
+    try {
+      Move-Item -LiteralPath $tempAsar -Destination $targetAsar -Force
+      $moved = $true
+      break
+    } catch {
+      Start-Sleep -Milliseconds 300
+    }
+  }
+  if (-not $moved) { throw 'Could not move updated app.asar into place' }
+
+  Remove-Item -LiteralPath $backupAsar -Force -ErrorAction SilentlyContinue
+} catch {
+  if ($backedUp -and (Test-Path -LiteralPath $backupAsar) -and -not (Test-Path -LiteralPath $targetAsar)) {
+    try { Move-Item -LiteralPath $backupAsar -Destination $targetAsar -Force } catch {}
+  }
+  Remove-Item -LiteralPath $tempAsar -Force -ErrorAction SilentlyContinue
+}
+
+if (Test-Path -LiteralPath $exePath) {
+  Start-Process -FilePath $exePath
+}
+Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+`.trimStart();
+
+              spawnDetachedPsScript(scriptPath, psScript);
+
+              emitUpdateProgress({
+                stage: 'restarting',
+                mode: 'asar',
+                percent: 100,
+                transferred: dl.size,
+                total: dl.size,
+                message: 'Đang khởi động lại XueHanzi...',
+              });
+
+              setTimeout(() => {
+                app.quit();
+              }, 600);
+
+              return { ok: true, mode: 'asar', filePath: tempAsarPath };
             }
-            emitProgress(false);
+
+            // Invalid/corrupted ASAR downloaded -> clean up and fall back to installer
+            try {
+              if (origFs.existsSync(tempAsarPath)) {
+                origFs.unlinkSync(tempAsarPath);
+              }
+            } catch {
+              // Ignore cleanup error
+            }
           }
         }
 
-        await new Promise((resolve, reject) => {
-          fileStream.on('finish', resolve);
-          fileStream.on('error', reject);
-          fileStream.end();
+        // 2. Fallback Path: Silent in-place NSIS installer (/S /D=<installDir>)
+        if (!downloadUrl || !isAllowedDownloadUrl(downloadUrl)) {
+          throw new Error(
+            'Liên kết tải bộ cài đặt không hợp lệ hoặc không thuộc kho GitHub chính thức.',
+          );
+        }
+
+        let safeExeName = path
+          .basename(rawExeName)
+          .replace(/[^a-zA-Z0-9._-]/g, '_');
+        if (!safeExeName.toLowerCase().endsWith('.exe')) {
+          safeExeName = `${safeExeName}.exe`;
+        }
+        const tempExePath = path.join(app.getPath('temp'), safeExeName);
+
+        const dlExe = await streamDownloadFile(
+          downloadUrl,
+          tempExePath,
+          'installer',
+          'Đang tải bộ cài đặt bản mới...',
+        );
+
+        if (!dlExe.ok || !dlExe.size || dlExe.size <= 0) {
+          throw new Error(
+            dlExe.error || 'Không thể tải tệp cài đặt bản cập nhật.',
+          );
+        }
+
+        emitUpdateProgress({
+          stage: 'applying',
+          mode: 'installer',
+          percent: 100,
+          transferred: dlExe.size,
+          total: dlExe.size,
+          message:
+            'Đang cài đặt bản cập nhật mới (bảo toàn 100% dữ liệu học)...',
         });
-        fileStream = null;
 
-        const stat = await fs.promises.stat(destPath);
-        if (!stat || stat.size <= 0) {
-          throw new Error('Tệp cài đặt tải về bị rỗng.');
-        }
+        const exePath = process.execPath;
+        const installDir = path.dirname(exePath);
+        const scriptPath = path.join(
+          app.getPath('temp'),
+          'xuehanzi-install-update.ps1',
+        );
 
-        emitProgress(true);
+        const psInstallerScript = `
+$ErrorActionPreference = 'SilentlyContinue'
+$targetPid = ${process.pid}
+$installerPath = '${escapePsSingleQuote(tempExePath)}'
+$installDir = '${escapePsSingleQuote(installDir)}'
+$exePath = '${escapePsSingleQuote(exePath)}'
 
-        const openError = await shell.openPath(destPath);
-        if (openError) {
-          throw new Error(`Không thể mở trình cài đặt: ${openError}`);
-        }
+for ($i = 0; $i -lt 75; $i++) {
+  if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) { break }
+  Start-Sleep -Milliseconds 200
+}
+Start-Sleep -Milliseconds 300
+
+if (Test-Path -LiteralPath $installerPath) {
+  Start-Process -FilePath $installerPath -ArgumentList "/S /D=$installDir" -Wait
+  Remove-Item -LiteralPath $installerPath -Force -ErrorAction SilentlyContinue
+}
+
+if (Test-Path -LiteralPath $exePath) {
+  Start-Process -FilePath $exePath
+}
+Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+`.trimStart();
+
+        spawnDetachedPsScript(scriptPath, psInstallerScript);
+
+        emitUpdateProgress({
+          stage: 'restarting',
+          mode: 'installer',
+          percent: 100,
+          transferred: dlExe.size,
+          total: dlExe.size,
+          message: 'Đang khởi động lại XueHanzi...',
+        });
 
         setTimeout(() => {
           app.quit();
         }, 600);
 
-        return { ok: true, filePath: destPath };
+        return { ok: true, mode: 'installer', filePath: tempExePath };
       } catch (err) {
-        if (fileStream) {
-          try {
-            fileStream.destroy();
-          } catch {
-            // Ignore close error
-          }
-        }
-        try {
-          if (fs.existsSync(destPath)) {
-            fs.unlinkSync(destPath);
-          }
-        } catch {
-          // Ignore cleanup error
-        }
-        return {
-          ok: false,
-          error: err instanceof Error ? err.message : String(err),
-        };
+        const message = err instanceof Error ? err.message : String(err);
+        emitUpdateProgress({
+          stage: 'error',
+          mode: canHotUpdateNow() ? 'asar' : 'installer',
+          percent: 0,
+          transferred: 0,
+          total: 0,
+          message,
+        });
+        return { ok: false, error: message };
       } finally {
         isDownloadingUpdate = false;
       }

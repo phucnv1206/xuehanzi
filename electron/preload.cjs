@@ -2,11 +2,13 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('xuehanziUpdater', {
   checkForUpdate: () => ipcRenderer.invoke('updater:check'),
-  downloadAndInstall: (downloadUrl, assetName) =>
-    ipcRenderer.invoke('updater:download-and-install', {
-      downloadUrl,
-      assetName,
-    }),
+  downloadAndInstall: (optionsOrUrl, legacyAssetName) => {
+    const payload =
+      typeof optionsOrUrl === 'string'
+        ? { downloadUrl: optionsOrUrl, assetName: legacyAssetName }
+        : optionsOrUrl || {};
+    return ipcRenderer.invoke('updater:download-and-install', payload);
+  },
   onDownloadProgress: (callback) => {
     if (typeof callback !== 'function') {
       return () => {};
