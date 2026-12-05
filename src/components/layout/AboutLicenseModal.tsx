@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Scale,
   ShieldCheck,
+  User,
   X,
 } from 'lucide-react';
 
@@ -191,17 +192,28 @@ export default function AboutLicenseModal({
 
         {/* Scrollable Body */}
         <div className="p-6 overflow-y-auto space-y-4 text-sm">
-          {/* Update & GitHub Section */}
+          {/* Developer, Update & GitHub Section */}
           <section className="rounded-2xl bg-white border border-[#E7E2DA] p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#F0ECE6] text-xs">
+              <div className="inline-flex items-center gap-1.5 text-stone-600">
+                <User className="w-3.5 h-3.5 text-[#C83E37]" />
+                <span>Người phát triển:</span>
+                <strong className="font-bold text-[#1C1917]">phucnv126</strong>
+              </div>
               <button
                 type="button"
                 onClick={() => handleOpenGitHub(GITHUB_REPO_URL)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 hover:text-[#C83E37] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 font-semibold text-stone-700 hover:text-[#C83E37] transition-colors cursor-pointer"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>github.com/phucnv1206/xuehanzi</span>
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-stone-500">
+                Phiên bản hiện tại: <strong className="text-[#1C1917]">v{__APP_VERSION__}</strong>
+              </span>
 
               {hasDesktopUpdater && (
                 <button
@@ -358,7 +370,7 @@ export default function AboutLicenseModal({
         {/* Footer */}
         <div className="px-6 py-3.5 bg-[#FAF8F5] border-t border-[#E7E2DA] flex items-center justify-between gap-3">
           <span className="text-[11px] text-stone-500">
-            Copyright © 2026 XueHanzi Contributors
+            Copyright © 2026 phucnv126 · XueHanzi Contributors
           </span>
           <button
             type="button"
