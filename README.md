@@ -90,6 +90,27 @@ Xem chi tiết kiến trúc, các quy tắc bảo toàn dữ liệu và hướng
 
 ---
 
+## Đóng góp (Contributing)
+
+Rất hoan nghênh mọi đóng góp về tính năng, sửa lỗi, từ vựng, bài đọc hiểu hoặc cải tiến giao diện!
+
+1. **Fork** repository này về tài khoản GitHub của bạn (hoặc tạo nhánh mới nếu là Collaborator).
+2. Tạo nhánh riêng cho thay đổi của bạn:
+   ```bash
+   git checkout -b feat/ten-tinh-nang
+   ```
+3. Thực hiện chỉnh sửa (tuân thủ các quy tắc bảo toàn dữ liệu trong **[AGENTS.md](./AGENTS.md)**).
+4. Kiểm tra bắt buộc trước khi gửi PR (cả hai lệnh phải trả về **0 lỗi**):
+   ```bash
+   node scripts/validate_data.mjs
+   npm run build
+   ```
+5. Push nhánh lên GitHub và mở **Pull Request (PR)** về nhánh `main` kèm mô tả ngắn gọn nội dung thay đổi (và ảnh chụp màn hình nếu có sửa giao diện).
+
+> **Lưu ý:** Không tự ý đổi phiên bản trong `package.json`, không đổi khóa lưu dữ liệu (`xuehanzi_progress_v1`) hoặc cấu hình Auto-Updater trong PR đóng góp cho dự án gốc.
+
+---
+
 ## Lưu ý khi Fork & phát triển nhánh riêng
 
 Dự án phát hành theo giấy phép **MIT**, bạn hoàn toàn có thể fork và tùy biến theo hướng riêng. Trước khi build phát hành phiên bản của bạn, hãy đổi lại các định danh sau để không xung đột dữ liệu hoặc tự cập nhật nhầm từ repo gốc:
