@@ -1,4 +1,4 @@
-import { ALL_WORDS, DAILY_LIFE_WORDS } from '../data';
+import { DAILY_LIFE_WORDS, HSK30_ALL_WORDS } from '../data';
 import type { TrayDailyWord, WordProgress } from '../types';
 
 const DAILY_TRAY_STORAGE_KEY = 'xuehanzi_daily10_v1';
@@ -16,7 +16,7 @@ interface StoredDailySelection {
 }
 
 const CANDIDATE_POOL: CandidateWord[] = [
-  ...ALL_WORDS.map((w) => ({
+  ...HSK30_ALL_WORDS.map((w) => ({
     id: w.id,
     hanzi: w.hanzi,
     pinyin: w.pinyin,

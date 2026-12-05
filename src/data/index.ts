@@ -5,8 +5,6 @@ import type {
   DailyLifeWord,
   GrammarPoint,
   HskLevel,
-  HskStandard,
-  LessonMeta,
   RadicalGroup,
   ReadingPassage,
   ReadingQuestion,
@@ -16,36 +14,25 @@ import type {
   SpecialWordNote,
   VocabWord,
 } from '../types';
-import { HSK1_WORDS } from './hsk1';
-import { HSK2_WORDS } from './hsk2';
-import { HSK3_WORDS } from './hsk3';
-import { HSK4_WORDS } from './hsk4';
 import { HSK30_1_WORDS } from './hsk30_1';
 import { HSK30_2_WORDS } from './hsk30_2';
 import { HSK30_3_WORDS } from './hsk30_3';
 import { HSK30_4_WORDS } from './hsk30_4';
-import { LESSONS, getLessonsByLevel } from './lessons';
 import { CHAR_INFO_MAP, getCharInfo, getWordHanViet, getRadicalGroups } from './charInfo';
 import { GRAMMAR_POINTS, getGrammarByLevel } from './grammar';
 import { SENTENCE_ORDER_ITEMS, getSentenceOrdersByLevel } from './sentenceOrders';
 import { SPECIAL_NOTES, getSpecialNotesForWord } from './specialNotes';
 import { DAILY_LIFE_THEMES, DAILY_LIFE_WORDS, getDailyLifeByTheme } from './dailyLifeVocab';
-import { READING_PASSAGES as READING_HSK20_PASSAGES } from './readingPassages';
 import { READING_HSK30_1 } from './readingHsk30_1';
 import { READING_HSK30_2 } from './readingHsk30_2';
 import { READING_HSK30_3 } from './readingHsk30_3';
 import { READING_HSK30_4 } from './readingHsk30_4';
 
-export const READING_HSK30_PASSAGES: ReadingPassage[] = [
+export const READING_PASSAGES: ReadingPassage[] = [
   ...READING_HSK30_1,
   ...READING_HSK30_2,
   ...READING_HSK30_3,
   ...READING_HSK30_4,
-];
-
-export const READING_PASSAGES: ReadingPassage[] = [
-  ...READING_HSK20_PASSAGES,
-  ...READING_HSK30_PASSAGES,
 ];
 
 export function getReadingByLevel(level: HskLevel): ReadingPassage[] {
@@ -57,16 +44,10 @@ export function getReadingById(id: string): ReadingPassage | undefined {
 }
 
 export {
-  HSK1_WORDS,
-  HSK2_WORDS,
-  HSK3_WORDS,
-  HSK4_WORDS,
   HSK30_1_WORDS,
   HSK30_2_WORDS,
   HSK30_3_WORDS,
   HSK30_4_WORDS,
-  LESSONS,
-  getLessonsByLevel,
   CHAR_INFO_MAP,
   getCharInfo,
   getWordHanViet,
@@ -80,19 +61,11 @@ export {
   DAILY_LIFE_THEMES,
   DAILY_LIFE_WORDS,
   getDailyLifeByTheme,
-  READING_HSK20_PASSAGES,
   READING_HSK30_1,
   READING_HSK30_2,
   READING_HSK30_3,
   READING_HSK30_4,
 };
-
-export const ALL_WORDS: VocabWord[] = [
-  ...HSK1_WORDS,
-  ...HSK2_WORDS,
-  ...HSK3_WORDS,
-  ...HSK4_WORDS,
-];
 
 export const HSK30_ALL_WORDS: VocabWord[] = [
   ...HSK30_1_WORDS,
@@ -101,23 +74,12 @@ export const HSK30_ALL_WORDS: VocabWord[] = [
   ...HSK30_4_WORDS,
 ];
 
-const WORDS_BY_LEVEL: Record<HskLevel, VocabWord[]> = {
-  1: HSK1_WORDS,
-  2: HSK2_WORDS,
-  3: HSK3_WORDS,
-  4: HSK4_WORDS,
-};
-
 const HSK30_WORDS_BY_LEVEL: Record<HskLevel, VocabWord[]> = {
   1: HSK30_1_WORDS,
   2: HSK30_2_WORDS,
   3: HSK30_3_WORDS,
   4: HSK30_4_WORDS,
 };
-
-const WORD_BY_ID: Map<string, VocabWord> = new Map(
-  ALL_WORDS.map((word) => [word.id, word]),
-);
 
 const HSK30_WORD_BY_ID: Map<string, VocabWord> = new Map(
   HSK30_ALL_WORDS.map((word) => [word.id, word]),
@@ -140,8 +102,8 @@ export interface LookupWordResult {
 
 const LOOKUP_BY_HANZI: Map<string, LookupWordResult> = new Map();
 
-// 1. Populate HSK 2.0 words first
-for (const w of ALL_WORDS) {
+// 1. Populate HSK 3.0 words first
+for (const w of HSK30_ALL_WORDS) {
   if (!LOOKUP_BY_HANZI.has(w.hanzi)) {
     LOOKUP_BY_HANZI.set(w.hanzi, {
       id: w.id,
@@ -178,29 +140,6 @@ for (const d of DAILY_LIFE_WORDS) {
   }
 }
 
-// 3. Fallback to HSK 3.0 words without overwriting HSK 2.0 / Daily-Life entries
-for (const w of HSK30_ALL_WORDS) {
-  if (!LOOKUP_BY_HANZI.has(w.hanzi)) {
-    LOOKUP_BY_HANZI.set(w.hanzi, {
-      id: w.id,
-      hanzi: w.hanzi,
-      pinyin: w.pinyin,
-      meaningVi: w.meaningVi,
-      pos: w.pos,
-      level: w.level,
-      isDailyLife: false,
-    });
-  }
-}
-
-export function getWordsByLevel(level: HskLevel): VocabWord[] {
-  return WORDS_BY_LEVEL[level] ?? [];
-}
-
-export function getWordsByLesson(level: HskLevel, lesson: number): VocabWord[] {
-  return getWordsByLevel(level).filter((w) => w.lesson === lesson);
-}
-
 export function getHsk30WordsByLevel(level: HskLevel): VocabWord[] {
   return HSK30_WORDS_BY_LEVEL[level] ?? [];
 }
@@ -216,9 +155,6 @@ export function getHsk30LessonCount(level: HskLevel): number {
 }
 
 export function getWordById(id: string): VocabWord | undefined {
-  const hsk = WORD_BY_ID.get(id);
-  if (hsk) return hsk;
-
   const hsk30 = HSK30_WORD_BY_ID.get(id);
   if (hsk30) return hsk30;
 
@@ -252,8 +188,6 @@ export type {
   DailyLifeWord,
   GrammarPoint,
   HskLevel,
-  HskStandard,
-  LessonMeta,
   RadicalGroup,
   ReadingPassage,
   ReadingQuestion,

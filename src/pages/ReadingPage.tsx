@@ -4,7 +4,6 @@ import { READING_PASSAGES } from '../data';
 import { useProgressStore } from '../store/useProgressStore';
 import { stopSpeaking } from '../utils/tts';
 import ReadingLibrary, {
-  type ReadingStandardFilter,
   type ReadStatusFilter,
 } from '../components/reading/ReadingLibrary';
 import ReadingRoom from '../components/reading/ReadingRoom';
@@ -19,17 +18,10 @@ export default function ReadingPage({
   const { readPassageIds, isPassageRead } = useProgressStore();
 
   const [activePassageId, setActivePassageId] = useState<string | null>(null);
-  const [standardFilter, setStandardFilter] =
-    useState<ReadingStandardFilter>('all');
   const [levelFilter, setLevelFilter] = useState<HskLevel | 'all'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('Tất cả');
   const [readFilter, setReadFilter] = useState<ReadStatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-
-  const handleChangeStandardFilter = (std: ReadingStandardFilter) => {
-    setStandardFilter(std);
-    setCategoryFilter('Tất cả');
-  };
 
   useEffect(() => {
     return () => {
@@ -72,12 +64,10 @@ export default function ReadingPage({
           passages={READING_PASSAGES}
           readPassageIds={readPassageIds}
           isPassageRead={isPassageRead}
-          standardFilter={standardFilter}
           levelFilter={levelFilter}
           categoryFilter={categoryFilter}
           readFilter={readFilter}
           searchQuery={searchQuery}
-          onChangeStandardFilter={handleChangeStandardFilter}
           onChangeLevelFilter={setLevelFilter}
           onChangeCategoryFilter={setCategoryFilter}
           onChangeReadFilter={setReadFilter}

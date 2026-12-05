@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { HskLevel, QuizMode, SentenceOrderItem, VocabWord, WordStatus } from '../../types';
-import { getHsk30LessonCount, getLessonsByLevel } from '../../data';
+import { getHsk30LessonCount } from '../../data';
 import {
   QUIZ_MODE_LIST,
   QUIZ_MODE_MAP,
@@ -30,7 +30,6 @@ import {
 interface QuizSetupProps {
   config: QuizConfig;
   onChangeConfig: (next: QuizConfig) => void;
-  hskWords: readonly VocabWord[];
   hsk30Words: readonly VocabWord[];
   dailyLifeWords: readonly VocabWord[];
   allCombinedWords: readonly VocabWord[];
@@ -76,7 +75,6 @@ function ModeIcon({ mode, className }: { mode: QuizMode; className?: string }) {
 export default function QuizSetup({
   config,
   onChangeConfig,
-  hskWords,
   hsk30Words,
   dailyLifeWords,
   allCombinedWords,
@@ -88,11 +86,10 @@ export default function QuizSetup({
   const isSentenceOrderMode = config.mode === 'sentence-order';
 
   const activeSourceWords = useMemo(() => {
-    if (config.vocabSource === 'hsk30') return hsk30Words;
     if (config.vocabSource === 'daily-life') return dailyLifeWords;
     if (config.vocabSource === 'all') return allCombinedWords;
-    return hskWords;
-  }, [config.vocabSource, hskWords, hsk30Words, dailyLifeWords, allCombinedWords]);
+    return hsk30Words;
+  }, [config.vocabSource, hsk30Words, dailyLifeWords, allCombinedWords]);
 
   const levelWordCounts = useMemo(() => {
     const counts: Record<HskLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -110,17 +107,12 @@ export default function QuizSetup({
     return counts;
   }, [sentenceOrderItems]);
 
-  const lessonsForSingleLevel = useMemo(() => {
-    if (config.levels.length !== 1 || config.vocabSource !== 'hsk') return [];
-    return getLessonsByLevel(config.levels[0]);
-  }, [config.levels, config.vocabSource]);
-
   const hsk30UnitCount = useMemo(() => {
     if (config.levels.length !== 1 || config.vocabSource !== 'hsk30') return 0;
     return getHsk30LessonCount(config.levels[0]);
   }, [config.levels, config.vocabSource]);
 
-  const supportsUnitFilter = config.vocabSource === 'hsk' || config.vocabSource === 'hsk30';
+  const supportsUnitFilter = config.vocabSource === 'hsk30';
 
   const eligibleWords = useMemo(
     () =>
@@ -331,25 +323,19 @@ export default function QuizSetup({
           </h2>
         </div>
 
-        {/* Vocab Source Switcher (HSK 2.0 / HSK 3.0 / Daily Life / All) for vocab-based modes */}
+        {/* Vocab Source Switcher (HSK 3.0 / Daily Life / All) for vocab-based modes */}
         {!isSentenceOrderMode && (
           <div className="mb-5">
             <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#78716C]">
               Nguồn từ vựng
             </label>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {(
                 [
                   {
-                    value: 'hsk',
-                    label: 'HSK 2.0',
-                    count: `${hskWords.length.toLocaleString('vi-VN')} từ giáo trình`,
-                  },
-                  {
                     value: 'hsk30',
-                    label: 'HSK 3.0 (Mới)',
+                    label: 'HSK 3.0 (Chuẩn mới)',
                     count: `${hsk30Words.length.toLocaleString('vi-VN')} từ chuẩn mới`,
-                    isNew: true,
                   },
                   {
                     value: 'daily-life',
@@ -447,39 +433,6 @@ export default function QuizSetup({
                 })}
               </div>
             </div>
-
-            {/* Specific Lesson dropdown when exactly 1 HSK level is selected (vocab modes only) */}
-            {!isSentenceOrderMode &&
-              config.levels.length === 1 &&
-              lessonsForSingleLevel.length > 0 && (
-                <div>
-                  <label
-                    htmlFor="quiz-lesson-select"
-                    className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#78716C]"
-                  >
-                    Chọn bài học cụ thể (HSK {config.levels[0]})
-                  </label>
-                  <select
-                    id="quiz-lesson-select"
-                    value={config.lesson === 'all' ? 'all' : String(config.lesson)}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      onChangeConfig({
-                        ...config,
-                        lesson: val === 'all' ? 'all' : Number(val),
-                      });
-                    }}
-                    className="w-full cursor-pointer rounded-xl border border-[#D6D3D1] bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-medium text-[#1C1917] focus:border-[#C83E37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C83E37]/20"
-                  >
-                    <option value="all">Tất cả các bài (HSK {config.levels[0]})</option>
-                    {lessonsForSingleLevel.map((meta) => (
-                      <option key={meta.lesson} value={meta.lesson}>
-                        Bài {meta.lesson}: {meta.titleZh} — {meta.titleVi}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
 
             {/* Specific Unit dropdown for HSK 3.0 when exactly 1 level is selected */}
             {!isSentenceOrderMode &&

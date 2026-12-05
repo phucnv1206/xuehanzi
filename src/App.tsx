@@ -17,7 +17,7 @@ function AppShell() {
   const [writingWordId, setWritingWordId] = useState<string | null>(null);
   const [vocabInitialSrs, setVocabInitialSrs] = useState(false);
   const [vocabInitialSource, setVocabInitialSource] = useState<
-    'hsk' | 'hsk30' | 'daily-life' | null
+    'hsk30' | 'daily-life' | null
   >(null);
 
   const handleNavigate = useCallback((page: AppPage, wordId?: string) => {

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { AppPage, SpecialWordNote, VocabWord } from '../types';
 import {
-  ALL_WORDS,
+  HSK30_ALL_WORDS,
   getCharInfo,
   getSpecialNotesForWord,
   getWordById,
@@ -64,7 +64,7 @@ export default function WritingPage({
       const found = getWordById(initialWordId);
       if (found) return found;
     }
-    return ALL_WORDS[0] ?? null;
+    return HSK30_ALL_WORDS[0] ?? null;
   }, [initialWordId]);
 
   const [selectedWord, setSelectedWord] = useState<VocabWord | null>(initialWord);
@@ -156,7 +156,7 @@ export default function WritingPage({
 
   // Load a radical example character directly into Hành thư brush canvas
   const handlePracticeRadicalChar = useCallback((char: string) => {
-    const exactMatch = ALL_WORDS.find((w) => w.hanzi === char);
+    const exactMatch = HSK30_ALL_WORDS.find((w) => w.hanzi === char);
     if (exactMatch) {
       setCustomText(null);
       setSelectedWord(exactMatch);

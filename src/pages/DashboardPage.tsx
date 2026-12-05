@@ -15,13 +15,11 @@ import {
 } from 'lucide-react';
 import type { AppPage, HskLevel, QuizMode, VocabWord } from '../types';
 import {
-  ALL_WORDS,
   DAILY_LIFE_WORDS,
   GRAMMAR_POINTS,
   HSK30_ALL_WORDS,
   READING_PASSAGES,
   getHsk30WordsByLevel,
-  getWordsByLevel,
 } from '../data';
 import { useProgressStore } from '../store/useProgressStore';
 import { speakChinese } from '../utils/tts';
@@ -37,10 +35,10 @@ interface DashboardPageProps {
 const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
 
 const HSK_DESCRIPTIONS: Record<HskLevel, string> = {
-  1: '15 bài · Giao tiếp cơ bản',
-  2: '15 bài · Đời sống hằng ngày',
-  3: '20 bài · Trình độ sơ trung cấp',
-  4: '20 bài · Trung cấp nâng cao',
+  1: '21 nhóm · 506 từ nền tảng',
+  2: '30 nhóm · 750 từ sơ cấp',
+  3: '39 nhóm · 953 từ sơ trung cấp',
+  4: '39 nhóm · 972 từ trung cấp',
 };
 
 const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
@@ -90,12 +88,12 @@ export default function DashboardPage({
   } = useProgressStore();
 
   const overallStats = useMemo(() => {
-    const total = ALL_WORDS.length;
+    const total = HSK30_ALL_WORDS.length;
     let mastered = 0;
     let learning = 0;
     let practicedWriting = 0;
 
-    for (const word of ALL_WORDS) {
+    for (const word of HSK30_ALL_WORDS) {
       const p = progress[word.id];
       if (!p) continue;
       if (p.status === 'mastered') mastered += 1;
@@ -129,31 +127,8 @@ export default function DashboardPage({
     };
   }, [readPassageIds]);
 
-  const hsk30Stats = useMemo(() => {
-    const total = HSK30_ALL_WORDS.length;
-    let mastered = 0;
-    let learning = 0;
-    for (const w of HSK30_ALL_WORDS) {
-      const st = progress[w.id]?.status;
-      if (st === 'mastered') mastered += 1;
-      else if (st === 'learning') learning += 1;
-    }
-    const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
-    const learningPct = total > 0 ? Math.round((learning / total) * 100) : 0;
-    const byLevel = HSK_LEVELS.map((lvl) => {
-      const words = getHsk30WordsByLevel(lvl);
-      let lvlMastered = 0;
-      for (const w of words) {
-        if (progress[w.id]?.status === 'mastered') lvlMastered += 1;
-      }
-      return { level: lvl, mastered: lvlMastered, total: words.length };
-    });
-    return { total, mastered, learning, masteredPct, learningPct, byLevel };
-  }, [progress]);
-
   const dueSrsCount = useMemo(() => {
     const allIds = [
-      ...ALL_WORDS.map((w) => w.id),
       ...HSK30_ALL_WORDS.map((w) => w.id),
       ...DAILY_LIFE_WORDS.map((w) => w.id),
     ];
@@ -169,7 +144,7 @@ export default function DashboardPage({
 
   const levelStats = useMemo(() => {
     return HSK_LEVELS.map((level) => {
-      const words = getWordsByLevel(level);
+      const words = getHsk30WordsByLevel(level);
       let mastered = 0;
       let learning = 0;
       for (const w of words) {
@@ -189,7 +164,7 @@ export default function DashboardPage({
     const scored: { word: VocabWord; priority: number; wrongCount: number }[] =
       [];
 
-    for (const word of ALL_WORDS) {
+    for (const word of HSK30_ALL_WORDS) {
       const p = progress[word.id];
       if (!p) continue;
       if (p.status === 'learning' || p.wrongCount > p.correctCount) {
@@ -229,7 +204,7 @@ export default function DashboardPage({
               <span className="text-[#C83E37]">XueHanzi</span>
             </h1>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-              Luyện nhớ {overallStats.total.toLocaleString('vi-VN')} từ HSK 1–4
+              Luyện nhớ {overallStats.total.toLocaleString('vi-VN')} từ HSK 3.0 (Cấp 1–4)
               &amp; {dailyLifeStats.total} từ đời sống thực chiến, tự đọc{' '}
               {readingStats.total} đoạn văn phân cấp, học {grammarStats.total}{' '}
               điểm ngữ pháp, tập viết Khải &amp; Hành thư, và 9 chế độ thi chuẩn
@@ -238,32 +213,20 @@ export default function DashboardPage({
 
             {/* Key KPI pills */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80">
-                <p className="text-[11px] font-medium text-emerald-700">
-                  HSK 2.0 đã thuộc
-                </p>
-                <p className="text-lg font-bold text-[#15803D]">
-                  {overallStats.mastered}{' '}
-                  <span className="text-xs font-medium opacity-75">
-                    / {overallStats.total}
-                  </span>
-                </p>
-              </div>
-
               <button
                 type="button"
                 onClick={() =>
                   onOpenHsk30Vocab ? onOpenHsk30Vocab() : onNavigate('vocab')
                 }
-                className="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200/80 hover:border-indigo-400 text-left transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80 hover:border-emerald-400 text-left transition-colors cursor-pointer"
               >
-                <p className="text-[11px] font-medium text-indigo-700">
-                  HSK 3.0 Mới
+                <p className="text-[11px] font-medium text-emerald-700">
+                  HSK 3.0 đã thuộc
                 </p>
-                <p className="text-lg font-bold text-indigo-700">
-                  {hsk30Stats.mastered}{' '}
+                <p className="text-lg font-bold text-[#15803D]">
+                  {overallStats.mastered}{' '}
                   <span className="text-xs font-medium opacity-75">
-                    / {hsk30Stats.total.toLocaleString('vi-VN')}
+                    / {overallStats.total.toLocaleString('vi-VN')}
                   </span>
                 </p>
               </button>
@@ -429,7 +392,7 @@ export default function DashboardPage({
           <div>
             <h2 className="text-base font-bold text-[#1C1917]">Học từ mới</h2>
             <p className="text-xs text-stone-500 mt-1">
-              1.200 từ HSK 1–4 &amp; 120 từ đời sống kèm Hán-Việt, chiết tự và
+              3.181 từ HSK 3.0 &amp; 120 từ đời sống kèm Hán-Việt, chiết tự và
               SRS.
             </p>
           </div>
@@ -522,67 +485,12 @@ export default function DashboardPage({
         </button>
       </section>
 
-      {/* Compact HSK 3.0 (Chuẩn mới) KPI Card */}
-      <section className="bg-gradient-to-r from-indigo-50/80 via-white to-[#FAF8F5] rounded-2xl border border-indigo-200/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-2.5 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">
-              <Sparkles className="w-3 h-3" />
-              HSK 3.0 CHUẨN MỚI
-            </span>
-            <h2 className="text-base font-bold text-[#1C1917]">
-              Kho từ vựng HSK 3.0 (Cấp 1–4)
-            </h2>
-            <span className="text-xs font-semibold text-indigo-700">
-              Thuộc {hsk30Stats.mastered} · Đang học {hsk30Stats.learning} /{' '}
-              {hsk30Stats.total.toLocaleString('vi-VN')} từ (
-              {hsk30Stats.masteredPct}%)
-            </span>
-          </div>
-
-          <div className="h-2 w-full max-w-2xl rounded-full bg-indigo-100 overflow-hidden flex">
-            <div
-              className="h-full bg-[#15803D] transition-all duration-500"
-              style={{ width: `${hsk30Stats.masteredPct}%` }}
-            />
-            <div
-              className="h-full bg-[#D97706] transition-all duration-500"
-              style={{ width: `${hsk30Stats.learningPct}%` }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-stone-600">
-            {hsk30Stats.byLevel.map((lvl) => (
-              <span
-                key={lvl.level}
-                className="px-2 py-0.5 rounded-md bg-white border border-indigo-100 font-medium"
-              >
-                Cấp {lvl.level}:{' '}
-                <strong className="text-indigo-700">{lvl.mastered}</strong>/
-                {lvl.total}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() =>
-            onOpenHsk30Vocab ? onOpenHsk30Vocab() : onNavigate('vocab')
-          }
-          className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-        >
-          <span>Học HSK 3.0</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </section>
-
-      {/* Progress per HSK Level */}
+      {/* Progress per HSK 3.0 Level */}
       <section className="bg-white rounded-2xl border border-[#E7E2DA] p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-[#1C1917]">
-              Tiến độ theo cấp độ HSK
+              Tiến độ theo cấp độ HSK 3.0
             </h2>
             <p className="text-xs text-stone-500 mt-0.5">
               Xanh lá: Đã thuộc · Vàng cam: Đang học

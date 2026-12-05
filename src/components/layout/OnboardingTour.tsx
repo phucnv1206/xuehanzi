@@ -76,7 +76,7 @@ const TOUR_STEPS: TourStep[] = [
     targetSelector: '[data-tour="nav-vocab"]',
     title: 'Từ vựng & Thẻ SRS',
     description:
-      'Học HSK 2.0 (1.200 từ), HSK 3.0 mới (3.181 từ) & Đời sống kèm Flashcard SRS và phát âm chuẩn.',
+      'Học HSK 3.0 Chuẩn mới (3.181 từ) & Đời sống kèm Flashcard SRS và phát âm chuẩn.',
     icon: BookOpen,
   },
   {
@@ -84,7 +84,7 @@ const TOUR_STEPS: TourStep[] = [
     targetSelector: '[data-tour="nav-reading"]',
     title: 'Luyện đọc phân cấp',
     description:
-      'Đọc kho đoạn văn HSK 2.0 & 3.0 đa chủ đề, chạm vào từ để tra nghĩa nhanh và nghe đọc nối tiếp cả bài.',
+      'Đọc 76 đoạn văn HSK 3.0 đa chủ đề, chạm vào từ để tra nghĩa nhanh và nghe đọc nối tiếp cả bài.',
     icon: BookOpenText,
   },
   {

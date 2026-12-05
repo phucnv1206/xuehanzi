@@ -1,8 +1,4 @@
 import type { CharInfo, RadicalGroup, VocabWord } from '../types';
-import { HSK1_WORDS } from './hsk1';
-import { HSK2_WORDS } from './hsk2';
-import { HSK3_WORDS } from './hsk3';
-import { HSK4_WORDS } from './hsk4';
 import { HSK30_1_WORDS } from './hsk30_1';
 import { HSK30_2_WORDS } from './hsk30_2';
 import { HSK30_3_WORDS } from './hsk30_3';
@@ -1564,10 +1560,6 @@ export function getRadicalGroups(): RadicalGroup[] {
   const seenWordHanzi = new Set<string>();
   const allWords: VocabWord[] = [];
   for (const w of [
-    ...HSK1_WORDS,
-    ...HSK2_WORDS,
-    ...HSK3_WORDS,
-    ...HSK4_WORDS,
     ...HSK30_1_WORDS,
     ...HSK30_2_WORDS,
     ...HSK30_3_WORDS,

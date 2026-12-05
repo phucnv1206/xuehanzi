@@ -1,6 +1,6 @@
 # XueHanzi (学汉字) — Ứng dụng Windows Desktop học tiếng Trung cho người Việt
 
-**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, hỗ trợ song song **HSK 2.0** và **HSK 3.0 (Chuẩn mới)**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra**.
+**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, học theo chuẩn **HSK 3.0 (Cấp 1–4)** mới nhất, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra**.
 
 > **Giấy phép:** MIT (`LICENSE`) · **Người phát triển:** `phucnv126`
 
@@ -8,13 +8,12 @@
 
 ## Tính năng nổi bật
 
-- **Từ vựng HSK 2.0 & HSK 3.0 + Đời sống:**
-  - **HSK 2.0 (Cấp 1–4):** 1.200 từ theo 70 bài Giáo trình Chuẩn.
-  - **HSK 3.0 Chuẩn mới (Cấp 1–4):** 3.181 từ theo 129 nhóm học.
+- **Từ vựng HSK 3.0 Chuẩn mới + Đời sống:**
+  - **HSK 3.0 (Cấp 1–4):** 3.181 từ chia theo 129 nhóm học (25 từ/nhóm).
   - **Từ vựng Đời sống:** 120 từ thực tế theo 8 chủ đề.
   - **Flashcard 3D + SM-2 SRS:** Tự động lên lịch ôn tập, có nút chuyển `‹ Trước` / `Sau ›` hai bên thẻ và tự phát âm.
-- **Luyện đọc hiểu phân cấp (100 bài đọc):**
-  - 24 bài HSK 2.0 + 76 bài HSK 3.0 trải rộng **12 lĩnh vực** (*Đời sống, Ẩm thực, Hội thoại, Công sở, Du lịch, Văn hóa, Công nghệ, Sức khỏe, Giáo dục, Kinh doanh, Môi trường, Thể thao*).
+- **Luyện đọc hiểu phân cấp (76 bài đọc HSK 3.0):**
+  - 76 bài đọc chuẩn HSK 3.0 (19 bài/cấp × 4 cấp) trải rộng **12 lĩnh vực** (*Đời sống, Ẩm thực, Hội thoại, Công sở, Du lịch, Văn hóa, Công nghệ, Sức khỏe, Giáo dục, Kinh doanh, Môi trường, Thể thao*).
   - Bật/tắt Pinyin, dịch nghĩa từng câu, tra từ trực tiếp trong bài, đọc nối tiếp toàn bài và câu hỏi trắc nghiệm hiểu bài.
 - **Bộ thủ & Chiết tự (1.446 chữ Hán — phủ 100%):**
   - Tra cứu Hán Việt, bộ thủ, cấu tạo chiết tự, mẹo nhớ tiếng Việt và ghi chú **chữ đa âm / đa nghĩa**.
@@ -75,7 +74,7 @@ xuehanzi/
 ├── electron/               # Shell Windows Desktop (main.cjs, preload.cjs, splash.html)
 ├── src/
 │   ├── components/         # UI theo chức năng (layout, vocab, reading, radicals, writing, quiz)
-│   ├── data/               # Từ vựng HSK 2.0/3.0, Đời sống, 100 bài đọc, charInfo, ngữ pháp
+│   ├── data/               # Từ vựng HSK 3.0, Đời sống, 76 bài đọc, charInfo, ngữ pháp
 │   ├── pages/              # 7 trang chính của ứng dụng
 │   ├── store/              # ProgressProvider (localStorage) & SettingsProvider
 │   ├── types/              # Định nghĩa TypeScript tập trung (src/types/index.ts)

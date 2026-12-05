@@ -13,18 +13,15 @@ import {
 import type { HskLevel, ReadingPassage } from '../../types';
 
 export type ReadStatusFilter = 'all' | 'unread' | 'read';
-export type ReadingStandardFilter = 'all' | '2.0' | '3.0';
 
 interface ReadingLibraryProps {
   passages: readonly ReadingPassage[];
   readPassageIds: readonly string[];
   isPassageRead: (id: string) => boolean;
-  standardFilter: ReadingStandardFilter;
   levelFilter: HskLevel | 'all';
   categoryFilter: string;
   readFilter: ReadStatusFilter;
   searchQuery: string;
-  onChangeStandardFilter: (std: ReadingStandardFilter) => void;
   onChangeLevelFilter: (lvl: HskLevel | 'all') => void;
   onChangeCategoryFilter: (cat: string) => void;
   onChangeReadFilter: (status: ReadStatusFilter) => void;
@@ -50,20 +47,14 @@ const CANONICAL_CATEGORIES = [
 const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
 const PAGE_SIZE = 18;
 
-function getPassageStandard(p: ReadingPassage): '2.0' | '3.0' {
-  return p.standard ?? '2.0';
-}
-
 export default function ReadingLibrary({
   passages,
   readPassageIds,
   isPassageRead,
-  standardFilter,
   levelFilter,
   categoryFilter,
   readFilter,
   searchQuery,
-  onChangeStandardFilter,
   onChangeLevelFilter,
   onChangeCategoryFilter,
   onChangeReadFilter,
@@ -81,16 +72,6 @@ export default function ReadingLibrary({
   const progressPercent =
     totalCount > 0 ? Math.round((readCount / totalCount) * 100) : 0;
 
-  const standardCounts = useMemo(() => {
-    let hsk20 = 0;
-    let hsk30 = 0;
-    for (const p of passages) {
-      if (getPassageStandard(p) === '3.0') hsk30 += 1;
-      else hsk20 += 1;
-    }
-    return { all: passages.length, '2.0': hsk20, '3.0': hsk30 };
-  }, [passages]);
-
   const overallLevelStats = useMemo(() => {
     const map: Record<HskLevel, { total: number; read: number }> = {
       1: { total: 0, read: 0 },
@@ -105,22 +86,17 @@ export default function ReadingLibrary({
     return map;
   }, [passages, readSet]);
 
-  const standardScopedPassages = useMemo(() => {
-    if (standardFilter === 'all') return passages;
-    return passages.filter((p) => getPassageStandard(p) === standardFilter);
-  }, [passages, standardFilter]);
-
   const scopedLevelCounts = useMemo(() => {
     const map: Record<HskLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    for (const p of standardScopedPassages) {
+    for (const p of passages) {
       map[p.level] += 1;
     }
     return map;
-  }, [standardScopedPassages]);
+  }, [passages]);
 
   const categories = useMemo(() => {
     const present = new Set<string>();
-    for (const p of standardScopedPassages) {
+    for (const p of passages) {
       if (p.category?.trim()) present.add(p.category.trim());
     }
     const ordered: string[] = ['Tất cả'];
@@ -134,11 +110,11 @@ export default function ReadingLibrary({
       ordered.push(extra);
     }
     return ordered;
-  }, [standardScopedPassages]);
+  }, [passages]);
 
   const filteredPassages = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return standardScopedPassages.filter((p) => {
+    return passages.filter((p) => {
       if (levelFilter !== 'all' && p.level !== levelFilter) return false;
       if (categoryFilter !== 'Tất cả' && p.category !== categoryFilter)
         return false;
@@ -154,7 +130,7 @@ export default function ReadingLibrary({
       return true;
     });
   }, [
-    standardScopedPassages,
+    passages,
     levelFilter,
     categoryFilter,
     readFilter,
@@ -165,7 +141,7 @@ export default function ReadingLibrary({
   // Reset to page 1 whenever any filter or search changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [standardFilter, levelFilter, categoryFilter, readFilter, searchQuery]);
+  }, [levelFilter, categoryFilter, readFilter, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPassages.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -195,7 +171,7 @@ export default function ReadingLibrary({
               Luyện đọc đoạn văn ngắn
             </h1>
             <p className="mt-1 text-sm text-[#57534E]">
-              Tự đọc {totalCount} bài văn thực tế đa chủ đề (HSK 2.0 &amp; HSK 3.0) — chạm vào
+              Tự đọc {totalCount} bài văn thực tế đa chủ đề chuẩn HSK 3.0 — chạm vào
               bất kỳ từ nào để tra nghĩa, âm Hán-Việt, nghe phát âm và lưu từ vựng ngay lập tức.
             </p>
           </div>
@@ -233,43 +209,11 @@ export default function ReadingLibrary({
 
       {/* Filter Bar */}
       <section className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs sm:p-5 space-y-4">
-        {/* Row 1: Standard Switcher + Search */}
+        {/* Row 1: Search */}
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] p-1">
-            <button
-              type="button"
-              onClick={() => onChangeStandardFilter('all')}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                standardFilter === 'all'
-                  ? 'bg-white text-[#C83E37] shadow-2xs ring-1 ring-[#E7E2DA]'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
-              }`}
-            >
-              Tất cả ({standardCounts.all})
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeStandardFilter('2.0')}
-              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                standardFilter === '2.0'
-                  ? 'bg-white text-[#1C1917] shadow-2xs ring-1 ring-[#E7E2DA]'
-                  : 'text-[#57534E] hover:text-[#1C1917]'
-              }`}
-            >
-              HSK 2.0 ({standardCounts['2.0']})
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeStandardFilter('3.0')}
-              className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                standardFilter === '3.0'
-                  ? 'bg-violet-600 text-white shadow-2xs'
-                  : 'text-violet-700 hover:bg-violet-50'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>HSK 3.0 Mới ({standardCounts['3.0']})</span>
-            </button>
+          <div className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>HSK 3.0 Chuẩn mới ({totalCount} bài)</span>
           </div>
 
           <div className="relative w-full md:w-72">
@@ -296,7 +240,7 @@ export default function ReadingLibrary({
                   : 'border border-[#E7E5E4] bg-[#FAF8F5] text-[#57534E] hover:border-[#C83E37]/40 hover:text-[#1C1917]'
               }`}
             >
-              Mọi cấp ({standardScopedPassages.length})
+              Mọi cấp ({passages.length})
             </button>
             {HSK_LEVELS.map((lvl) => (
               <button
@@ -373,7 +317,6 @@ export default function ReadingLibrary({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {visiblePassages.map((passage) => {
               const done = isPassageRead(passage.id);
-              const isHsk30 = getPassageStandard(passage) === '3.0';
               const hasDailyLifeVocab = passage.keyVocab.some(
                 (v) => v.isDailyLife,
               );
@@ -396,15 +339,6 @@ export default function ReadingLibrary({
                         <span className="rounded-full bg-[#C83E37]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#C83E37]">
                           HSK {passage.level}
                         </span>
-                        {isHsk30 ? (
-                          <span className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700">
-                            HSK 3.0 Mới
-                          </span>
-                        ) : (
-                          <span className="rounded-full border border-[#E7E5E4] bg-stone-50 px-2 py-0.5 text-[10px] font-semibold text-stone-500">
-                            HSK 2.0
-                          </span>
-                        )}
                         <span className="rounded-full border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#57534E]">
                           {passage.category}
                         </span>

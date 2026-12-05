@@ -126,106 +126,9 @@ function warn(msg) {
   warnings++;
 }
 
-// 1. Validate lessons.ts
-const lessons = parseTsExport(path.join(dataDir, 'lessons.ts'), 'LESSONS');
-console.log(`Loaded lessons.ts: ${lessons.length} lessons`);
-if (lessons.length !== 70) {
-  err(`Expected 70 lessons, found ${lessons.length}`);
-}
-
-const lessonKeys = new Set();
-for (const l of lessons) {
-  const key = `${l.level}-${l.lesson}`;
-  if (lessonKeys.has(key)) err(`Duplicate lesson meta: ${key}`);
-  lessonKeys.add(key);
-  if (!l.titleZh || !l.titlePinyin || !l.titleVi) {
-    err(`Empty field in lesson ${key}`);
-  }
-}
-
-// 2. Validate hsk1.ts .. hsk4.ts (HSK 2.0)
-const allIds = new Set();
-const allHanzi = new Map();
 const uniqueCjkChars = new Set();
-const summary = {};
 
-for (const level of [1, 2, 3, 4]) {
-  const filePath = path.join(dataDir, `hsk${level}.ts`);
-  if (!fs.existsSync(filePath)) {
-    err(`Missing file: ${filePath}`);
-    continue;
-  }
-  const words = parseTsExport(filePath, `HSK${level}_WORDS`);
-  summary[level] = { count: words.length, lessons: new Set() };
-
-  if (words.length !== expectedCounts[level]) {
-    err(`HSK ${level}: expected ${expectedCounts[level]} words, got ${words.length}`);
-  }
-
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    const label = `HSK${level}[${i}] (${w?.id ?? 'no-id'})`;
-
-    if (!w.id || typeof w.id !== 'string') err(`${label}: missing id`);
-    else if (allIds.has(w.id)) err(`${label}: duplicate id ${w.id}`);
-    else allIds.add(w.id);
-
-    const expectedPrefix = `hsk${level}-`;
-    if (w.id && !w.id.startsWith(expectedPrefix)) {
-      err(`${label}: id does not start with ${expectedPrefix}`);
-    }
-
-    if (!w.hanzi || !hanziRegex.test(w.hanzi) || /\s/.test(w.hanzi)) {
-      err(`${label}: invalid hanzi "${w.hanzi}"`);
-    } else if (allHanzi.has(w.hanzi)) {
-      err(`${label}: duplicate hanzi "${w.hanzi}" (already in ${allHanzi.get(w.hanzi)})`);
-    } else {
-      allHanzi.set(w.hanzi, w.id);
-      for (const ch of w.hanzi) {
-        if (/[\u4e00-\u9fff]/.test(ch)) uniqueCjkChars.add(ch);
-      }
-    }
-
-    if (!w.pinyin || !pinyinRegex.test(w.pinyin) || /\d/.test(w.pinyin)) {
-      err(`${label}: invalid pinyin "${w.pinyin}"`);
-    }
-
-    if (!w.meaningVi || w.meaningVi.trim().length < 1) {
-      err(`${label}: empty meaningVi`);
-    } else if (!viCharRegex.test(w.meaningVi) && w.meaningVi.length > 6) {
-      warn(`${label}: meaningVi might lack Vietnamese diacritics: "${w.meaningVi}"`);
-    }
-
-    if (!validPos.has(w.pos)) {
-      err(`${label}: invalid pos "${w.pos}"`);
-    }
-
-    if (w.level !== level) {
-      err(`${label}: wrong level ${w.level}, expected ${level}`);
-    }
-
-    if (!Number.isInteger(w.lesson) || w.lesson < 1 || w.lesson > expectedLessons[level]) {
-      err(`${label}: invalid lesson ${w.lesson}`);
-    } else {
-      summary[level].lessons.add(w.lesson);
-    }
-
-    if (!w.example || !w.example.hanzi || !w.example.pinyin || !w.example.meaningVi) {
-      err(`${label}: incomplete example`);
-    } else {
-      if (!hanziRegex.test(w.example.hanzi)) err(`${label}: example.hanzi has no Chinese`);
-      if (/\d/.test(w.example.pinyin)) err(`${label}: example.pinyin has digits "${w.example.pinyin}"`);
-    }
-  }
-
-  for (let l = 1; l <= expectedLessons[level]; l++) {
-    if (!summary[level].lessons.has(l)) {
-      err(`HSK ${level} Lesson ${l} has 0 words!`);
-    }
-  }
-}
-
-// 2b. Validate hsk30_1.ts .. hsk30_4.ts (HSK 3.0 L1-4)
+// 1. Validate hsk30_1.ts .. hsk30_4.ts (HSK 3.0 L1-4)
 const hsk30Ids = new Set();
 const hsk30Hanzi = new Map();
 const hsk30Summary = {};
@@ -249,7 +152,7 @@ for (const level of [1, 2, 3, 4]) {
     const label = `HSK30_L${level}[${i}] (${w?.id ?? 'no-id'})`;
 
     if (!w.id || typeof w.id !== 'string') err(`${label}: missing id`);
-    else if (hsk30Ids.has(w.id) || allIds.has(w.id)) err(`${label}: duplicate id ${w.id}`);
+    else if (hsk30Ids.has(w.id)) err(`${label}: duplicate id ${w.id}`);
     else hsk30Ids.add(w.id);
 
     const expectedPrefix = `hsk30-${level}-`;
@@ -358,10 +261,8 @@ if (!fs.existsSync(dailyPath)) {
   }
 }
 
-// 4. Validate readingPassages.ts (24 HSK 2.0) + readingHsk30_1..4.ts (76 HSK 3.0) = 100 passages (25/level)
-const readingPath = path.join(dataDir, 'readingPassages.ts');
+// 4. Validate readingHsk30_1..4.ts (76 HSK 3.0 passages, 19/level)
 const readingCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
-const reading20Counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
 const reading30Counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
 let totalReadingPassages = 0;
 let totalReadingSentences = 0;
@@ -406,7 +307,7 @@ function validatePassageList(passages, expectedTotal, expectedPerLevel, standard
         if (kv.hanzi && !joinedZh.includes(kv.hanzi)) {
           err(`${label}: keyVocab "${kv.hanzi}" does NOT appear in passage sentences!`);
         }
-        if (kv.wordId && !allIds.has(kv.wordId) && !dailyIds.has(kv.wordId) && !hsk30Ids.has(kv.wordId)) {
+        if (kv.wordId && !dailyIds.has(kv.wordId) && !hsk30Ids.has(kv.wordId)) {
           err(`${label}: keyVocab "${kv.hanzi}" references unknown wordId "${kv.wordId}"`);
         }
         for (const ch of kv.hanzi || '') {
@@ -436,13 +337,6 @@ function validatePassageList(passages, expectedTotal, expectedPerLevel, standard
   }
 }
 
-if (!fs.existsSync(readingPath)) {
-  err(`Missing file: ${readingPath}`);
-} else {
-  const passages20 = parseTsExport(readingPath, 'READING_PASSAGES');
-  validatePassageList(passages20, 24, 6, 'HSK 2.0', reading20Counts);
-}
-
 const passages30All = [];
 for (const lvl of [1, 2, 3, 4]) {
   const p30Path = path.join(dataDir, `readingHsk30_${lvl}.ts`);
@@ -456,16 +350,16 @@ for (const lvl of [1, 2, 3, 4]) {
 }
 validatePassageList(passages30All, 76, 19, 'HSK 3.0', reading30Counts);
 
-if (totalReadingPassages !== 100) {
-  err(`Expected 100 total reading passages (24 HSK 2.0 + 76 HSK 3.0), got ${totalReadingPassages}`);
+if (totalReadingPassages !== 76) {
+  err(`Expected 76 total HSK 3.0 reading passages, got ${totalReadingPassages}`);
 }
 for (const lvl of [1, 2, 3, 4]) {
-  if (readingCounts[lvl] !== 25) {
-    err(`Combined HSK ${lvl} reading passages: expected 25, got ${readingCounts[lvl]}`);
+  if (readingCounts[lvl] !== 19) {
+    err(`HSK 3.0 L${lvl} reading passages: expected 19, got ${readingCounts[lvl]}`);
   }
 }
 
-// 5. Validate charInfo.ts (100% unique CJK coverage across HSK 2.0 + HSK 3.0 + DailyLife + Reading keyVocab)
+// 5. Validate charInfo.ts (100% unique CJK coverage across HSK 3.0 + DailyLife + Reading keyVocab)
 const charInfoPath = path.join(dataDir, 'charInfo.ts');
 let charInfoCount = 0;
 let coveredChars = 0;
@@ -584,17 +478,6 @@ if (!fs.existsSync(snPath)) {
 }
 
 console.log('\n=== XueHanzi Data Validation Summary ===');
-let grandTotal = 0;
-for (const level of [1, 2, 3, 4]) {
-  if (summary[level]) {
-    grandTotal += summary[level].count;
-    console.log(
-      `HSK 2.0 L${level}: ${summary[level].count}/${expectedCounts[level]} words across ${summary[level].lessons.size}/${expectedLessons[level]} lessons`
-    );
-  }
-}
-console.log(`Total HSK 2.0 words: ${grandTotal} / 1200 | Unique IDs: ${allIds.size} | Unique Hanzi: ${allHanzi.size}`);
-
 let grand30Total = 0;
 for (const level of [1, 2, 3, 4]) {
   if (hsk30Summary[level]) {
@@ -607,7 +490,7 @@ for (const level of [1, 2, 3, 4]) {
 console.log(`Total HSK 3.0 words: ${grand30Total} / 3181 | Unique IDs: ${hsk30Ids.size} | Unique Hanzi: ${hsk30Hanzi.size}`);
 
 console.log(`Daily-life words: ${dailyWordCount} / 120 across ${Object.keys(dailyThemeCounts).length}/8 themes (unique hanzi: ${dailyHanzi.size})`);
-console.log(`Reading passages: HSK1=${readingCounts[1]}, HSK2=${readingCounts[2]}, HSK3=${readingCounts[3]}, HSK4=${readingCounts[4]} (total ${totalReadingPassages}/100: 24 HSK 2.0 + 76 HSK 3.0, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
+console.log(`Reading passages (HSK 3.0): HSK1=${readingCounts[1]}, HSK2=${readingCounts[2]}, HSK3=${readingCounts[3]}, HSK4=${readingCounts[4]} (total ${totalReadingPassages}/76, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
 console.log(`Unique CJK chars covered in charInfo.ts: ${coveredChars} / ${uniqueCjkChars.size} (map size: ${charInfoCount})`);
 console.log(`Grammar points: HSK1=${grammarCounts[1]}, HSK2=${grammarCounts[2]}, HSK3=${grammarCounts[3]}, HSK4=${grammarCounts[4]} (total ${Object.values(grammarCounts).reduce((a, b) => a + b, 0)}/48)`);
 console.log(`Sentence orders: HSK1=${soCounts[1]}, HSK2=${soCounts[2]}, HSK3=${soCounts[3]}, HSK4=${soCounts[4]} (total ${Object.values(soCounts).reduce((a, b) => a + b, 0)}/60)`);

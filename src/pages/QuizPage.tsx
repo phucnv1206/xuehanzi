@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import type { AppPage, QuizMode, SentenceOrderItem, VocabWord } from '../types';
 import {
-  ALL_WORDS,
   DAILY_LIFE_WORDS,
   HSK30_ALL_WORDS,
   SENTENCE_ORDER_ITEMS,
@@ -35,7 +34,7 @@ type QuizPhase = 'setup' | 'playing' | 'summary';
 
 const DEFAULT_CONFIG: QuizConfig = {
   mode: 'hanzi-to-vi',
-  vocabSource: 'hsk',
+  vocabSource: 'hsk30',
   levels: [1],
   lesson: 'all',
   statusFilter: 'all',
@@ -56,7 +55,7 @@ export default function QuizPage({
     []
   );
   const allCombinedWords = useMemo(
-    () => mergeUniqueByHanzi(ALL_WORDS, HSK30_ALL_WORDS, dailyLifeVocabWords),
+    () => mergeUniqueByHanzi(HSK30_ALL_WORDS, dailyLifeVocabWords),
     [dailyLifeVocabWords]
   );
 
@@ -119,11 +118,9 @@ export default function QuizPage({
         setMatchingRoundInfo({ current: 0, total: Math.max(1, Math.ceil(picked.length / 6)) });
       } else {
         const distractorPool =
-          sessionConfig.vocabSource === 'hsk'
-            ? ALL_WORDS
-            : sessionConfig.vocabSource === 'hsk30'
-              ? HSK30_ALL_WORDS
-              : allCombinedWords;
+          sessionConfig.vocabSource === 'hsk30'
+            ? HSK30_ALL_WORDS
+            : allCombinedWords;
         const built = buildQuestions(pool, distractorPool, {
           ...sessionConfig,
           mode: effectiveMode,
@@ -295,7 +292,6 @@ export default function QuizPage({
         <QuizSetup
           config={config}
           onChangeConfig={setConfig}
-          hskWords={ALL_WORDS}
           hsk30Words={HSK30_ALL_WORDS}
           dailyLifeWords={dailyLifeVocabWords}
           allCombinedWords={allCombinedWords}

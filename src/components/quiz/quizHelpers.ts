@@ -10,7 +10,7 @@ import { stripPinyinTones } from '../../utils/pinyin';
 
 export type StatusFilter = 'all' | 'unmastered' | 'learning' | 'mastered';
 
-export type VocabSource = 'hsk' | 'hsk30' | 'daily-life' | 'all';
+export type VocabSource = 'hsk30' | 'daily-life' | 'all';
 
 export type SubQuestionMode =
   | 'hanzi-to-vi'
@@ -62,13 +62,10 @@ export function mergeUniqueByHanzi(
   return merged;
 }
 
-/** Format a clean Vietnamese badge for HSK 2.0, HSK 3.0, or Daily-Life words. */
+/** Format a clean Vietnamese badge for HSK 3.0 or Daily-Life words. */
 export function formatWordBadge(word: VocabWord): string {
   if (word.id.startsWith('hsk30-')) {
     return `HSK 3.0 Cấp ${word.level} · Nhóm ${word.lesson}`;
-  }
-  if (word.lesson > 0) {
-    return `HSK ${word.level} · Bài ${word.lesson}`;
   }
   return `HSK ${word.level} · Đời sống`;
 }

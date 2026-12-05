@@ -174,7 +174,7 @@ export default function AboutLicenseModal({
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">
-                XueHanzi (学汉字) — Ứng dụng học tiếng Trung HSK 2.0 &amp; 3.0,
+                XueHanzi (学汉字) — Ứng dụng học tiếng Trung HSK 3.0 (Cấp 1–4),
                 Đời sống, Luyện đọc &amp; Thư pháp Khải / Hành thư
               </p>
             </div>
