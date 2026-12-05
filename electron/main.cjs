@@ -11,8 +11,10 @@ const GITHUB_OWNER = 'phucnv1206';
 const GITHUB_REPO = 'xuehanzi';
 const GITHUB_REPO_PREFIX = `/${GITHUB_OWNER}/${GITHUB_REPO}`.toLowerCase();
 const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
+const GITHUB_LATEST_WEB = `${GITHUB_RELEASES_URL}/latest`;
 const GITHUB_LATEST_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
 const UPDATE_CHECK_TIMEOUT_MS = 8000;
+const API_ENRICH_TIMEOUT_MS = 3000;
 
 // Ensure consistent %APPDATA%\XueHanzi storage directory across installs/upgrades
 app.setName('XueHanzi');
@@ -129,25 +131,116 @@ function sanitizeGithubUrl(rawUrl) {
   return GITHUB_RELEASES_URL;
 }
 
+function resolveGithubLatestRedirect(method, userAgent, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const req = net.request({
+      url: GITHUB_LATEST_WEB,
+      method,
+      redirect: 'manual',
+    });
+    req.setHeader('User-Agent', userAgent);
+
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    };
+
+    const timer = setTimeout(() => {
+      const err = new Error('Hết thời gian kết nối máy chủ cập nhật');
+      err.name = 'AbortError';
+      finish(reject, err);
+      try {
+        req.abort();
+      } catch {
+        // Ignore abort errors
+      }
+    }, timeoutMs);
+
+    req.on('redirect', (statusCode, _method, redirectUrl) => {
+      let location = '';
+      if (redirectUrl) {
+        try {
+          location = new URL(redirectUrl, GITHUB_LATEST_WEB).toString();
+        } catch {
+          location = String(redirectUrl);
+        }
+      }
+      finish(resolve, { statusCode: statusCode || 302, location });
+      try {
+        req.abort();
+      } catch {
+        // Ignore abort errors after resolving redirect target
+      }
+    });
+
+    req.on('response', (res) => {
+      const rawLoc = res.headers?.location;
+      const locStr = Array.isArray(rawLoc) ? rawLoc[0] : rawLoc || '';
+      let location = '';
+      if (locStr) {
+        try {
+          location = new URL(locStr, GITHUB_LATEST_WEB).toString();
+        } catch {
+          location = String(locStr);
+        }
+      }
+      finish(resolve, { statusCode: res.statusCode || 0, location });
+      try {
+        req.abort();
+      } catch {
+        // Ignore abort errors
+      }
+    });
+
+    req.on('error', (err) => {
+      finish(reject, err);
+    });
+
+    req.end();
+  });
+}
+
 function registerUpdaterIpc() {
   ipcMain.handle('updater:check', async () => {
     const currentVersion = app.getVersion();
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), UPDATE_CHECK_TIMEOUT_MS);
 
     try {
-      const response = await net.fetch(GITHUB_LATEST_API, {
-        method: 'GET',
-        signal: controller.signal,
-        headers: {
-          'User-Agent': `XueHanzi/${currentVersion}`,
-          Accept: 'application/vnd.github+json',
-        },
-      });
+      const userAgent = `XueHanzi/${currentVersion}`;
+      const tagRe = /\/releases\/tag\/([^/?#]+)$/;
+      const isRedirectStatus = (status) =>
+        status === 301 ||
+        status === 302 ||
+        status === 303 ||
+        status === 307 ||
+        status === 308;
 
-      clearTimeout(timer);
+      // Primary check via Electron net.request redirect event
+      // (zero GitHub API rate limit, respects Windows system proxies, single round-trip!)
+      let result = await resolveGithubLatestRedirect(
+        'HEAD',
+        userAgent,
+        UPDATE_CHECK_TIMEOUT_MS,
+      );
 
-      if (response.status === 404) {
+      // Fallback to GET if HEAD wasn't redirected or rejected (e.g. 405)
+      if (
+        result.statusCode !== 404 &&
+        !tagRe.test(result.location) &&
+        !/\/releases\/?$/i.test(result.location)
+      ) {
+        result = await resolveGithubLatestRedirect(
+          'GET',
+          userAgent,
+          UPDATE_CHECK_TIMEOUT_MS,
+        );
+      }
+
+      const resolvedUrl = result.location;
+
+      if (result.statusCode === 404 || /\/releases\/?$/i.test(resolvedUrl)) {
         return {
           status: 'up-to-date',
           currentVersion,
@@ -160,7 +253,10 @@ function registerUpdaterIpc() {
         };
       }
 
-      if (!response.ok) {
+      if (
+        !(result.statusCode >= 200 && result.statusCode < 300) &&
+        !isRedirectStatus(result.statusCode)
+      ) {
         return {
           status: 'error',
           currentVersion,
@@ -170,35 +266,86 @@ function registerUpdaterIpc() {
           downloadUrl: '',
           assetName: '',
           assetSize: 0,
-          error: `GitHub API trả về mã lỗi ${response.status}`,
+          error: `GitHub trả về mã lỗi ${result.statusCode}`,
         };
       }
 
-      const data = await response.json();
-      const latestVersion = String(data?.tag_name || '')
-        .trim()
-        .replace(/^v/i, '');
-      const releaseUrl = sanitizeGithubUrl(data?.html_url);
-      const releaseNotes = typeof data?.body === 'string' ? data.body : '';
-      const assets = Array.isArray(data?.assets) ? data.assets : [];
+      const tagMatch = resolvedUrl.match(tagRe);
+      if (!tagMatch) {
+        return {
+          status: 'error',
+          currentVersion,
+          latestVersion: currentVersion,
+          releaseUrl: GITHUB_RELEASES_URL,
+          releaseNotes: '',
+          downloadUrl: '',
+          assetName: '',
+          assetSize: 0,
+          error: 'Không xác định được phiên bản phát hành mới nhất.',
+        };
+      }
 
-      const exeAsset =
-        assets.find(
-          (a) =>
-            typeof a?.name === 'string' &&
-            /^XueHanzi-Setup.*\.exe$/i.test(a.name) &&
-            typeof a?.browser_download_url === 'string',
-        ) ||
-        assets.find(
-          (a) =>
-            typeof a?.name === 'string' &&
-            a.name.toLowerCase().endsWith('.exe') &&
-            typeof a?.browser_download_url === 'string',
-        ) ||
-        null;
+      const tagName = decodeURIComponent(tagMatch[1]);
+      const latestVersion = tagName.replace(/^v/i, '');
+      const releaseUrl = sanitizeGithubUrl(resolvedUrl);
+      let assetName = `XueHanzi-Setup-${tagName}.exe`;
+      let downloadUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${encodeURIComponent(tagName)}/${encodeURIComponent(assetName)}`;
+      let releaseNotes = '';
+      let assetSize = 0;
 
       const isNewer =
-        Boolean(latestVersion) && compareSemver(latestVersion, currentVersion) > 0;
+        Boolean(latestVersion) &&
+        compareSemver(latestVersion, currentVersion) > 0;
+
+      // Optional non-blocking enrichment from GitHub API (never fails on 403/429!)
+      if (isNewer) {
+        const apiController = new AbortController();
+        const apiTimer = setTimeout(
+          () => apiController.abort(),
+          API_ENRICH_TIMEOUT_MS,
+        );
+        try {
+          const apiRes = await net.fetch(GITHUB_LATEST_API, {
+            method: 'GET',
+            signal: apiController.signal,
+            headers: {
+              'User-Agent': `XueHanzi/${currentVersion}`,
+              Accept: 'application/vnd.github+json',
+            },
+          });
+          if (apiRes.ok) {
+            const data = await apiRes.json();
+            if (typeof data?.body === 'string') {
+              releaseNotes = data.body;
+            }
+            const assets = Array.isArray(data?.assets) ? data.assets : [];
+            const exeAsset =
+              assets.find(
+                (a) =>
+                  typeof a?.name === 'string' &&
+                  /^XueHanzi-Setup.*\.exe$/i.test(a.name) &&
+                  typeof a?.browser_download_url === 'string',
+              ) ||
+              assets.find(
+                (a) =>
+                  typeof a?.name === 'string' &&
+                  a.name.toLowerCase().endsWith('.exe') &&
+                  typeof a?.browser_download_url === 'string',
+              );
+            if (exeAsset) {
+              assetName = exeAsset.name;
+              downloadUrl = exeAsset.browser_download_url;
+              if (typeof exeAsset.size === 'number') {
+                assetSize = exeAsset.size;
+              }
+            }
+          }
+        } catch {
+          // Silently fall back to direct releases/download URL when API is rate-limited
+        } finally {
+          clearTimeout(apiTimer);
+        }
+      }
 
       return {
         status: isNewer ? 'available' : 'up-to-date',
@@ -206,12 +353,11 @@ function registerUpdaterIpc() {
         latestVersion: latestVersion || currentVersion,
         releaseUrl,
         releaseNotes,
-        downloadUrl: exeAsset?.browser_download_url || '',
-        assetName: exeAsset?.name || '',
-        assetSize: typeof exeAsset?.size === 'number' ? exeAsset.size : 0,
+        downloadUrl: isNewer ? downloadUrl : '',
+        assetName: isNewer ? assetName : '',
+        assetSize: isNewer ? assetSize : 0,
       };
     } catch (err) {
-      clearTimeout(timer);
       const message =
         err && err.name === 'AbortError'
           ? 'Hết thời gian kết nối máy chủ cập nhật'
