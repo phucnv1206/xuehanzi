@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, Volume2, XCircle } from 'lucide-react';
 import type { VocabWord } from '../../types';
 import { speakChinese } from '../../utils/tts';
+import { formatWordBadge } from './quizHelpers';
 
 interface FeedbackCardProps {
   word: VocabWord;
@@ -72,7 +73,7 @@ export default function FeedbackCard({
               {word.pos}
             </span>
             <span className="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-medium text-[#78716C] border border-[#E7E5E4]">
-              HSK {word.level} · {word.lesson > 0 ? `Bài ${word.lesson}` : 'Đời sống'}
+              {formatWordBadge(word)}
             </span>
           </div>
 

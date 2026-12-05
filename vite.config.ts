@@ -24,6 +24,7 @@ export default defineConfig({
           if (id.includes('/src/data/') || id.includes('\\src\\data\\')) {
             if (id.includes('charInfo')) return 'hsk-charinfo';
             if (id.includes('readingPassages')) return 'hsk-reading';
+            if (id.includes('hsk30_')) return 'hsk30-data';
             return 'hsk-data';
           }
         },

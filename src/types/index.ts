@@ -1,5 +1,7 @@
 export type HskLevel = 1 | 2 | 3 | 4;
 
+export type HskStandard = '2.0' | '3.0';
+
 export type WordStatus = 'new' | 'learning' | 'mastered';
 
 export type SrsRating = 'again' | 'hard' | 'good' | 'easy';

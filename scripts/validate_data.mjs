@@ -81,6 +81,7 @@ function parseTsExport(filePath, exportName) {
 
 const expectedCounts = { 1: 150, 2: 150, 3: 300, 4: 600 };
 const expectedLessons = { 1: 15, 2: 15, 3: 20, 4: 20 };
+const expectedHsk30Counts = { 1: 506, 2: 750, 3: 953, 4: 972 };
 
 const validPos = new Set([
   'Danh từ',
@@ -142,7 +143,7 @@ for (const l of lessons) {
   }
 }
 
-// 2. Validate hsk1.ts .. hsk4.ts
+// 2. Validate hsk1.ts .. hsk4.ts (HSK 2.0)
 const allIds = new Set();
 const allHanzi = new Map();
 const uniqueCjkChars = new Set();
@@ -220,6 +221,80 @@ for (const level of [1, 2, 3, 4]) {
   for (let l = 1; l <= expectedLessons[level]; l++) {
     if (!summary[level].lessons.has(l)) {
       err(`HSK ${level} Lesson ${l} has 0 words!`);
+    }
+  }
+}
+
+// 2b. Validate hsk30_1.ts .. hsk30_4.ts (HSK 3.0 L1-4)
+const hsk30Ids = new Set();
+const hsk30Hanzi = new Map();
+const hsk30Summary = {};
+
+for (const level of [1, 2, 3, 4]) {
+  const filePath = path.join(dataDir, `hsk30_${level}.ts`);
+  if (!fs.existsSync(filePath)) {
+    err(`Missing file: ${filePath}`);
+    continue;
+  }
+  const words = parseTsExport(filePath, `HSK30_${level}_WORDS`);
+  const expectedUnits = Math.ceil(expectedHsk30Counts[level] / 25);
+  hsk30Summary[level] = { count: words.length, lessons: new Set(), expectedUnits };
+
+  if (words.length !== expectedHsk30Counts[level]) {
+    err(`HSK 3.0 L${level}: expected ${expectedHsk30Counts[level]} words, got ${words.length}`);
+  }
+
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const label = `HSK30_L${level}[${i}] (${w?.id ?? 'no-id'})`;
+
+    if (!w.id || typeof w.id !== 'string') err(`${label}: missing id`);
+    else if (hsk30Ids.has(w.id) || allIds.has(w.id)) err(`${label}: duplicate id ${w.id}`);
+    else hsk30Ids.add(w.id);
+
+    const expectedPrefix = `hsk30-${level}-`;
+    if (w.id && !w.id.startsWith(expectedPrefix)) {
+      err(`${label}: id does not start with ${expectedPrefix}`);
+    }
+
+    if (!w.hanzi || !hanziRegex.test(w.hanzi) || /\s/.test(w.hanzi)) {
+      err(`${label}: invalid hanzi "${w.hanzi}"`);
+    } else if (hsk30Hanzi.has(w.hanzi)) {
+      err(`${label}: duplicate HSK 3.0 hanzi "${w.hanzi}" (already in ${hsk30Hanzi.get(w.hanzi)})`);
+    } else {
+      hsk30Hanzi.set(w.hanzi, w.id);
+      for (const ch of w.hanzi) {
+        if (/[\u4e00-\u9fff]/.test(ch)) uniqueCjkChars.add(ch);
+      }
+    }
+
+    if (!w.pinyin || /\d/.test(w.pinyin)) {
+      err(`${label}: invalid pinyin "${w.pinyin}"`);
+    }
+
+    if (!w.meaningVi || w.meaningVi.trim().length < 1) {
+      err(`${label}: empty meaningVi`);
+    }
+
+    if (!validPos.has(w.pos)) {
+      err(`${label}: invalid pos "${w.pos}"`);
+    }
+
+    if (w.level !== level) {
+      err(`${label}: wrong level ${w.level}, expected ${level}`);
+    }
+
+    if (!Number.isInteger(w.lesson) || w.lesson < 1 || w.lesson > expectedUnits) {
+      err(`${label}: invalid unit/lesson ${w.lesson} (expected 1..${expectedUnits})`);
+    } else {
+      hsk30Summary[level].lessons.add(w.lesson);
+    }
+
+    if (!w.example || !w.example.hanzi || !w.example.pinyin || !w.example.meaningVi) {
+      err(`${label}: incomplete example`);
+    } else {
+      if (!hanziRegex.test(w.example.hanzi)) err(`${label}: example.hanzi has no Chinese`);
+      if (/\d/.test(w.example.pinyin)) err(`${label}: example.pinyin has digits "${w.example.pinyin}"`);
     }
   }
 }
@@ -324,7 +399,7 @@ if (!fs.existsSync(readingPath)) {
         if (kv.hanzi && !joinedZh.includes(kv.hanzi)) {
           err(`${label}: keyVocab "${kv.hanzi}" does NOT appear in passage sentences!`);
         }
-        if (kv.wordId && !allIds.has(kv.wordId) && !dailyIds.has(kv.wordId)) {
+        if (kv.wordId && !allIds.has(kv.wordId) && !dailyIds.has(kv.wordId) && !hsk30Ids.has(kv.wordId)) {
           err(`${label}: keyVocab "${kv.hanzi}" references unknown wordId "${kv.wordId}"`);
         }
         for (const ch of kv.hanzi || '') {
@@ -352,7 +427,7 @@ if (!fs.existsSync(readingPath)) {
   }
 }
 
-// 5. Validate charInfo.ts (100% unique CJK coverage across HSK + DailyLife + Reading keyVocab)
+// 5. Validate charInfo.ts (100% unique CJK coverage across HSK 2.0 + HSK 3.0 + DailyLife + Reading keyVocab)
 const charInfoPath = path.join(dataDir, 'charInfo.ts');
 let charInfoCount = 0;
 let coveredChars = 0;
@@ -476,11 +551,23 @@ for (const level of [1, 2, 3, 4]) {
   if (summary[level]) {
     grandTotal += summary[level].count;
     console.log(
-      `HSK ${level}: ${summary[level].count}/${expectedCounts[level]} words across ${summary[level].lessons.size}/${expectedLessons[level]} lessons`
+      `HSK 2.0 L${level}: ${summary[level].count}/${expectedCounts[level]} words across ${summary[level].lessons.size}/${expectedLessons[level]} lessons`
     );
   }
 }
-console.log(`Total HSK words: ${grandTotal} / 1200 | Unique IDs: ${allIds.size} | Unique Hanzi: ${allHanzi.size}`);
+console.log(`Total HSK 2.0 words: ${grandTotal} / 1200 | Unique IDs: ${allIds.size} | Unique Hanzi: ${allHanzi.size}`);
+
+let grand30Total = 0;
+for (const level of [1, 2, 3, 4]) {
+  if (hsk30Summary[level]) {
+    grand30Total += hsk30Summary[level].count;
+    console.log(
+      `HSK 3.0 L${level}: ${hsk30Summary[level].count}/${expectedHsk30Counts[level]} words across ${hsk30Summary[level].lessons.size}/${hsk30Summary[level].expectedUnits} units`
+    );
+  }
+}
+console.log(`Total HSK 3.0 words: ${grand30Total} / 3181 | Unique IDs: ${hsk30Ids.size} | Unique Hanzi: ${hsk30Hanzi.size}`);
+
 console.log(`Daily-life words: ${dailyWordCount} / 120 across ${Object.keys(dailyThemeCounts).length}/8 themes (unique hanzi: ${dailyHanzi.size})`);
 console.log(`Reading passages: HSK1=${readingCounts[1]}, HSK2=${readingCounts[2]}, HSK3=${readingCounts[3]}, HSK4=${readingCounts[4]} (total 24, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
 console.log(`Unique CJK chars covered in charInfo.ts: ${coveredChars} / ${uniqueCjkChars.size} (map size: ${charInfoCount})`);

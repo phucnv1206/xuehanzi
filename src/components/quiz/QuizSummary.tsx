@@ -25,6 +25,7 @@ import {
   QUIZ_MODE_MAP,
   SUB_MODE_LABELS,
   formatDurationVi,
+  formatWordBadge,
   type QuizResultItem,
 } from './quizHelpers';
 
@@ -407,8 +408,7 @@ export default function QuizSummary({
                         {entry.word.pinyin}
                       </span>
                       <span className="rounded-full border border-[#E7E5E4] bg-[#FAF8F5] px-2 py-0.5 text-[11px] font-medium text-[#78716C]">
-                        HSK {entry.word.level} ·{' '}
-                        {entry.word.lesson > 0 ? `Bài ${entry.word.lesson}` : 'Đời sống'}
+                        {formatWordBadge(entry.word)}
                       </span>
                       <span className="rounded-full bg-[#F5F2EC] px-2 py-0.5 text-[11px] text-[#57534E]">
                         {SUB_MODE_LABELS[entry.mode]}

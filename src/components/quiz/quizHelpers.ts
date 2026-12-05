@@ -9,7 +9,7 @@ import type {
 
 export type StatusFilter = 'all' | 'unmastered' | 'learning' | 'mastered';
 
-export type VocabSource = 'hsk' | 'daily-life' | 'all';
+export type VocabSource = 'hsk' | 'hsk30' | 'daily-life' | 'all';
 
 export type SubQuestionMode =
   | 'hanzi-to-vi'
@@ -42,6 +42,34 @@ export function dailyLifeToVocabWord(w: DailyLifeWord): VocabWord {
     lesson: 0,
     example: w.example,
   };
+}
+
+/** Combine multiple vocabulary lists while deduplicating by trimmed Hanzi (preserving first occurrence). */
+export function mergeUniqueByHanzi(
+  ...lists: readonly (readonly VocabWord[])[]
+): VocabWord[] {
+  const seen = new Set<string>();
+  const merged: VocabWord[] = [];
+  for (const list of lists) {
+    for (const word of list) {
+      const key = word.hanzi.trim();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      merged.push(word);
+    }
+  }
+  return merged;
+}
+
+/** Format a clean Vietnamese badge for HSK 2.0, HSK 3.0, or Daily-Life words. */
+export function formatWordBadge(word: VocabWord): string {
+  if (word.id.startsWith('hsk30-')) {
+    return `HSK 3.0 Cấp ${word.level} · Nhóm ${word.lesson}`;
+  }
+  if (word.lesson > 0) {
+    return `HSK ${word.level} · Bài ${word.lesson}`;
+  }
+  return `HSK ${word.level} · Đời sống`;
 }
 
 export interface QuizQuestion {

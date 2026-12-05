@@ -15,7 +15,7 @@ function AppShell() {
   const [writingWordId, setWritingWordId] = useState<string | null>(null);
   const [vocabInitialSrs, setVocabInitialSrs] = useState(false);
   const [vocabInitialSource, setVocabInitialSource] = useState<
-    'hsk' | 'daily-life' | null
+    'hsk' | 'hsk30' | 'daily-life' | null
   >(null);
 
   const handleNavigate = useCallback((page: AppPage, wordId?: string) => {
@@ -28,6 +28,12 @@ function AppShell() {
 
   const handleStartSrsReview = useCallback(() => {
     setVocabInitialSrs(true);
+    setCurrentPage('vocab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenHsk30Vocab = useCallback(() => {
+    setVocabInitialSource('hsk30');
     setCurrentPage('vocab');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -63,6 +69,7 @@ function AppShell() {
         <DashboardPage
           onNavigate={handleNavigate}
           onStartSrsReview={handleStartSrsReview}
+          onOpenHsk30Vocab={handleOpenHsk30Vocab}
           onOpenDailyLifeVocab={handleOpenDailyLifeVocab}
         />
       )}

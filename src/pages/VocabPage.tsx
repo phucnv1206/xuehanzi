@@ -29,6 +29,9 @@ import {
   ALL_WORDS,
   DAILY_LIFE_THEMES,
   DAILY_LIFE_WORDS,
+  HSK30_ALL_WORDS,
+  getHsk30LessonCount,
+  getHsk30WordsByLevel,
   getLessonsByLevel,
   getWordHanViet,
   getWordsByLevel,
@@ -45,7 +48,7 @@ interface VocabPageProps {
   onStartQuiz: () => void;
   initialSrsMode?: boolean;
   onConsumeInitialSrs?: () => void;
-  initialSource?: 'hsk' | 'daily-life' | null;
+  initialSource?: 'hsk' | 'hsk30' | 'daily-life' | null;
   onConsumeInitialSource?: () => void;
 }
 
@@ -100,7 +103,7 @@ export default function VocabPage({
     getDueWordIds,
   } = useProgressStore();
 
-  const [sourceMode, setSourceMode] = useState<'hsk' | 'daily-life'>(
+  const [sourceMode, setSourceMode] = useState<'hsk' | 'hsk30' | 'daily-life'>(
     initialSource ?? 'hsk',
   );
   const [selectedLevel, setSelectedLevel] = useState<HskLevel | 'all'>(
@@ -133,12 +136,15 @@ export default function VocabPage({
   useEffect(() => {
     if (initialSource) {
       setSourceMode(initialSource);
+      setSelectedLesson('all');
+      setStatusFilter('all');
+      setSrsMode(false);
+      setViewMode('list');
       if (initialSource === 'daily-life') {
         setSelectedLevel('all');
         setSelectedTheme('all');
-        setStatusFilter('all');
-        setSrsMode(false);
-        setViewMode('list');
+      } else {
+        setSelectedLevel(1);
       }
       onConsumeInitialSource?.();
     }
@@ -181,6 +187,20 @@ export default function VocabPage({
     return getLessonsByLevel(selectedLevel);
   }, [sourceMode, selectedLevel]);
 
+  const hsk30LessonGroups = useMemo(() => {
+    if (sourceMode !== 'hsk30' || selectedLevel === 'all') return [];
+    const totalGroups = getHsk30LessonCount(selectedLevel);
+    const levelWords = getHsk30WordsByLevel(selectedLevel);
+    const counts = new Map<number, number>();
+    for (const w of levelWords) {
+      counts.set(w.lesson, (counts.get(w.lesson) ?? 0) + 1);
+    }
+    return Array.from({ length: totalGroups }, (_, idx) => {
+      const lesson = idx + 1;
+      return { lesson, count: counts.get(lesson) ?? 0 };
+    });
+  }, [sourceMode, selectedLevel]);
+
   useEffect(() => {
     setSelectedLesson('all');
   }, [selectedLevel, sourceMode]);
@@ -206,6 +226,17 @@ export default function VocabPage({
       });
     }
 
+    if (sourceMode === 'hsk30') {
+      const base =
+        selectedLevel === 'all'
+          ? HSK30_ALL_WORDS
+          : getHsk30WordsByLevel(selectedLevel);
+      if (selectedLevel !== 'all' && selectedLesson !== 'all') {
+        return base.filter((w) => w.lesson === selectedLesson);
+      }
+      return base;
+    }
+
     const base =
       selectedLevel === 'all' ? ALL_WORDS : getWordsByLevel(selectedLevel);
     if (selectedLevel !== 'all' && selectedLesson !== 'all') {
@@ -229,6 +260,7 @@ export default function VocabPage({
   const allDueCount = useMemo(() => {
     const allIds = [
       ...ALL_WORDS.map((w) => w.id),
+      ...HSK30_ALL_WORDS.map((w) => w.id),
       ...DAILY_LIFE_WORDS.map((w) => w.id),
     ];
     return getDueWordIds(allIds).length;
@@ -333,16 +365,16 @@ export default function VocabPage({
     }
   };
 
-  const handleSwitchSource = (next: 'hsk' | 'daily-life') => {
+  const handleSwitchSource = (next: 'hsk' | 'hsk30' | 'daily-life') => {
     setSourceMode(next);
     setSearchQuery('');
     setStatusFilter('all');
+    setSelectedLesson('all');
     if (next === 'daily-life') {
       setSelectedLevel('all');
       setSelectedTheme('all');
     } else {
       setSelectedLevel(1);
-      setSelectedLesson('all');
     }
   };
 
@@ -356,13 +388,17 @@ export default function VocabPage({
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
             {sourceMode === 'hsk'
-              ? 'Kho từ vựng HSK 1–4'
-              : 'Từ vựng Đời sống Thực chiến'}
+              ? 'Kho từ vựng HSK 2.0 (Cấp 1–4)'
+              : sourceMode === 'hsk30'
+                ? 'Kho từ vựng HSK 3.0 Mới (Cấp 1–4)'
+                : 'Từ vựng Đời sống Thực chiến'}
           </h1>
           <p className="text-sm text-stone-500 mt-1">
             {sourceMode === 'hsk'
-              ? 'Âm Hán-Việt · Chiết tự bộ thủ · Đa âm / Đa nghĩa · Ôn tập ngắt quãng SRS'
-              : '120 từ & khẩu ngữ hiện đại người Trung Quốc dùng hằng ngày kèm cách dùng thực tế'}
+              ? 'Giáo trình Chuẩn HSK 2.0 · Âm Hán-Việt · Chiết tự bộ thủ · Đa âm / Đa nghĩa · SRS'
+              : sourceMode === 'hsk30'
+                ? 'Chuẩn mới HSK 3.0 (3.181 từ cấp 1–4) · Chia nhóm 25 từ · Hán-Việt · Chiết tự · SRS'
+                : '120 từ & khẩu ngữ hiện đại người Trung Quốc dùng hằng ngày kèm cách dùng thực tế'}
           </p>
         </div>
 
@@ -421,8 +457,8 @@ export default function VocabPage({
         </div>
       </div>
 
-      {/* Top Source Switcher: HSK 1-4 vs Daily Life */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Top Source Switcher: HSK 2.0 vs HSK 3.0 Mới vs Đời sống */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <button
           type="button"
           onClick={() => handleSwitchSource('hsk')}
@@ -444,11 +480,45 @@ export default function VocabPage({
             </div>
             <div>
               <p className="text-sm font-bold text-[#1C1917]">
-                Giáo trình HSK 1–4 ({ALL_WORDS.length.toLocaleString('vi-VN')}{' '}
-                từ)
+                HSK 2.0 ({ALL_WORDS.length.toLocaleString('vi-VN')})
               </p>
               <p className="text-xs text-stone-500 mt-0.5">
-                70 bài chuẩn HSK Standard Course từ sơ cấp đến trung cấp
+                Giáo trình Chuẩn HSK 1–4 · 70 bài học
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSwitchSource('hsk30')}
+          className={`flex items-center justify-between gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+            sourceMode === 'hsk30'
+              ? 'bg-white border-indigo-600 ring-2 ring-indigo-600/15 shadow-xs'
+              : 'bg-white/70 border-[#E7E2DA] hover:bg-white'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                sourceMode === 'hsk30'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-indigo-50 text-indigo-600 border border-indigo-200/80'
+              }`}
+            >
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <p className="text-sm font-bold text-[#1C1917]">
+                  HSK 3.0 Mới ({HSK30_ALL_WORDS.length.toLocaleString('vi-VN')})
+                </p>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  MỚI
+                </span>
+              </div>
+              <p className="text-xs text-stone-500 mt-0.5">
+                Cấp 1–4 chuẩn mới (506 / 750 / 953 / 972 từ)
               </p>
             </div>
           </div>
@@ -475,10 +545,10 @@ export default function VocabPage({
             </div>
             <div>
               <p className="text-sm font-bold text-[#1C1917]">
-                Từ vựng Đời sống ({DAILY_LIFE_WORDS.length} từ thực chiến)
+                Đời sống ({DAILY_LIFE_WORDS.length})
               </p>
               <p className="text-xs text-stone-500 mt-0.5">
-                8 chủ đề gọi món, quét mã, giao tiếp, công sở, mạng xã hội...
+                8 chủ đề gọi món, quét mã, giao tiếp, công sở...
               </p>
             </div>
           </div>
@@ -539,23 +609,30 @@ export default function VocabPage({
               onClick={() => setSelectedLevel('all')}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                 selectedLevel === 'all'
-                  ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                  ? sourceMode === 'hsk30'
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
                   : 'bg-[#FAF8F5] text-stone-700 border-[#E7E2DA] hover:bg-stone-100'
               }`}
             >
               {sourceMode === 'hsk'
-                ? `Tất cả (${ALL_WORDS.length})`
-                : 'Mọi độ khó'}
+                ? `Tất cả (${ALL_WORDS.length.toLocaleString('vi-VN')})`
+                : sourceMode === 'hsk30'
+                  ? `Tất cả (${HSK30_ALL_WORDS.length.toLocaleString('vi-VN')})`
+                  : 'Mọi độ khó'}
             </button>
             {HSK_LEVELS.map((lvl) => {
               const count =
                 sourceMode === 'hsk'
                   ? getWordsByLevel(lvl).length
-                  : DAILY_LIFE_WORDS.filter(
-                      (w) =>
-                        w.level === lvl &&
-                        (selectedTheme === 'all' || w.theme === selectedTheme),
-                    ).length;
+                  : sourceMode === 'hsk30'
+                    ? getHsk30WordsByLevel(lvl).length
+                    : DAILY_LIFE_WORDS.filter(
+                        (w) =>
+                          w.level === lvl &&
+                          (selectedTheme === 'all' ||
+                            w.theme === selectedTheme),
+                      ).length;
               const active = selectedLevel === lvl;
               return (
                 <button
@@ -564,11 +641,13 @@ export default function VocabPage({
                   onClick={() => setSelectedLevel(lvl)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                      ? sourceMode === 'hsk30'
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                        : 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
                       : 'bg-[#FAF8F5] text-stone-700 border-[#E7E2DA] hover:bg-stone-100'
                   }`}
                 >
-                  {sourceMode === 'hsk' ? `HSK ${lvl}` : `~HSK ${lvl}`}{' '}
+                  {sourceMode === 'daily-life' ? `~HSK ${lvl}` : `HSK ${lvl}`}{' '}
                   <span className="opacity-80">({count})</span>
                 </button>
               );
@@ -623,6 +702,28 @@ export default function VocabPage({
               </select>
             )}
 
+            {sourceMode === 'hsk30' && selectedLevel !== 'all' && (
+              <select
+                value={selectedLesson === 'all' ? 'all' : String(selectedLesson)}
+                onChange={(e) =>
+                  setSelectedLesson(
+                    e.target.value === 'all' ? 'all' : Number(e.target.value),
+                  )
+                }
+                aria-label="Chọn nhóm từ HSK 3.0"
+                className="px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs sm:text-sm font-medium text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 max-w-full sm:max-w-sm"
+              >
+                <option value="all">
+                  Tất cả nhóm ({hsk30LessonGroups.length} nhóm)
+                </option>
+                {hsk30LessonGroups.map((g) => (
+                  <option key={`hsk30-${selectedLevel}-${g.lesson}`} value={g.lesson}>
+                    Nhóm {g.lesson} ({g.count} từ)
+                  </option>
+                ))}
+              </select>
+            )}
+
             {/* Status Filter Pills */}
             <div className="inline-flex flex-wrap items-center gap-1 bg-[#FAF8F5] p-1 rounded-xl border border-[#E7E2DA]">
               {STATUS_FILTERS.map((sf) => (
@@ -653,7 +754,9 @@ export default function VocabPage({
               <span>
                 {sourceMode === 'hsk' && selectedLesson !== 'all'
                   ? 'Đánh dấu cả bài đã thuộc'
-                  : 'Đánh dấu danh sách đã thuộc'}
+                  : sourceMode === 'hsk30' && selectedLesson !== 'all'
+                    ? 'Đánh dấu cả nhóm đã thuộc'
+                    : 'Đánh dấu danh sách đã thuộc'}
               </span>
             </button>
 
@@ -687,6 +790,16 @@ export default function VocabPage({
                 </span>
               ) : sourceMode === 'daily-life' ? (
                 <span>Tiến độ bộ 120 từ vựng Đời sống thực chiến</span>
+              ) : sourceMode === 'hsk30' ? (
+                selectedLevel === 'all' ? (
+                  <span>Tiến độ toàn bộ HSK 3.0 Mới (Cấp 1–4 · 3.181 từ)</span>
+                ) : selectedLesson !== 'all' ? (
+                  <span>
+                    Tiến độ HSK 3.0 Cấp {selectedLevel} · Nhóm {selectedLesson}
+                  </span>
+                ) : (
+                  <span>Tiến độ HSK 3.0 Mới · Cấp {selectedLevel}</span>
+                )
               ) : currentLessonMeta ? (
                 <span>
                   Bài {currentLessonMeta.lesson}:{' '}

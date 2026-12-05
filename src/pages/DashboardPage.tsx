@@ -19,7 +19,9 @@ import {
   ALL_WORDS,
   DAILY_LIFE_WORDS,
   GRAMMAR_POINTS,
+  HSK30_ALL_WORDS,
   READING_PASSAGES,
+  getHsk30WordsByLevel,
   getWordsByLevel,
 } from '../data';
 import { useProgressStore } from '../store/useProgressStore';
@@ -29,6 +31,7 @@ import { StatusBadge } from '../components/vocab/StatusPills';
 interface DashboardPageProps {
   onNavigate: (page: AppPage, wordId?: string) => void;
   onStartSrsReview?: () => void;
+  onOpenHsk30Vocab?: () => void;
   onOpenDailyLifeVocab?: () => void;
 }
 
@@ -73,6 +76,7 @@ function formatDuration(sec: number): string {
 export default function DashboardPage({
   onNavigate,
   onStartSrsReview,
+  onOpenHsk30Vocab,
   onOpenDailyLifeVocab,
 }: DashboardPageProps) {
   const {
@@ -128,9 +132,32 @@ export default function DashboardPage({
     };
   }, [readPassageIds]);
 
+  const hsk30Stats = useMemo(() => {
+    const total = HSK30_ALL_WORDS.length;
+    let mastered = 0;
+    let learning = 0;
+    for (const w of HSK30_ALL_WORDS) {
+      const st = progress[w.id]?.status;
+      if (st === 'mastered') mastered += 1;
+      else if (st === 'learning') learning += 1;
+    }
+    const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+    const learningPct = total > 0 ? Math.round((learning / total) * 100) : 0;
+    const byLevel = HSK_LEVELS.map((lvl) => {
+      const words = getHsk30WordsByLevel(lvl);
+      let lvlMastered = 0;
+      for (const w of words) {
+        if (progress[w.id]?.status === 'mastered') lvlMastered += 1;
+      }
+      return { level: lvl, mastered: lvlMastered, total: words.length };
+    });
+    return { total, mastered, learning, masteredPct, learningPct, byLevel };
+  }, [progress]);
+
   const dueSrsCount = useMemo(() => {
     const allIds = [
       ...ALL_WORDS.map((w) => w.id),
+      ...HSK30_ALL_WORDS.map((w) => w.id),
       ...DAILY_LIFE_WORDS.map((w) => w.id),
     ];
     return getDueWordIds(allIds).length;
@@ -216,7 +243,7 @@ export default function DashboardPage({
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200/80">
                 <p className="text-[11px] font-medium text-emerald-700">
-                  HSK đã thuộc
+                  HSK 2.0 đã thuộc
                 </p>
                 <p className="text-lg font-bold text-[#15803D]">
                   {overallStats.mastered}{' '}
@@ -225,6 +252,24 @@ export default function DashboardPage({
                   </span>
                 </p>
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenHsk30Vocab ? onOpenHsk30Vocab() : onNavigate('vocab')
+                }
+                className="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200/80 hover:border-indigo-400 text-left transition-colors cursor-pointer"
+              >
+                <p className="text-[11px] font-medium text-indigo-700">
+                  HSK 3.0 Mới
+                </p>
+                <p className="text-lg font-bold text-indigo-700">
+                  {hsk30Stats.mastered}{' '}
+                  <span className="text-xs font-medium opacity-75">
+                    / {hsk30Stats.total.toLocaleString('vi-VN')}
+                  </span>
+                </p>
+              </button>
 
               <button
                 type="button"
@@ -477,6 +522,61 @@ export default function DashboardPage({
               sống.
             </p>
           </div>
+        </button>
+      </section>
+
+      {/* Compact HSK 3.0 (Chuẩn mới) KPI Card */}
+      <section className="bg-gradient-to-r from-indigo-50/80 via-white to-[#FAF8F5] rounded-2xl border border-indigo-200/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-2.5 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">
+              <Sparkles className="w-3 h-3" />
+              HSK 3.0 CHUẨN MỚI
+            </span>
+            <h2 className="text-base font-bold text-[#1C1917]">
+              Kho từ vựng HSK 3.0 (Cấp 1–4)
+            </h2>
+            <span className="text-xs font-semibold text-indigo-700">
+              Thuộc {hsk30Stats.mastered} · Đang học {hsk30Stats.learning} /{' '}
+              {hsk30Stats.total.toLocaleString('vi-VN')} từ (
+              {hsk30Stats.masteredPct}%)
+            </span>
+          </div>
+
+          <div className="h-2 w-full max-w-2xl rounded-full bg-indigo-100 overflow-hidden flex">
+            <div
+              className="h-full bg-[#15803D] transition-all duration-500"
+              style={{ width: `${hsk30Stats.masteredPct}%` }}
+            />
+            <div
+              className="h-full bg-[#D97706] transition-all duration-500"
+              style={{ width: `${hsk30Stats.learningPct}%` }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-stone-600">
+            {hsk30Stats.byLevel.map((lvl) => (
+              <span
+                key={lvl.level}
+                className="px-2 py-0.5 rounded-md bg-white border border-indigo-100 font-medium"
+              >
+                Cấp {lvl.level}:{' '}
+                <strong className="text-indigo-700">{lvl.mastered}</strong>/
+                {lvl.total}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            onOpenHsk30Vocab ? onOpenHsk30Vocab() : onNavigate('vocab')
+          }
+          className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+        >
+          <span>Học HSK 3.0</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
       </section>
 

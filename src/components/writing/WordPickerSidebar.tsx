@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   X,
@@ -9,8 +9,17 @@ import {
   Sparkles,
   RotateCcw,
 } from 'lucide-react';
-import type { HskLevel, VocabWord, WordStatus } from '../../types';
-import { ALL_WORDS, getLessonsByLevel, getWordsByLesson } from '../../data';
+import type { HskLevel, HskStandard, VocabWord, WordStatus } from '../../types';
+import {
+  ALL_WORDS,
+  HSK30_ALL_WORDS,
+  getHsk30LessonCount,
+  getHsk30WordsByLesson,
+  getHsk30WordsByLevel,
+  getLessonsByLevel,
+  getWordsByLesson,
+  getWordsByLevel,
+} from '../../data';
 import { useProgressStore } from '../../store/useProgressStore';
 import { extractHanziChars, normalizeSearchText } from './utils';
 
@@ -53,29 +62,57 @@ export default function WordPickerSidebar({
 }: WordPickerSidebarProps) {
   const { getWordStatus, getWordProgress } = useProgressStore();
 
+  const [standard, setStandard] = useState<HskStandard>(() =>
+    selectedWordId?.startsWith('hsk30-') ? '3.0' : '2.0',
+  );
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(initialLevel);
   const [lessonFilter, setLessonFilter] = useState<number | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
+  // Sync standard automatically if caller navigates directly to an HSK 3.0 word
+  useEffect(() => {
+    if (!selectedWordId) return;
+    if (selectedWordId.startsWith('hsk30-')) {
+      setStandard('3.0');
+    } else if (/^hsk[1-4]-/.test(selectedWordId)) {
+      setStandard('2.0');
+    }
+  }, [selectedWordId]);
+
   // Custom character input state
   const [customInput, setCustomInput] = useState('');
   const [customError, setCustomError] = useState<string | null>(null);
 
   const lessons = useMemo(() => {
-    if (levelFilter === 'all') return [];
+    if (standard !== '2.0' || levelFilter === 'all') return [];
     return getLessonsByLevel(levelFilter);
-  }, [levelFilter]);
+  }, [standard, levelFilter]);
+
+  const hsk30UnitCount = useMemo(() => {
+    if (standard !== '3.0' || levelFilter === 'all') return 0;
+    return getHsk30LessonCount(levelFilter);
+  }, [standard, levelFilter]);
 
   const filteredWords = useMemo(() => {
     let base: VocabWord[];
-    if (levelFilter !== 'all' && lessonFilter !== 'all') {
-      base = getWordsByLesson(levelFilter, lessonFilter);
-    } else if (levelFilter !== 'all') {
-      base = ALL_WORDS.filter((w) => w.level === levelFilter);
+    if (standard === '3.0') {
+      if (levelFilter !== 'all' && lessonFilter !== 'all') {
+        base = getHsk30WordsByLesson(levelFilter, lessonFilter);
+      } else if (levelFilter !== 'all') {
+        base = getHsk30WordsByLevel(levelFilter);
+      } else {
+        base = HSK30_ALL_WORDS;
+      }
     } else {
-      base = ALL_WORDS;
+      if (levelFilter !== 'all' && lessonFilter !== 'all') {
+        base = getWordsByLesson(levelFilter, lessonFilter);
+      } else if (levelFilter !== 'all') {
+        base = getWordsByLevel(levelFilter);
+      } else {
+        base = ALL_WORDS;
+      }
     }
 
     const q = normalizeSearchText(searchQuery);
@@ -93,7 +130,21 @@ export default function WordPickerSidebar({
       if (normalizeSearchText(word.meaningVi).includes(q)) return true;
       return false;
     });
-  }, [levelFilter, lessonFilter, statusFilter, searchQuery, getWordStatus]);
+  }, [
+    standard,
+    levelFilter,
+    lessonFilter,
+    statusFilter,
+    searchQuery,
+    getWordStatus,
+  ]);
+
+  const handleStandardChange = (next: HskStandard) => {
+    if (next === standard) return;
+    setStandard(next);
+    setLessonFilter('all');
+    setVisibleCount(PAGE_SIZE);
+  };
 
   const handleLevelChange = (next: LevelFilter) => {
     setLevelFilter(next);
@@ -193,6 +244,32 @@ export default function WordPickerSidebar({
           )}
         </div>
 
+        {/* HSK Standard Switcher (2.0 vs 3.0) */}
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#FAF8F5] p-1 ring-1 ring-[#EAE3D9]">
+          <button
+            type="button"
+            onClick={() => handleStandardChange('2.0')}
+            className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
+              standard === '2.0'
+                ? 'bg-white text-[#1C1917] shadow-2xs ring-1 ring-[#E5DDD2]'
+                : 'text-stone-500 hover:text-[#1C1917]'
+            }`}
+          >
+            HSK 2.0 <span className="font-normal opacity-75">(1.200)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStandardChange('3.0')}
+            className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
+              standard === '3.0'
+                ? 'bg-[#C83E37] text-white shadow-2xs'
+                : 'text-stone-500 hover:text-[#1C1917]'
+            }`}
+          >
+            HSK 3.0 <span className="font-normal opacity-85">(3.181)</span>
+          </button>
+        </div>
+
         {/* HSK Level pills */}
         <div className="flex flex-wrap gap-1">
           {LEVEL_TABS.map((tab) => {
@@ -214,8 +291,8 @@ export default function WordPickerSidebar({
           })}
         </div>
 
-        {/* Lesson dropdown (when a single HSK level is active) */}
-        {levelFilter !== 'all' && lessons.length > 0 && (
+        {/* Lesson / Unit dropdown (when a single HSK level is active) */}
+        {standard === '2.0' && levelFilter !== 'all' && lessons.length > 0 && (
           <select
             value={lessonFilter}
             onChange={(e) => {
@@ -234,6 +311,30 @@ export default function WordPickerSidebar({
                 Bài {l.lesson}: {l.titleZh} — {l.titleVi}
               </option>
             ))}
+          </select>
+        )}
+
+        {standard === '3.0' && levelFilter !== 'all' && hsk30UnitCount > 0 && (
+          <select
+            value={lessonFilter}
+            onChange={(e) => {
+              const val = e.target.value;
+              setLessonFilter(val === 'all' ? 'all' : Number(val));
+              setVisibleCount(PAGE_SIZE);
+            }}
+            aria-label="Chọn nhóm từ HSK 3.0"
+            className="w-full rounded-xl border border-[#E5DDD2] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-medium text-[#1C1917] focus:border-[#C83E37] focus:bg-white focus:outline-none"
+          >
+            <option value="all">
+              Tất cả nhóm HSK 3.0 cấp {levelFilter} ({hsk30UnitCount} nhóm)
+            </option>
+            {Array.from({ length: hsk30UnitCount }, (_, i) => i + 1).map(
+              (unit) => (
+                <option key={unit} value={unit}>
+                  Nhóm {unit} (25 từ)
+                </option>
+              ),
+            )}
           </select>
         )}
 
@@ -326,8 +427,16 @@ export default function WordPickerSidebar({
                         <span className="truncate text-xs font-medium text-stone-600">
                           {word.pinyin}
                         </span>
-                        <span className="shrink-0 rounded bg-stone-100 px-1 py-0.5 text-[10px] font-medium text-stone-500">
-                          H{word.level}·B{word.lesson}
+                        <span
+                          className={`shrink-0 rounded px-1 py-0.5 text-[10px] font-medium ${
+                            standard === '3.0'
+                              ? 'bg-[#C83E37]/10 text-[#C83E37]'
+                              : 'bg-stone-100 text-stone-500'
+                          }`}
+                        >
+                          {standard === '3.0'
+                            ? `3.0·H${word.level}·N${word.lesson}`
+                            : `H${word.level}·B${word.lesson}`}
                         </span>
                       </div>
                       <p className="truncate text-xs text-stone-500">
