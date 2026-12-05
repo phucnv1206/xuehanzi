@@ -6,21 +6,11 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  BookOpenText,
-  Check,
-  ClipboardCheck,
-  Network,
-  PenTool,
-  SlidersHorizontal,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
+import { TOUR_GUIDES, type TourScope } from '../../data/tourGuides';
 
 const ONBOARDING_STORAGE_KEY = 'xuehanzi_onboarding_v1';
+const TOURS_SEEN_STORAGE_KEY = 'xuehanzi_tours_seen_v1';
 const ONBOARDING_VERSION = 1;
 
 interface OnboardingState {
@@ -29,19 +19,48 @@ interface OnboardingState {
   completedAt: number;
 }
 
-export function isOnboardingCompleted(): boolean {
-  if (typeof window === 'undefined') return true;
+interface ToursSeenState {
+  version: number;
+  dismissedAll?: boolean;
+  seen: Partial<Record<TourScope, number>>;
+}
+
+function readToursSeenState(): ToursSeenState {
+  if (typeof window === 'undefined') {
+    return { version: ONBOARDING_VERSION, seen: {} };
+  }
   try {
-    const raw = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as Partial<OnboardingState>;
-    return parsed?.completed === true;
+    const raw = window.localStorage.getItem(TOURS_SEEN_STORAGE_KEY);
+    if (!raw) {
+      return { version: ONBOARDING_VERSION, seen: {} };
+    }
+    const parsed = JSON.parse(raw) as Partial<ToursSeenState>;
+    return {
+      version:
+        typeof parsed?.version === 'number'
+          ? parsed.version
+          : ONBOARDING_VERSION,
+      dismissedAll: parsed?.dismissedAll === true,
+      seen:
+        parsed?.seen && typeof parsed.seen === 'object'
+          ? { ...parsed.seen }
+          : {},
+    };
   } catch {
-    return false;
+    return { version: ONBOARDING_VERSION, seen: {} };
   }
 }
 
-export function markOnboardingCompleted(): void {
+function writeToursSeenState(state: ToursSeenState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(TOURS_SEEN_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+function writeLegacyOnboardingCompleted(): void {
   if (typeof window === 'undefined') return;
   try {
     const payload: OnboardingState = {
@@ -49,77 +68,74 @@ export function markOnboardingCompleted(): void {
       version: ONBOARDING_VERSION,
       completedAt: Date.now(),
     };
-    window.localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(
+      ONBOARDING_STORAGE_KEY,
+      JSON.stringify(payload),
+    );
   } catch {
     // Ignore storage write errors
   }
 }
 
-interface TourStep {
-  id: string;
-  targetSelector?: string;
-  title: string;
-  description: string;
-  icon: typeof Sparkles;
+export function isTourSeen(scope: TourScope): boolean {
+  if (typeof window === 'undefined') return true;
+  const toursState = readToursSeenState();
+  if (toursState.dismissedAll) return true;
+  if (typeof toursState.seen[scope] === 'number') return true;
+
+  if (scope === 'main') {
+    try {
+      const raw = window.localStorage.getItem(ONBOARDING_STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw) as Partial<OnboardingState>;
+      return parsed?.completed === true;
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
 }
 
-const TOUR_STEPS: TourStep[] = [
-  {
-    id: 'welcome',
-    title: 'Chào mừng đến với XueHanzi!',
-    description:
-      'Trợ lý học tiếng Trung HSK 1–4, Đời sống, Luyện đọc và Thư pháp ngay trên máy. Hãy điểm qua nhanh 6 tính năng chính trong vài giây nhé.',
-    icon: Sparkles,
-  },
-  {
-    id: 'vocab',
-    targetSelector: '[data-tour="nav-vocab"]',
-    title: 'Từ vựng & Thẻ SRS',
-    description:
-      'Học trọn bộ HSK 3.0 (Cấp 1–9 · 10.969 từ) & Đời sống kèm Flashcard SRS và phát âm chuẩn.',
-    icon: BookOpen,
-  },
-  {
-    id: 'reading',
-    targetSelector: '[data-tour="nav-reading"]',
-    title: 'Luyện đọc phân cấp',
-    description:
-      'Đọc 76 đoạn văn HSK 3.0 đa chủ đề, chạm vào từ để tra nghĩa nhanh và nghe đọc nối tiếp cả bài.',
-    icon: BookOpenText,
-  },
-  {
-    id: 'radicals',
-    targetSelector: '[data-tour="nav-radicals"]',
-    title: 'Bộ thủ & Ngữ pháp',
-    description:
-      'Học chiết tự theo bộ thủ liên tưởng và 78 mẫu câu ngữ pháp cốt lõi HSK 1–9.',
-    icon: Network,
-  },
-  {
-    id: 'writing',
-    targetSelector: '[data-tour="nav-writing"]',
-    title: 'Luyện viết Khải & Hành thư',
-    description:
-      'Chấm nét chuẩn Khải thư 100% ngoại tuyến và luyện bút lông Hành thư.',
-    icon: PenTool,
-  },
-  {
-    id: 'quiz',
-    targetSelector: '[data-tour="nav-quiz"]',
-    title: '9 chế độ Kiểm tra',
-    description:
-      'Tự kiểm tra qua trắc nghiệm, nghe hiểu, điền từ, sắp xếp câu và viết nhớ chữ.',
-    icon: ClipboardCheck,
-  },
-  {
-    id: 'settings',
-    targetSelector: '[data-tour="settings-btn"]',
-    title: 'Cài đặt & Chạy nền (≡)',
-    description:
-      'Chỉnh tốc độ đọc, đổi 4 phông nền, bật Windows Tray Icon gợi ý 10 từ mỗi ngày và kiểm tra cập nhật.',
-    icon: SlidersHorizontal,
-  },
-];
+export function markTourSeen(scope: TourScope): void {
+  if (typeof window === 'undefined') return;
+  const toursState = readToursSeenState();
+  toursState.seen[scope] = Date.now();
+  writeToursSeenState(toursState);
+
+  if (scope === 'main') {
+    writeLegacyOnboardingCompleted();
+  }
+}
+
+export function dismissAllTours(): void {
+  if (typeof window === 'undefined') return;
+  const toursState = readToursSeenState();
+  toursState.dismissedAll = true;
+  if (typeof toursState.seen.main !== 'number') {
+    toursState.seen.main = Date.now();
+  }
+  writeToursSeenState(toursState);
+  writeLegacyOnboardingCompleted();
+}
+
+export function resetAllTours(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(TOURS_SEEN_STORAGE_KEY);
+    window.localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
+export function isOnboardingCompleted(): boolean {
+  return isTourSeen('main');
+}
+
+export function markOnboardingCompleted(): void {
+  markTourSeen('main');
+}
 
 interface TargetRect {
   top: number;
@@ -128,9 +144,11 @@ interface TargetRect {
   height: number;
 }
 
-interface OnboardingTourProps {
+export interface OnboardingTourProps {
   isOpen: boolean;
+  scope?: TourScope;
   onComplete: () => void;
+  onDismissAll?: () => void;
 }
 
 const SPOTLIGHT_PAD = 6;
@@ -139,7 +157,9 @@ const VIEWPORT_MARGIN = 12;
 
 export default function OnboardingTour({
   isOpen,
+  scope = 'main',
   onComplete,
+  onDismissAll,
 }: OnboardingTourProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
@@ -147,16 +167,19 @@ export default function OnboardingTour({
   const [cardHeight, setCardHeight] = useState(210);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
-  const step = TOUR_STEPS[stepIndex] ?? TOUR_STEPS[0];
-  const isFirst = stepIndex === 0;
-  const isLast = stepIndex === TOUR_STEPS.length - 1;
+  const config = TOUR_GUIDES[scope] ?? TOUR_GUIDES.main;
+  const steps = config.steps;
+  const safeIndex = Math.min(stepIndex, Math.max(0, steps.length - 1));
+  const step = steps[safeIndex] ?? steps[0];
+  const isFirst = safeIndex === 0;
+  const isLast = safeIndex === steps.length - 1;
 
-  // Reset to step 0 whenever reopened
+  // Reset to step 0 whenever reopened or scope changes
   useEffect(() => {
     if (isOpen) {
       setStepIndex(0);
     }
-  }, [isOpen]);
+  }, [isOpen, scope]);
 
   const measureTarget = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -164,7 +187,7 @@ export default function OnboardingTour({
     const vh = window.innerHeight;
     setViewport({ width: vw, height: vh });
 
-    if (!step.targetSelector) {
+    if (!step?.targetSelector) {
       setTargetRect(null);
       return;
     }
@@ -195,7 +218,7 @@ export default function OnboardingTour({
       width: rect.width,
       height: rect.height,
     });
-  }, [step.targetSelector]);
+  }, [step?.targetSelector]);
 
   useLayoutEffect(() => {
     if (!isOpen) return;
@@ -208,26 +231,58 @@ export default function OnboardingTour({
     };
   }, [isOpen, measureTarget]);
 
+  // Smoothly scroll target into view and re-measure after scroll settles
+  useEffect(() => {
+    if (!isOpen || !step?.targetSelector || typeof window === 'undefined') {
+      return;
+    }
+    const el = document.querySelector(step.targetSelector);
+    if (!el) return;
+
+    el.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+      inline: 'nearest',
+    });
+
+    const t1 = window.setTimeout(measureTarget, 120);
+    const t2 = window.setTimeout(measureTarget, 320);
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [isOpen, scope, safeIndex, step?.targetSelector, measureTarget]);
+
   useLayoutEffect(() => {
     if (!isOpen || !cardRef.current) return;
     const measured = cardRef.current.getBoundingClientRect().height;
     if (measured > 0 && Math.abs(measured - cardHeight) > 2) {
       setCardHeight(measured);
     }
-  }, [isOpen, stepIndex, targetRect, cardHeight]);
+  }, [isOpen, scope, safeIndex, targetRect, cardHeight]);
 
   const handleFinish = useCallback(() => {
-    markOnboardingCompleted();
+    markTourSeen(scope);
     onComplete();
-  }, [onComplete]);
+  }, [scope, onComplete]);
+
+  const handleDismissAll = useCallback(() => {
+    dismissAllTours();
+    if (onDismissAll) {
+      onDismissAll();
+    } else {
+      onComplete();
+    }
+  }, [onDismissAll, onComplete]);
 
   const handleNext = useCallback(() => {
     if (isLast) {
       handleFinish();
     } else {
-      setStepIndex((prev) => Math.min(TOUR_STEPS.length - 1, prev + 1));
+      setStepIndex((prev) => Math.min(steps.length - 1, prev + 1));
     }
-  }, [isLast, handleFinish]);
+  }, [isLast, handleFinish, steps.length]);
 
   const handlePrev = useCallback(() => {
     setStepIndex((prev) => Math.max(0, prev - 1));
@@ -258,7 +313,7 @@ export default function OnboardingTour({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handleFinish, handleNext, handlePrev]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !step) return null;
 
   const StepIcon = step.icon;
 
@@ -297,7 +352,8 @@ export default function OnboardingTour({
 
     const spaceBelow = viewport.height - (spotTop + spotHeight) - POPOVER_GAP;
     const spaceAbove = spotTop - POPOVER_GAP;
-    const placeAbove = spaceBelow < cardHeight + VIEWPORT_MARGIN && spaceAbove > spaceBelow;
+    const placeAbove =
+      spaceBelow < cardHeight + VIEWPORT_MARGIN && spaceAbove > spaceBelow;
 
     const topPos = placeAbove
       ? Math.max(VIEWPORT_MARGIN, spotTop - POPOVER_GAP - cardHeight)
@@ -374,10 +430,10 @@ export default function OnboardingTour({
             />
           )}
 
-          {/* Header Row: Icon + Step Badge + Skip X */}
+          {/* Header Row: Icon + Tour Badge + Skip X */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              {isFirst ? (
+              {scope === 'main' && isFirst ? (
                 <div className="w-10 h-10 rounded-xl bg-[#C83E37] text-white flex items-center justify-center shadow-sm shrink-0">
                   <span className="font-kai text-xl font-bold leading-none">
                     学
@@ -390,9 +446,14 @@ export default function OnboardingTour({
               )}
 
               <div className="min-w-0">
-                <span className="inline-flex items-center text-[11px] font-bold uppercase tracking-wider text-[#C83E37]">
-                  Bước {stepIndex + 1} / {TOUR_STEPS.length}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-red-50 border border-red-200/70 text-[10px] font-bold uppercase tracking-wider text-[#C83E37]">
+                    {config.badgeLabel}
+                  </span>
+                  <span className="text-[11px] font-semibold text-stone-400 tabular-nums">
+                    Bước {safeIndex + 1} / {steps.length}
+                  </span>
+                </div>
                 <h2
                   id="onboarding-tour-title"
                   className="text-base font-bold text-[#1C1917] leading-snug"
@@ -424,18 +485,18 @@ export default function OnboardingTour({
             <div className="flex items-center justify-between gap-2">
               <div
                 className="flex items-center gap-1.5"
-                aria-label={`Tiến độ hướng dẫn ${stepIndex + 1} trên ${TOUR_STEPS.length}`}
+                aria-label={`Tiến độ hướng dẫn ${safeIndex + 1} trên ${steps.length}`}
               >
-                {TOUR_STEPS.map((item, idx) => (
+                {steps.map((item, idx) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setStepIndex(idx)}
                     aria-label={`Chuyển đến bước ${idx + 1}: ${item.title}`}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      idx === stepIndex
+                      idx === safeIndex
                         ? 'w-6 bg-[#C83E37]'
-                        : idx < stepIndex
+                        : idx < safeIndex
                           ? 'w-2 bg-[#C83E37]/45'
                           : 'w-2 bg-stone-300 hover:bg-stone-400'
                     }`}
@@ -443,7 +504,7 @@ export default function OnboardingTour({
                 ))}
               </div>
               <span className="text-[11px] font-medium text-stone-400 tabular-nums whitespace-nowrap shrink-0">
-                {stepIndex + 1} / {TOUR_STEPS.length}
+                {safeIndex + 1} / {steps.length}
               </span>
             </div>
 
@@ -475,10 +536,14 @@ export default function OnboardingTour({
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>
-                    {isFirst
-                      ? 'Bắt đầu hướng dẫn'
+                    {scope === 'main'
+                      ? isFirst
+                        ? 'Bắt đầu hướng dẫn'
+                        : isLast
+                          ? 'Bắt đầu học!'
+                          : 'Tiếp theo'
                       : isLast
-                        ? 'Bắt đầu học!'
+                        ? 'Đã hiểu!'
                         : 'Tiếp theo'}
                   </span>
                   {isLast ? (
@@ -489,6 +554,18 @@ export default function OnboardingTour({
                 </button>
               </div>
             </div>
+
+            {scope !== 'main' && (
+              <div className="flex justify-start pt-0.5">
+                <button
+                  type="button"
+                  onClick={handleDismissAll}
+                  className="text-[11px] font-medium text-stone-400 hover:text-[#C83E37] underline underline-offset-2 transition-colors cursor-pointer"
+                >
+                  Tắt hướng dẫn tự động
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

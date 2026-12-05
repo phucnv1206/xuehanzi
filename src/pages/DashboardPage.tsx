@@ -227,7 +227,7 @@ export default function DashboardPage({
             </p>
 
             {/* Key KPI pills */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div data-tour="tour-dash-kpi" className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('lessons')}
@@ -404,7 +404,7 @@ export default function DashboardPage({
       </section>
 
       {/* Quick Action Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+      <section data-tour="tour-dash-actions" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
         <button
           type="button"
           onClick={() => onNavigate('lessons')}
@@ -600,7 +600,7 @@ export default function DashboardPage({
       </section>
 
       {/* Bottom 2 Columns: Weak/Learning Words + Recent Quiz History */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-tour="tour-dash-history" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Words to Review */}
         <section className="bg-white rounded-2xl border border-[#E7E2DA] p-5 sm:p-6 flex flex-col">
           <div className="flex items-center justify-between mb-4">

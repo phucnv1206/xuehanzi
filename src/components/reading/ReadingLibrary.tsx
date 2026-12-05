@@ -228,9 +228,9 @@ export default function ReadingLibrary({
       </section>
 
       {/* Filter Bar */}
-      <section className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs sm:p-5 space-y-4">
+      <section data-tour="tour-reading-filters" className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs sm:p-5 space-y-4">
         {/* Row 1: Search */}
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div data-tour="tour-reading-search" className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
             <Sparkles className="h-3.5 w-3.5" />
             <span>HSK 3.0 Chuẩn mới ({totalCount} bài)</span>
@@ -323,7 +323,7 @@ export default function ReadingLibrary({
 
       {/* Passage Grid */}
       {filteredPassages.length === 0 ? (
-        <div className="rounded-2xl border border-[#E7E5E4] bg-white p-10 text-center">
+        <div data-tour="tour-reading-list" className="rounded-2xl border border-[#E7E5E4] bg-white p-10 text-center">
           <BookOpen className="mx-auto h-10 w-10 text-[#D6D3D1]" />
           <p className="mt-3 text-sm font-bold text-[#1C1917]">
             Không tìm thấy bài đọc phù hợp
@@ -334,7 +334,7 @@ export default function ReadingLibrary({
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div data-tour="tour-reading-list" className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {visiblePassages.map((passage) => {
               const done = isPassageRead(passage.id);
               const hasDailyLifeVocab = passage.keyVocab.some(

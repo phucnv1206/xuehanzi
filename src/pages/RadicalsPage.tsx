@@ -218,7 +218,7 @@ export default function RadicalsPage({
       {/* Main 2-column layout */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_1fr] lg:items-start">
         {/* Left: Radical Explorer */}
-        <div className={mobileExplorerOpen ? 'block' : 'hidden lg:block'}>
+        <div data-tour="tour-radicals-sidebar" className={mobileExplorerOpen ? 'block' : 'hidden lg:block'}>
           <RadicalExplorerSidebar
             groups={radicalGroups}
             selectedKey={activeGroup.key}
@@ -304,7 +304,7 @@ export default function RadicalsPage({
           </section>
 
           {/* Character Association Network (Chữ Hán cùng bộ thủ) */}
-          <section className="rounded-2xl border border-[#E7E0D6] bg-white p-4 sm:p-5 shadow-xs">
+          <section data-tour="tour-radicals-notes" className="rounded-2xl border border-[#E7E0D6] bg-white p-4 sm:p-5 shadow-xs">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#1C1917]">
@@ -442,7 +442,7 @@ export default function RadicalsPage({
           </section>
 
           {/* Associated Vocabulary Cluster (Chùm từ vựng HSK 1–4 liên tưởng) */}
-          <section className="rounded-2xl border border-[#E7E0D6] bg-white p-4 sm:p-5 shadow-xs">
+          <section data-tour="tour-radicals-grid" className="rounded-2xl border border-[#E7E0D6] bg-white p-4 sm:p-5 shadow-xs">
             <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-bold text-[#1C1917]">

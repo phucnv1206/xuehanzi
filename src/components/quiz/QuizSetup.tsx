@@ -222,7 +222,7 @@ export default function QuizSetup({
       </div>
 
       {/* Step 1: 9 Quiz Mode Cards */}
-      <section className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-6">
+      <section data-tour="tour-quiz-modes" className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C83E37] text-xs font-bold text-white">
             1
@@ -331,7 +331,7 @@ export default function QuizSetup({
       </section>
 
       {/* Step 2: Word/Sentence Source Filters & Question Count */}
-      <section className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-6">
+      <section data-tour="tour-quiz-source" className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-6">
         <div className="mb-5 flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C83E37] text-xs font-bold text-white">
             2
@@ -604,7 +604,7 @@ export default function QuizSetup({
         </div>
 
         {/* Live Match Count & Start Button */}
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-4 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] p-4 sm:flex-row sm:items-center">
+        <div data-tour="tour-quiz-start" className="mt-6 flex flex-col items-stretch justify-between gap-4 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] p-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
             <div
               className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${

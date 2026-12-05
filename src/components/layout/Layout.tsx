@@ -27,9 +27,12 @@ import AboutLicenseModal from './AboutLicenseModal';
 import DailyStreakCelebration from './DailyStreakCelebration';
 import InteractionEffects from './InteractionEffects';
 import OnboardingTour, {
-  isOnboardingCompleted,
-  markOnboardingCompleted,
+  dismissAllTours,
+  isTourSeen,
+  markTourSeen,
+  resetAllTours,
 } from './OnboardingTour';
+import type { TourScope } from '../../data/tourGuides';
 import SettingsDrawer from './SettingsDrawer';
 import UpdateBanner from './UpdateBanner';
 import UpdateScreen from './UpdateScreen';
@@ -113,7 +116,7 @@ export default function Layout({
   const [showSavedBadge, setShowSavedBadge] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [activeTourScope, setActiveTourScope] = useState<TourScope | null>(null);
   const [flamePulse, setFlamePulse] = useState(false);
   const [streakCelebration, setStreakCelebration] = useState<{
     previousStreak: number;
@@ -148,30 +151,50 @@ export default function Layout({
   const handleStartUpdate = (info: UpdateCheckResult) => {
     setShowSettingsDrawer(false);
     setShowAboutModal(false);
-    setShowOnboarding(false);
+    setActiveTourScope(null);
     setStreakCelebration(null);
     setActiveUpdate(info);
   };
 
   const handleCompleteOnboarding = () => {
-    markOnboardingCompleted();
-    setShowOnboarding(false);
-    const pending = pendingStreakRef.current;
-    if (pending) {
-      pendingStreakRef.current = null;
-      window.setTimeout(() => {
-        if (!activeUpdateRef.current) {
-          triggerStreakCelebration(pending);
-        }
-      }, 260);
+    const completedScope = activeTourScope;
+    if (completedScope) {
+      markTourSeen(completedScope);
+    }
+    setActiveTourScope(null);
+    if (completedScope === 'main') {
+      const pending = pendingStreakRef.current;
+      if (pending) {
+        pendingStreakRef.current = null;
+        window.setTimeout(() => {
+          if (!activeUpdateRef.current) {
+            triggerStreakCelebration(pending);
+          }
+        }, 260);
+      }
     }
   };
 
+  const handleDismissAllTours = () => {
+    dismissAllTours();
+    setActiveTourScope(null);
+  };
+
   const handleReplayTour = () => {
+    resetAllTours();
     setShowSettingsDrawer(false);
     setShowAboutModal(false);
     setStreakCelebration(null);
-    setShowOnboarding(true);
+    setActiveTourScope('main');
+  };
+
+  const handleReplayCurrentPageTour = () => {
+    setShowSettingsDrawer(false);
+    setShowAboutModal(false);
+    setStreakCelebration(null);
+    window.setTimeout(() => {
+      setActiveTourScope(currentPage);
+    }, 180);
   };
 
   const handleCloseStreakCelebration = useCallback(() => {
@@ -188,7 +211,7 @@ export default function Layout({
   };
 
   useEffect(() => {
-    const onboardingPending = !isOnboardingCompleted();
+    const onboardingPending = !isTourSeen('main');
 
     // Daily automatic check-in on launch
     let streakTimer: number | undefined;
@@ -212,7 +235,7 @@ export default function Layout({
     if (onboardingPending) {
       onboardingTimer = window.setTimeout(() => {
         if (!activeUpdateRef.current) {
-          setShowOnboarding(true);
+          setActiveTourScope('main');
         }
       }, 550);
     }
@@ -222,6 +245,50 @@ export default function Layout({
       if (onboardingTimer !== undefined) window.clearTimeout(onboardingTimer);
     };
   }, [recordDailyCheckIn, triggerStreakCelebration]);
+
+  // First-visit detailed tour when switching to any tab (after main overview is seen)
+  useEffect(() => {
+    if (
+      activeTourScope !== null ||
+      showSettingsDrawer ||
+      showAboutModal ||
+      Boolean(activeUpdate) ||
+      Boolean(streakCelebration)
+    ) {
+      return;
+    }
+    if (!isTourSeen('main')) return;
+    if (isTourSeen(currentPage)) return;
+
+    const timer = window.setTimeout(() => {
+      if (!activeUpdateRef.current && !isTourSeen(currentPage)) {
+        setActiveTourScope(currentPage);
+      }
+    }, 420);
+    return () => window.clearTimeout(timer);
+  }, [
+    currentPage,
+    activeTourScope,
+    showSettingsDrawer,
+    showAboutModal,
+    activeUpdate,
+    streakCelebration,
+  ]);
+
+  // First-visit detailed tour when opening SettingsDrawer
+  useEffect(() => {
+    if (!showSettingsDrawer || activeTourScope !== null || Boolean(activeUpdate)) {
+      return;
+    }
+    if (isTourSeen('settings')) return;
+
+    const timer = window.setTimeout(() => {
+      if (!activeUpdateRef.current && !isTourSeen('settings')) {
+        setActiveTourScope('settings');
+      }
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [showSettingsDrawer, activeTourScope, activeUpdate]);
 
   const desktopNavRef = useRef<HTMLElement | null>(null);
   const desktopTabRefs = useRef<Partial<Record<AppPage, HTMLButtonElement | null>>>({});
@@ -366,6 +433,7 @@ export default function Layout({
             {onOpenQuickDict && (
               <button
                 type="button"
+                data-tour="quick-dict-btn"
                 onClick={onOpenQuickDict}
                 aria-label="Tra từ điển nhanh (Ctrl+K)"
                 title="Tra từ điển nhanh & Vẽ tay (Ctrl+K)"
@@ -425,6 +493,7 @@ export default function Layout({
         onOpenAbout={() => setShowAboutModal(true)}
         onStartUpdate={handleStartUpdate}
         onReplayTour={handleReplayTour}
+        onReplayCurrentPageTour={handleReplayCurrentPageTour}
       />
 
       <AboutLicenseModal
@@ -444,8 +513,10 @@ export default function Layout({
       />
 
       <OnboardingTour
-        isOpen={showOnboarding}
+        isOpen={activeTourScope !== null}
+        scope={activeTourScope ?? 'main'}
         onComplete={handleCompleteOnboarding}
+        onDismissAll={handleDismissAllTours}
       />
 
       <UpdateScreen
@@ -458,7 +529,7 @@ export default function Layout({
         aria-label="Điều hướng di động"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E7E2DA] px-1 py-1.5"
       >
-        <div className="grid grid-cols-8 gap-0.5">
+        <div className="grid grid-cols-9 gap-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;

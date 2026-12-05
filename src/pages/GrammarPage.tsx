@@ -105,7 +105,7 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#15803D]">
+          <div data-tour="tour-grammar-stats" className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#15803D]">
             Đã nắm vững: {totalMastered} / {totalCount}
           </div>
           {onNavigate && (
@@ -122,7 +122,7 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
       </div>
 
       {/* Filters & Progress */}
-      <div className="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 space-y-4">
+      <div data-tour="tour-grammar-filters" className="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Level Tabs */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -224,7 +224,7 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
 
       {/* Grammar Cards */}
       {filteredPoints.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E7E2DA] p-12 text-center">
+        <div data-tour="tour-grammar-list" className="bg-white rounded-2xl border border-[#E7E2DA] p-12 text-center">
           <BookText className="w-10 h-10 text-stone-300 mx-auto mb-3" />
           <p className="text-stone-600 font-medium">
             Không tìm thấy điểm ngữ pháp phù hợp.
@@ -234,7 +234,7 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div data-tour="tour-grammar-list" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {filteredPoints.map((gp) => {
             const mastered = isGrammarMastered(gp.id);
             return (

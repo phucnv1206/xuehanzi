@@ -261,7 +261,7 @@ export default function WritingPage({
       {/* Main 2-column studio layout */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[330px_1fr] lg:items-start">
         {/* Left Word Picker Sidebar */}
-        <div className={mobilePickerOpen ? 'block' : 'hidden lg:block'}>
+        <div data-tour="tour-writing-picker" className={mobilePickerOpen ? 'block' : 'hidden lg:block'}>
           <WordPickerSidebar
             selectedWordId={selectedWord?.id ?? null}
             customText={customText}
@@ -500,7 +500,9 @@ export default function WritingPage({
           </section>
 
           {/* Character Etymology & Hán-Việt Card for Active Character */}
-          <CharEtymologyCard character={activeChar} charInfo={activeCharInfo} />
+          <div data-tour="tour-writing-info">
+            <CharEtymologyCard character={activeChar} charInfo={activeCharInfo} />
+          </div>
 
           {/* Special Polyphone / Polysemy Note Card when applicable */}
           {activeSpecialNotes.length > 0 && (
@@ -512,7 +514,7 @@ export default function WritingPage({
             ref={boardAnchorRef}
             className="flex flex-wrap items-center justify-between gap-2.5 scroll-mt-20"
           >
-            <div className="inline-flex flex-wrap rounded-2xl border border-[#E7E0D6] bg-white p-1.5 shadow-2xs">
+            <div data-tour="tour-writing-mode" className="inline-flex flex-wrap rounded-2xl border border-[#E7E0D6] bg-white p-1.5 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setScriptMode('kai')}
@@ -597,33 +599,35 @@ export default function WritingPage({
           )}
 
           {/* Active Writing Workspace */}
-          {scriptMode === 'kai' ? (
-            <KaiWriter
-              character={activeChar}
-              grid={grid}
-              onSelectGrid={setGrid}
-              onCompletePractice={handleCompleteCharacter}
-              hasNextChar={hasNextChar}
-              onNextChar={handleNextChar}
-            />
-          ) : xingSubTab === 'canvas' ? (
-            <XingCanvas
-              character={activeChar}
-              selectedFont={xingFont}
-              onSelectFont={setXingFont}
-              grid={grid}
-              onSelectGrid={setGrid}
-              onCompletePractice={handleCompleteCharacter}
-              hasNextChar={hasNextChar}
-              onNextChar={handleNextChar}
-            />
-          ) : (
-            <XingGuidePanel
-              selectedXingFont={xingFont}
-              onSelectXingFont={setXingFont}
-              onPracticeRadicalChar={handlePracticeRadicalChar}
-            />
-          )}
+          <div data-tour="tour-writing-canvas">
+            {scriptMode === 'kai' ? (
+              <KaiWriter
+                character={activeChar}
+                grid={grid}
+                onSelectGrid={setGrid}
+                onCompletePractice={handleCompleteCharacter}
+                hasNextChar={hasNextChar}
+                onNextChar={handleNextChar}
+              />
+            ) : xingSubTab === 'canvas' ? (
+              <XingCanvas
+                character={activeChar}
+                selectedFont={xingFont}
+                onSelectFont={setXingFont}
+                grid={grid}
+                onSelectGrid={setGrid}
+                onCompletePractice={handleCompleteCharacter}
+                hasNextChar={hasNextChar}
+                onNextChar={handleNextChar}
+              />
+            ) : (
+              <XingGuidePanel
+                selectedXingFont={xingFont}
+                onSelectXingFont={setXingFont}
+                onPracticeRadicalChar={handlePracticeRadicalChar}
+              />
+            )}
+          </div>
 
           {/* Style Comparison Panel */}
           {showCompare && (

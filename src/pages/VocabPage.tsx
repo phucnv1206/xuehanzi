@@ -377,7 +377,7 @@ export default function VocabPage({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <div data-tour="tour-vocab-modes" className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           {savedNotice && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[#15803D] border border-emerald-200">
               <Check className="w-3.5 h-3.5" />
@@ -433,7 +433,7 @@ export default function VocabPage({
       </div>
 
       {/* Top Source Switcher: HSK 3.0 Chuẩn mới vs Đời sống */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div data-tour="tour-vocab-source" className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => handleSwitchSource('hsk30')}
@@ -501,7 +501,7 @@ export default function VocabPage({
       </div>
 
       {/* Filter Bar Card */}
-      <div className="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 space-y-4">
+      <div data-tour="tour-vocab-filters" className="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 space-y-4">
         {/* Daily Life Theme Filter Pills */}
         {sourceMode === 'daily-life' && (
           <div className="space-y-2">
@@ -754,26 +754,28 @@ export default function VocabPage({
       </div>
 
       {/* Main List or Flashcard View */}
-      {viewMode === 'list' ? (
-        <VocabListView
-          words={filteredWords}
-          getWordStatus={getWordStatus}
-          onStatusChange={handleStatusChange}
-          onPracticeWriting={onPracticeWriting}
-        />
-      ) : (
-        <VocabFlashcardView
-          words={flashcardWords}
-          getWordStatus={getWordStatus}
-          getWordProgress={getWordProgress}
-          onStatusChange={handleStatusChange}
-          onRateSrs={handleRateSrs}
-          onPracticeWriting={onPracticeWriting}
-          srsMode={srsMode}
-          dueCount={dueWordIdSet.size}
-          onToggleSrsMode={() => setSrsMode((v) => !v)}
-        />
-      )}
+      <div data-tour="tour-vocab-list">
+        {viewMode === 'list' ? (
+          <VocabListView
+            words={filteredWords}
+            getWordStatus={getWordStatus}
+            onStatusChange={handleStatusChange}
+            onPracticeWriting={onPracticeWriting}
+          />
+        ) : (
+          <VocabFlashcardView
+            words={flashcardWords}
+            getWordStatus={getWordStatus}
+            getWordProgress={getWordProgress}
+            onStatusChange={handleStatusChange}
+            onRateSrs={handleRateSrs}
+            onPracticeWriting={onPracticeWriting}
+            srsMode={srsMode}
+            dueCount={dueWordIdSet.size}
+            onToggleSrsMode={() => setSrsMode((v) => !v)}
+          />
+        )}
+      </div>
     </div>
   );
 }

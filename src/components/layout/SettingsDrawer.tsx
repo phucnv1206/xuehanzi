@@ -35,6 +35,7 @@ interface SettingsDrawerProps {
   onOpenAbout: () => void;
   onStartUpdate: (info: UpdateCheckResult) => void;
   onReplayTour?: () => void;
+  onReplayCurrentPageTour?: () => void;
 }
 
 const SPEECH_RATES = [0.6, 0.75, 0.9, 1.0, 1.2];
@@ -159,6 +160,7 @@ export default function SettingsDrawer({
   onOpenAbout,
   onStartUpdate,
   onReplayTour,
+  onReplayCurrentPageTour,
 }: SettingsDrawerProps) {
   const { settings, updateSettings, resetSettings } = useSettingsStore();
   const { resetProgress } = useProgressStore();
@@ -276,7 +278,7 @@ export default function SettingsDrawer({
         {/* Scrollable Modular Settings Sections */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
           {/* Section 1: Âm thanh & Phát âm */}
-          <section className="space-y-3">
+          <section data-tour="tour-settings-audio" className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
               <Volume2 className="w-4 h-4 text-[#C83E37]" />
               <span>Âm thanh &amp; Phát âm</span>
@@ -353,7 +355,7 @@ export default function SettingsDrawer({
           </section>
 
           {/* Section 2: Giao diện & Phông nền */}
-          <section className="space-y-3">
+          <section data-tour="tour-settings-theme" className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
               <Palette className="w-4 h-4 text-[#C83E37]" />
               <span>Giao diện &amp; Phông nền</span>
@@ -513,7 +515,7 @@ export default function SettingsDrawer({
           </section>
 
           {/* Section: Hiệu ứng chạm & Âm thanh */}
-          <section className="space-y-3">
+          <section data-tour="tour-settings-fx" className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
               <Sparkles className="w-4 h-4 text-[#C83E37]" />
               <span>Hiệu ứng chạm &amp; Âm thanh</span>
@@ -718,7 +720,7 @@ export default function SettingsDrawer({
           )}
 
           {/* Section 3: Ứng dụng & Giấy phép */}
-          <section className="space-y-3">
+          <section data-tour="tour-settings-system" className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
               <Info className="w-4 h-4 text-[#C83E37]" />
               <span>Ứng dụng &amp; Giấy phép</span>
@@ -795,18 +797,35 @@ export default function SettingsDrawer({
                 </div>
               )}
 
-              {onReplayTour && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onReplayTour();
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-red-50 text-[#1C1917] hover:text-[#C83E37] border border-[#E7E2DA] hover:border-[#C83E37]/40 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Compass className="w-3.5 h-3.5 text-[#C83E37]" />
-                  <span>Xem lại hướng dẫn sử dụng</span>
-                </button>
+              {(onReplayTour || onReplayCurrentPageTour) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {onReplayCurrentPageTour && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onReplayCurrentPageTour();
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-red-50 text-[#1C1917] hover:text-[#C83E37] border border-[#E7E2DA] hover:border-[#C83E37]/40 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Compass className="w-3.5 h-3.5 text-[#C83E37]" />
+                      <span>Hướng dẫn trang này</span>
+                    </button>
+                  )}
+                  {onReplayTour && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onReplayTour();
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-red-50 text-[#1C1917] hover:text-[#C83E37] border border-[#E7E2DA] hover:border-[#C83E37]/40 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Compass className="w-3.5 h-3.5 text-[#C83E37]" />
+                      <span>Xem lại từ đầu</span>
+                    </button>
+                  )}
+                </div>
               )}
 
               <button

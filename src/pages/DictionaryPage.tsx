@@ -121,7 +121,7 @@ export default function DictionaryPage({
   return (
     <div className="space-y-5">
       {/* Search Header Card */}
-      <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div data-tour="tour-dict-search" className="rounded-2xl border border-[#E7E2DA] bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-[#C83E37]/10 text-[#C83E37] flex items-center justify-center">
@@ -181,6 +181,7 @@ export default function DictionaryPage({
           </div>
 
           <button
+            data-tour="tour-dict-handwriting"
             type="button"
             onClick={() => setShowHandwriting((v) => !v)}
             className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all cursor-pointer shrink-0 ${
@@ -232,7 +233,7 @@ export default function DictionaryPage({
       {/* 2-Column Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Results or History + Online Translate */}
-        <div className="lg:col-span-5 space-y-4">
+        <div data-tour="tour-dict-results" className="lg:col-span-5 space-y-4">
           {trimmedQuery ? (
             <>
               <OnlineTranslateCard
@@ -338,7 +339,7 @@ export default function DictionaryPage({
         </div>
 
         {/* Right Column: Detail Panel or Welcome State */}
-        <div className="lg:col-span-7">
+        <div data-tour="tour-dict-detail" className="lg:col-span-7">
           {selectedEntry ? (
             <DictionaryDetailPanel
               entry={selectedEntry}

@@ -216,7 +216,7 @@ export default function LessonsPage({
           </span>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-9 gap-2">
+        <div data-tour="tour-lessons-levels" className="grid grid-cols-3 sm:grid-cols-9 gap-2">
           {HSK_LEVELS.map((lvl) => {
             const list = getCourseLessonsByLevel(lvl);
             const doneCount = list.filter((l) =>
@@ -252,7 +252,7 @@ export default function LessonsPage({
 
         {/* Search, Status Filter & Quick Resume Bar */}
         <div className="pt-3 border-t border-[#E7E2DA]/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+          <div data-tour="tour-lessons-filter" className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
             {/* Search Input */}
             <div className="relative flex-1 max-w-sm">
               <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -306,6 +306,7 @@ export default function LessonsPage({
           {/* Quick Resume Button */}
           {nextResumeLesson && (
             <button
+              data-tour="tour-lessons-next"
               type="button"
               onClick={() => setActiveLessonId(nextResumeLesson.id)}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer shrink-0"
@@ -323,7 +324,7 @@ export default function LessonsPage({
 
       {/* Grouped Milestone Sections */}
       {milestones.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E7E2DA] p-10 text-center space-y-2">
+        <div data-tour="tour-lessons-grid" className="bg-white rounded-2xl border border-[#E7E2DA] p-10 text-center space-y-2">
           <Sparkles className="w-8 h-8 text-stone-300 mx-auto" />
           <p className="text-sm font-semibold text-stone-600">
             {levelLessons.length === 0
@@ -344,7 +345,7 @@ export default function LessonsPage({
           )}
         </div>
       ) : (
-        <div className="space-y-6">
+        <div data-tour="tour-lessons-grid" className="space-y-6">
           {milestones.map((ms) => {
             const msPct = Math.round(
               (ms.completedCount / ms.allLessons.length) * 100,
