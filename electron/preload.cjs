@@ -1,0 +1,23 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('xuehanziUpdater', {
+  checkForUpdate: () => ipcRenderer.invoke('updater:check'),
+  downloadAndInstall: (downloadUrl, assetName) =>
+    ipcRenderer.invoke('updater:download-and-install', {
+      downloadUrl,
+      assetName,
+    }),
+  onDownloadProgress: (callback) => {
+    if (typeof callback !== 'function') {
+      return () => {};
+    }
+    const handler = (_event, payload) => {
+      callback(payload);
+    };
+    ipcRenderer.on('updater:progress', handler);
+    return () => {
+      ipcRenderer.removeListener('updater:progress', handler);
+    };
+  },
+  openReleasesPage: (url) => ipcRenderer.invoke('updater:open-releases', url),
+});

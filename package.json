@@ -1,0 +1,87 @@
+{
+  "name": "xuehanzi",
+  "private": true,
+  "version": "1.0.2",
+  "description": "Ứng dụng học tiếng Trung HSK 1–4 và luyện viết chữ Hán Khải thư & Hành thư",
+  "author": "XueHanzi",
+  "license": "MIT",
+  "homepage": "https://github.com/phucnv1206/xuehanzi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/phucnv1206/xuehanzi.git"
+  },
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "bundle:hanzi": "node scripts/bundle_hanzi_data.mjs",
+    "prebuild": "node scripts/bundle_hanzi_data.mjs",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "electron:dev": "electron .",
+    "electron:build": "npm run build && electron-builder --win nsis && node -e \"const fs=require('node:fs'); const src='release/XueHanzi-Setup-v'+process.env.npm_package_version+'.exe'; fs.copyFileSync(src, 'XueHanzi-Setup.exe'); console.log('Copied '+src+' -> XueHanzi-Setup.exe');\""
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.7.2",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "hanzi-writer-data": "^2.0.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  },
+  "build": {
+    "appId": "com.xuehanzi.desktop",
+    "productName": "XueHanzi",
+    "compression": "maximum",
+    "electronLanguages": [
+      "vi",
+      "en-US",
+      "zh-CN"
+    ],
+    "npmRebuild": false,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "LICENSE",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "XueHanzi-Setup-v${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "XueHanzi",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

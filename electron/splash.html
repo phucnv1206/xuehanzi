@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XueHanzi</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #faf8f5;
+        color: #1c1917;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        user-select: none;
+        -webkit-app-region: drag;
+      }
+
+      .card {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg, #ffffff 0%, #faf8f5 100%);
+        border: 1px solid #e7e2da;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 32px;
+        position: relative;
+      }
+
+      .seal {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 14px;
+        filter: drop-shadow(0 6px 14px rgba(200, 62, 55, 0.22));
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .brand-name {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #1c1917;
+      }
+
+      .version-pill {
+        font-size: 11px;
+        font-weight: 700;
+        color: #c83e37;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 999px;
+        padding: 2px 8px;
+      }
+
+      .subtitle {
+        font-size: 13px;
+        color: #57534e;
+        margin-bottom: 22px;
+      }
+
+      .progress-track {
+        width: 240px;
+        height: 5px;
+        background: #ede7df;
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 10px;
+      }
+
+      .progress-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 42%;
+        background: linear-gradient(90deg, #c83e37 0%, #e05a52 100%);
+        border-radius: 999px;
+        animation: slide 1.25s ease-in-out infinite;
+      }
+
+      @keyframes slide {
+        0% {
+          transform: translateX(-110%);
+        }
+        50% {
+          transform: translateX(130%);
+        }
+        100% {
+          transform: translateX(260%);
+        }
+      }
+
+      .status {
+        font-size: 12px;
+        font-weight: 500;
+        color: #78716c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <svg
+        class="seal"
+        viewBox="0 0 96 96"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="sealGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D4463E" />
+            <stop offset="100%" stop-color="#B8342E" />
+          </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="88" height="88" rx="20" fill="url(#sealGrad)" />
+        <rect
+          x="10.5"
+          y="10.5"
+          width="75"
+          height="75"
+          rx="14"
+          fill="none"
+          stroke="rgba(255,245,240,0.34)"
+          stroke-width="1.8"
+        />
+        <text
+          x="48"
+          y="53"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#FFFCF8"
+          font-size="48"
+          font-weight="700"
+          font-family="STKaiti, KaiTi, 'Microsoft YaHei', serif"
+        >学</text>
+      </svg>
+
+      <div class="brand-row">
+        <span class="brand-name">XueHanzi</span>
+        <span id="version-pill" class="version-pill">v1.0.2</span>
+      </div>
+
+      <p class="subtitle">Học tiếng Trung HSK 1–4</p>
+
+      <div class="progress-track" role="progressbar" aria-label="Đang khởi động">
+        <div class="progress-bar"></div>
+      </div>
+
+      <p class="status">Đang khởi động...</p>
+    </div>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var ver = params.get('v');
+        if (ver) {
+          var el = document.getElementById('version-pill');
+          if (el) el.textContent = 'v' + ver.replace(/^v/i, '');
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-paper: #FAF8F5;
+  --color-ink: #1C1917;
+  --color-cinnabar: #C83E37;
+  --color-cinnabar-dark: #A9322C;
+  --color-jade: #15803D;
+  --color-amber-warm: #D97706;
+}
+
+@layer base {
+  html {
+    font-family: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #FAF8F5;
+    color: #1C1917;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FAF8F5;
+    color: #1C1917;
+  }
+}
+
+/* Chinese calligraphy & script utility classes */
+.font-kai {
+  font-family: "Noto Serif SC", "Kaiti SC", "STKaiti", "KaiTi", serif;
+}
+
+.font-xing-1 {
+  font-family: "Ma Shan Zheng", "Kaiti SC", "STKaiti", cursive;
+}
+
+.font-xing-2 {
+  font-family: "Liu Jian Mao Cao", "Ma Shan Zheng", cursive;
+}
+
+.font-xing-3 {
+  font-family: "Long Cang", "Ma Shan Zheng", cursive;
+}
+
+/* Subtle 3D flip card helpers for Flashcards */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F3EFEA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D6CFC7;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B8AEA3;
+}

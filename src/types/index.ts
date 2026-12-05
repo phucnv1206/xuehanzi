@@ -1,0 +1,190 @@
+export type HskLevel = 1 | 2 | 3 | 4;
+
+export type WordStatus = 'new' | 'learning' | 'mastered';
+
+export type SrsRating = 'again' | 'hard' | 'good' | 'easy';
+
+export interface VocabExample {
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+}
+
+export interface VocabWord {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+  pos: string;
+  level: HskLevel;
+  lesson: number;
+  example: VocabExample;
+}
+
+export interface LessonMeta {
+  level: HskLevel;
+  lesson: number;
+  titleZh: string;
+  titlePinyin: string;
+  titleVi: string;
+}
+
+export interface CharInfo {
+  char: string;
+  hanViet: string;
+  radical: string;
+  components: string;
+  mnemonicVi: string;
+}
+
+export interface SpecialReading {
+  pinyin: string;
+  meaningVi: string;
+  examples: string[];
+}
+
+export interface SpecialWordNote {
+  key: string;
+  kind: 'polyphone' | 'polysemy' | 'both';
+  titleVi: string;
+  readings: SpecialReading[];
+  tipVi: string;
+}
+
+export interface RadicalGroup {
+  key: string;
+  symbol: string;
+  variants: string[];
+  nameVi: string;
+  meaningVi: string;
+  chars: CharInfo[];
+  words: VocabWord[];
+}
+
+export interface GrammarPoint {
+  id: string;
+  level: HskLevel;
+  lesson?: number;
+  title: string;
+  pattern: string;
+  explanationVi: string;
+  notesVi?: string;
+  examples: VocabExample[];
+}
+
+export interface SentenceOrderItem {
+  id: string;
+  level: HskLevel;
+  chunks: string[];
+  pinyin: string;
+  meaningVi: string;
+  grammarHintVi?: string;
+}
+
+export type DailyLifeThemeId =
+  | 'food-drink'
+  | 'shopping-pay'
+  | 'daily-chat'
+  | 'work-study'
+  | 'travel-commute'
+  | 'tech-social'
+  | 'emotions-slang'
+  | 'health-home';
+
+export interface DailyLifeThemeMeta {
+  id: DailyLifeThemeId;
+  nameVi: string;
+  iconName: string;
+  descriptionVi: string;
+}
+
+export interface DailyLifeWord {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+  pos: string;
+  level: HskLevel;
+  theme: DailyLifeThemeId;
+  usageNoteVi: string;
+  example: VocabExample;
+}
+
+export interface ReadingSentence {
+  zh: string;
+  pinyin: string;
+  vi: string;
+}
+
+export interface ReadingVocabNote {
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+  isDailyLife?: boolean;
+  wordId?: string;
+}
+
+export interface ReadingQuestion {
+  questionVi: string;
+  options: string[];
+  correctIndex: number;
+  explanationVi: string;
+}
+
+export interface ReadingPassage {
+  id: string;
+  level: HskLevel;
+  category: string;
+  titleZh: string;
+  titlePinyin: string;
+  titleVi: string;
+  summaryVi: string;
+  estimatedMin: number;
+  sentences: ReadingSentence[];
+  keyVocab: ReadingVocabNote[];
+  questions: ReadingQuestion[];
+}
+
+export interface WordProgress {
+  status: WordStatus;
+  updatedAt: number;
+  masteredAt?: number;
+  reviewCount: number;
+  correctCount: number;
+  wrongCount: number;
+  writingPracticedCount: number;
+  nextReviewAt?: number;
+  intervalDays?: number;
+  easeFactor?: number;
+}
+
+export type QuizMode =
+  | 'hanzi-to-vi'
+  | 'vi-to-hanzi'
+  | 'listening'
+  | 'pinyin-input'
+  | 'matching'
+  | 'writing-recall'
+  | 'fill-blank'
+  | 'sentence-order'
+  | 'mixed';
+
+export interface QuizHistoryEntry {
+  id: string;
+  mode: QuizMode;
+  levels: HskLevel[];
+  score: number;
+  total: number;
+  accuracy: number;
+  timestamp: number;
+  durationSec: number;
+}
+
+export type AppPage =
+  | 'dashboard'
+  | 'vocab'
+  | 'reading'
+  | 'radicals'
+  | 'grammar'
+  | 'writing'
+  | 'quiz';
