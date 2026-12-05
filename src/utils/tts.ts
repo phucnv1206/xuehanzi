@@ -1,9 +1,43 @@
 const MAX_AUDIO_CACHE_ENTRIES = 200;
+const SETTINGS_STORAGE_KEY = 'xuehanzi_settings_v1';
+const FALLBACK_SPEECH_RATE = 0.9;
 
 let cachedChineseVoice: SpeechSynthesisVoice | null = null;
 let voicesListenerAttached = false;
 let sharedAudio: HTMLAudioElement | null = null;
 let playbackSeq = 0;
+let defaultSpeechRate: number | null = null;
+
+function clampSpeechRate(rate: number): number {
+  if (!Number.isFinite(rate)) return FALLBACK_SPEECH_RATE;
+  return Math.min(2.0, Math.max(0.5, rate));
+}
+
+export function getDefaultSpeechRate(): number {
+  if (defaultSpeechRate !== null) {
+    return defaultSpeechRate;
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { speechRate?: unknown };
+        if (typeof parsed?.speechRate === 'number') {
+          defaultSpeechRate = clampSpeechRate(parsed.speechRate);
+          return defaultSpeechRate;
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }
+  defaultSpeechRate = FALLBACK_SPEECH_RATE;
+  return defaultSpeechRate;
+}
+
+export function setDefaultSpeechRate(rate: number): void {
+  defaultSpeechRate = clampSpeechRate(rate);
+}
 
 // In-memory LRU cache mapping cleaned Chinese text -> Object Blob URL
 const audioBlobCache = new Map<string, string>();
@@ -171,7 +205,7 @@ function getSharedAudio(): HTMLAudioElement | null {
  */
 export function speakChineseTracked(
   text: string,
-  rate = 0.9,
+  rate?: number,
   onEnd?: () => void,
   onError?: () => void,
 ): () => void {
@@ -181,7 +215,11 @@ export function speakChineseTracked(
     return () => {};
   }
 
-  const clampedRate = Math.min(2.0, Math.max(0.5, rate));
+  const effectiveRate =
+    typeof rate === 'number' && Number.isFinite(rate)
+      ? rate
+      : getDefaultSpeechRate();
+  const clampedRate = clampSpeechRate(effectiveRate);
   const seq = ++playbackSeq;
   let cancelled = false;
 
@@ -305,6 +343,6 @@ export function speakChineseTracked(
   };
 }
 
-export function speakChinese(text: string, rate = 0.9): void {
+export function speakChinese(text: string, rate?: number): void {
   speakChineseTracked(text, rate);
 }

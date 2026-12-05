@@ -190,3 +190,14 @@ export type AppPage =
   | 'grammar'
   | 'writing'
   | 'quiz';
+
+export type AppThemeId = 'paper' | 'sepia' | 'sage' | 'slate-dark';
+
+export type FontScaleId = 'normal' | 'large';
+
+export interface AppSettings {
+  speechRate: number;
+  theme: AppThemeId;
+  fontScale: FontScaleId;
+  autoPlayAudio: boolean;
+}

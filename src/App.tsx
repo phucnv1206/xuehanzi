@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { AppPage } from './types';
 import { ProgressProvider } from './store/useProgressStore';
+import { SettingsProvider } from './store/useSettingsStore';
 import Layout from './components/layout/Layout';
 import DashboardPage from './pages/DashboardPage';
 import VocabPage from './pages/VocabPage';
@@ -109,8 +110,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <ProgressProvider>
-      <AppShell />
-    </ProgressProvider>
+    <SettingsProvider>
+      <ProgressProvider>
+        <AppShell />
+      </ProgressProvider>
+    </SettingsProvider>
   );
 }

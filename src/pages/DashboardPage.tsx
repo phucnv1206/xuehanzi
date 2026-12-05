@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -10,7 +10,6 @@ import {
   Clock,
   Flame,
   PenTool,
-  RotateCcw,
   Sparkles,
   Volume2,
 } from 'lucide-react';
@@ -88,9 +87,7 @@ export default function DashboardPage({
     getWordStatus,
     getDueWordIds,
     toggleMastered,
-    resetProgress,
   } = useProgressStore();
-  const [confirmReset, setConfirmReset] = useState(false);
 
   const overallStats = useMemo(() => {
     const total = ALL_WORDS.length;
@@ -819,43 +816,6 @@ export default function DashboardPage({
             </div>
           )}
         </section>
-      </div>
-
-      {/* Subtle Reset Progress Footer Control */}
-      <div className="flex items-center justify-end pt-2">
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className="inline-flex items-center gap-1.5 text-xs text-stone-400 hover:text-[#C83E37] transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Đặt lại toàn bộ tiến độ</span>
-          </button>
-        ) : (
-          <div className="inline-flex items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl text-xs">
-            <span className="text-[#C83E37] font-medium">
-              Xoá toàn bộ dữ liệu học trên ứng dụng này?
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                resetProgress();
-                setConfirmReset(false);
-              }}
-              className="px-2.5 py-1 rounded-lg bg-[#C83E37] text-white font-semibold hover:bg-[#A9322C] cursor-pointer"
-            >
-              Xác nhận xoá
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmReset(false)}
-              className="px-2.5 py-1 rounded-lg bg-white text-stone-600 border border-stone-200 hover:bg-stone-50 cursor-pointer"
-            >
-              Huỷ
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

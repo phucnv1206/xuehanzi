@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { SrsRating, WordProgress, WordStatus } from '../../types';
 import { getSpecialNotesForWord, getWordHanViet } from '../../data';
+import { useSettingsStore } from '../../store/useSettingsStore';
 import { speakChinese } from '../../utils/tts';
 import StatusPills, { StatusBadge } from './StatusPills';
 import CharEtymologyPanel from './CharEtymologyPanel';
@@ -64,6 +65,7 @@ export default function VocabFlashcardView({
   dueCount,
   onToggleSrsMode,
 }: VocabFlashcardViewProps) {
+  const { settings } = useSettingsStore();
   const [deck, setDeck] = useState<VocabDisplayItem[]>(words);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -79,6 +81,12 @@ export default function VocabFlashcardView({
   }, [words]);
 
   const current = deck[index];
+
+  // Auto-play Chinese audio when switching flashcards (if enabled in Settings)
+  useEffect(() => {
+    if (!settings.autoPlayAudio || !current) return;
+    speakChinese(current.hanzi);
+  }, [settings.autoPlayAudio, current?.id, current?.hanzi]);
 
   const goPrev = useCallback(() => {
     if (deck.length === 0) return;
