@@ -637,7 +637,7 @@ function createMainWindow() {
     height: 820,
     minWidth: 960,
     minHeight: 640,
-    title: 'XueHanzi — Học Tiếng Trung HSK 1–4',
+    title: 'XueHanzi — Học tiếng Trung',
     autoHideMenuBar: true,
     backgroundColor: '#FAF8F5',
     show: false,
