@@ -55,7 +55,7 @@ export interface DictInkStroke {
 
 export interface XuehanziDictBridge {
   recognizeHandwriting: (
-    ink: DictInkStroke[],
+    ink: number[][][],
     width: number,
     height: number,
   ) => Promise<{ ok: boolean; candidates?: string[]; error?: string }>;

@@ -1044,17 +1044,29 @@ function registerDictIpc() {
       return { ok: false, candidates: [], error: 'invalid_ink' };
     }
 
-    const inkValid = rawInk.every(
-      (stroke) =>
-        Array.isArray(stroke) &&
-        stroke.length >= 2 &&
-        Array.isArray(stroke[0]) &&
-        Array.isArray(stroke[1]) &&
-        stroke[0].length > 0 &&
-        stroke[0].length === stroke[1].length,
-    );
-    if (!inkValid) {
-      return { ok: false, candidates: [], error: 'invalid_ink' };
+    const normalizedInk = [];
+    for (const stroke of rawInk) {
+      let xs;
+      let ys;
+      let ts;
+      if (Array.isArray(stroke) && stroke.length >= 2) {
+        xs = stroke[0];
+        ys = stroke[1];
+        ts = Array.isArray(stroke[2]) ? stroke[2] : undefined;
+      } else if (stroke && typeof stroke === 'object') {
+        xs = stroke.xs;
+        ys = stroke.ys;
+        ts = Array.isArray(stroke.ts) ? stroke.ts : undefined;
+      }
+      if (
+        !Array.isArray(xs) ||
+        !Array.isArray(ys) ||
+        xs.length === 0 ||
+        xs.length !== ys.length
+      ) {
+        return { ok: false, candidates: [], error: 'invalid_ink' };
+      }
+      normalizedInk.push(ts && ts.length === xs.length ? [xs, ys, ts] : [xs, ys]);
     }
 
     const rawWidth = Number(payload.width);
@@ -1088,7 +1100,7 @@ function registerDictIpc() {
                   writing_area_width: width,
                   writing_area_height: height,
                 },
-                ink: rawInk,
+                ink: normalizedInk,
                 language: 'zh-Hans',
               },
             ],

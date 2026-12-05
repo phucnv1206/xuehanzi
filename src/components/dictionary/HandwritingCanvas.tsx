@@ -189,7 +189,12 @@ export default function HandwritingCanvas({
       setIsOfflineFallback(false);
 
       try {
-        const res = await bridge.recognizeHandwriting(ink, width, height);
+        const formattedInk: number[][][] = ink.map((s) => [s.xs, s.ys, s.ts]);
+        const res = await bridge.recognizeHandwriting(
+          formattedInk,
+          width,
+          height,
+        );
         if (seq !== reqSeqRef.current) return;
 
         if (res?.ok && Array.isArray(res.candidates) && res.candidates.length > 0) {
