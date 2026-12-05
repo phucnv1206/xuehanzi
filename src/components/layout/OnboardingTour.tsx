@@ -262,8 +262,8 @@ export default function OnboardingTour({
 
   const StepIcon = step.icon;
 
-  // Compute spotlight & smart popover placement
-  const cardWidth = Math.min(isFirst ? 410 : 356, viewport.width - VIEWPORT_MARGIN * 2);
+  // Compute spotlight & smart popover placement (generous 420px width prevents footer overflow even at 108% fontScale)
+  const cardWidth = Math.min(420, viewport.width - VIEWPORT_MARGIN * 2);
 
   let spotlightStyle: CSSProperties | null = null;
   let popoverStyle: CSSProperties | null = null;
@@ -352,10 +352,10 @@ export default function OnboardingTour({
         ref={cardRef}
         className={
           popoverStyle
-            ? 'fixed z-10 transition-all duration-200 ease-out'
-            : 'fixed z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3'
+            ? 'fixed z-10 w-[min(420px,calc(100vw-24px))] transition-all duration-200 ease-out'
+            : 'fixed z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(420px,calc(100vw-24px))]'
         }
-        style={popoverStyle ?? { width: cardWidth }}
+        style={popoverStyle ?? undefined}
       >
         <div className="relative rounded-2xl bg-white border border-[#E7E2DA] shadow-2xl p-5 space-y-4">
           {/* Pointer Arrow */}
@@ -418,78 +418,76 @@ export default function OnboardingTour({
             {step.description}
           </p>
 
-          {/* Progress Dots + Action Controls */}
-          <div className="pt-2 border-t border-[#E7E2DA] flex items-center justify-between gap-2">
-            {/* Progress Dots */}
-            <div
-              className="flex items-center gap-1.5"
-              aria-label={`Tiến độ hướng dẫn ${stepIndex + 1} trên ${TOUR_STEPS.length}`}
-            >
-              {TOUR_STEPS.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setStepIndex(idx)}
-                  aria-label={`Chuyển đến bước ${idx + 1}: ${item.title}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === stepIndex
-                      ? 'w-5 bg-[#C83E37]'
-                      : idx < stepIndex
-                        ? 'w-1.5 bg-[#C83E37]/45'
-                        : 'w-1.5 bg-stone-300 hover:bg-stone-400'
-                  }`}
-                />
-              ))}
+          {/* Footer: 2 neat rows so controls never overflow even at 108% large font */}
+          <div className="pt-3 border-t border-[#E7E2DA] space-y-3">
+            {/* Row 1: Progress Dots */}
+            <div className="flex items-center justify-between gap-2">
+              <div
+                className="flex items-center gap-1.5"
+                aria-label={`Tiến độ hướng dẫn ${stepIndex + 1} trên ${TOUR_STEPS.length}`}
+              >
+                {TOUR_STEPS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setStepIndex(idx)}
+                    aria-label={`Chuyển đến bước ${idx + 1}: ${item.title}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === stepIndex
+                        ? 'w-6 bg-[#C83E37]'
+                        : idx < stepIndex
+                          ? 'w-2 bg-[#C83E37]/45'
+                          : 'w-2 bg-stone-300 hover:bg-stone-400'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] font-medium text-stone-400 tabular-nums whitespace-nowrap shrink-0">
+                {stepIndex + 1} / {TOUR_STEPS.length}
+              </span>
             </div>
 
-            {/* Navigation Buttons */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              {isFirst ? (
-                <button
-                  type="button"
-                  onClick={handleFinish}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-500 hover:text-[#1C1917] hover:bg-stone-100 transition-colors cursor-pointer"
-                >
-                  Bỏ qua
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleFinish}
-                    className="px-2.5 py-1.5 rounded-xl text-xs font-medium text-stone-500 hover:text-[#1C1917] hover:bg-stone-100 transition-colors cursor-pointer"
-                  >
-                    Bỏ qua
-                  </button>
+            {/* Row 2: Action Controls */}
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleFinish}
+                className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-500 hover:text-[#1C1917] hover:bg-stone-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Bỏ qua
+              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {!isFirst && (
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-700 border border-[#E7E2DA] text-xs font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-700 border border-[#E7E2DA] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                     <span>Quay lại</span>
                   </button>
-                </>
-              )}
-
-              <button
-                type="button"
-                onClick={handleNext}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              >
-                <span>
-                  {isFirst
-                    ? 'Bắt đầu hướng dẫn'
-                    : isLast
-                      ? 'Bắt đầu học!'
-                      : 'Tiếp theo'}
-                </span>
-                {isLast ? (
-                  <Check className="w-3.5 h-3.5" />
-                ) : (
-                  <ArrowRight className="w-3.5 h-3.5" />
                 )}
-              </button>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <span>
+                    {isFirst
+                      ? 'Bắt đầu hướng dẫn'
+                      : isLast
+                        ? 'Bắt đầu học!'
+                        : 'Tiếp theo'}
+                  </span>
+                  {isLast ? (
+                    <Check className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -191,16 +191,43 @@ export type AppPage =
   | 'writing'
   | 'quiz';
 
-export type AppThemeId = 'paper' | 'sepia' | 'sage' | 'slate-dark';
+export type AppThemeId =
+  | 'paper'
+  | 'sepia'
+  | 'sage'
+  | 'sakura'
+  | 'sky-porcelain'
+  | 'lavender'
+  | 'slate-dark'
+  | 'midnight-ink'
+  | 'custom';
 
 export type FontScaleId = 'normal' | 'large';
+
+export type ClickEffectId = 'ripple' | 'spark' | 'petal' | 'bounce' | 'none';
+
+export type ClickSoundId =
+  | 'off'
+  | 'soft-pop'
+  | 'wood-tap'
+  | 'chime'
+  | 'mechanical';
+
+export interface CustomThemeColors {
+  bg: string;
+  surface: string;
+  accent: string;
+}
 
 export interface AppSettings {
   speechRate: number;
   theme: AppThemeId;
+  customColors: CustomThemeColors;
   fontScale: FontScaleId;
   autoPlayAudio: boolean;
   runInBackground: boolean;
+  clickEffect: ClickEffectId;
+  clickSound: ClickSoundId;
 }
 
 export interface TrayDailyWord {

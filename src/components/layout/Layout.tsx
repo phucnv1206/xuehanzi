@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BookOpen,
   BookOpenText,
@@ -14,6 +14,8 @@ import {
 import type { AppPage } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
 import AboutLicenseModal from './AboutLicenseModal';
+import DailyStreakCelebration from './DailyStreakCelebration';
+import InteractionEffects from './InteractionEffects';
 import OnboardingTour, {
   isOnboardingCompleted,
   markOnboardingCompleted,
@@ -83,44 +85,119 @@ export default function Layout({
   onNavigate,
   children,
 }: LayoutProps) {
-  const { streakDays, lastSavedAt } = useProgressStore();
+  const { streakDays, lastSavedAt, recordDailyCheckIn } = useProgressStore();
   const [showSavedBadge, setShowSavedBadge] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [flamePulse, setFlamePulse] = useState(false);
+  const [streakCelebration, setStreakCelebration] = useState<{
+    previousStreak: number;
+    newStreak: number;
+    isNewDay: boolean;
+  } | null>(null);
   const [activeUpdate, setActiveUpdate] = useState<UpdateCheckResult | null>(
     null,
   );
   const activeUpdateRef = useRef<UpdateCheckResult | null>(null);
   activeUpdateRef.current = activeUpdate;
+  const checkedInRef = useRef(false);
+  const pendingStreakRef = useRef<{
+    previousStreak: number;
+    newStreak: number;
+    isNewDay: boolean;
+  } | null>(null);
+
+  const triggerStreakCelebration = useCallback(
+    (payload: {
+      previousStreak: number;
+      newStreak: number;
+      isNewDay: boolean;
+    }) => {
+      setStreakCelebration(payload);
+      setFlamePulse(true);
+      window.setTimeout(() => setFlamePulse(false), 1600);
+    },
+    [],
+  );
 
   const handleStartUpdate = (info: UpdateCheckResult) => {
     setShowSettingsDrawer(false);
     setShowAboutModal(false);
     setShowOnboarding(false);
+    setStreakCelebration(null);
     setActiveUpdate(info);
   };
 
   const handleCompleteOnboarding = () => {
     markOnboardingCompleted();
     setShowOnboarding(false);
+    const pending = pendingStreakRef.current;
+    if (pending) {
+      pendingStreakRef.current = null;
+      window.setTimeout(() => {
+        if (!activeUpdateRef.current) {
+          triggerStreakCelebration(pending);
+        }
+      }, 260);
+    }
   };
 
   const handleReplayTour = () => {
     setShowSettingsDrawer(false);
     setShowAboutModal(false);
+    setStreakCelebration(null);
     setShowOnboarding(true);
   };
 
-  useEffect(() => {
-    if (isOnboardingCompleted()) return;
-    const timer = window.setTimeout(() => {
-      if (!activeUpdateRef.current) {
-        setShowOnboarding(true);
-      }
-    }, 550);
-    return () => window.clearTimeout(timer);
+  const handleCloseStreakCelebration = useCallback(() => {
+    setStreakCelebration(null);
   }, []);
+
+  const handlePreviewStreak = () => {
+    const current = Math.max(1, streakDays);
+    triggerStreakCelebration({
+      previousStreak: Math.max(0, current - 1),
+      newStreak: current,
+      isNewDay: false,
+    });
+  };
+
+  useEffect(() => {
+    const onboardingPending = !isOnboardingCompleted();
+
+    // Daily automatic check-in on launch
+    let streakTimer: number | undefined;
+    if (!checkedInRef.current) {
+      checkedInRef.current = true;
+      const result = recordDailyCheckIn();
+      if (result.isNewDay) {
+        if (onboardingPending) {
+          pendingStreakRef.current = result;
+        } else {
+          streakTimer = window.setTimeout(() => {
+            if (!activeUpdateRef.current) {
+              triggerStreakCelebration(result);
+            }
+          }, 480);
+        }
+      }
+    }
+
+    let onboardingTimer: number | undefined;
+    if (onboardingPending) {
+      onboardingTimer = window.setTimeout(() => {
+        if (!activeUpdateRef.current) {
+          setShowOnboarding(true);
+        }
+      }, 550);
+    }
+
+    return () => {
+      if (streakTimer !== undefined) window.clearTimeout(streakTimer);
+      if (onboardingTimer !== undefined) window.clearTimeout(onboardingTimer);
+    };
+  }, [recordDailyCheckIn, triggerStreakCelebration]);
 
   useEffect(() => {
     if (!lastSavedAt) return;
@@ -214,13 +291,21 @@ export default function Layout({
               <span>Đã lưu</span>
             </div>
 
-            <div
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-[#D97706] text-xs font-semibold whitespace-nowrap"
-              title="Chuỗi ngày học liên tiếp"
+            <button
+              type="button"
+              onClick={handlePreviewStreak}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-[#D97706] text-xs font-semibold whitespace-nowrap transition-transform cursor-pointer ${
+                flamePulse ? 'xh-streak-pop ring-2 ring-amber-400/60' : ''
+              }`}
+              title="Xem hiệu ứng chuỗi ngày học"
             >
-              <Flame className="w-4 h-4 fill-amber-500 text-amber-600" />
+              <Flame
+                className={`w-4 h-4 fill-amber-500 text-amber-600 ${
+                  flamePulse ? 'xh-flame-flicker' : ''
+                }`}
+              />
               <span>{streakDays} ngày</span>
-            </div>
+            </button>
           </div>
         </div>
       </header>
@@ -247,6 +332,16 @@ export default function Layout({
         isOpen={showAboutModal}
         onClose={() => setShowAboutModal(false)}
         onStartUpdate={handleStartUpdate}
+      />
+
+      <InteractionEffects />
+
+      <DailyStreakCelebration
+        isOpen={Boolean(streakCelebration)}
+        previousStreak={streakCelebration?.previousStreak ?? 0}
+        newStreak={streakCelebration?.newStreak ?? streakDays}
+        isNewDay={streakCelebration?.isNewDay ?? false}
+        onClose={handleCloseStreakCelebration}
       />
 
       <OnboardingTour

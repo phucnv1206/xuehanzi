@@ -151,6 +151,11 @@ export interface ProgressStoreValue {
   isGrammarMastered: (id: string) => boolean;
   togglePassageRead: (id: string) => void;
   isPassageRead: (id: string) => boolean;
+  recordDailyCheckIn: () => {
+    isNewDay: boolean;
+    previousStreak: number;
+    newStreak: number;
+  };
   resetProgress: () => void;
 }
 
@@ -521,6 +526,34 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [data.readPassageIds],
   );
 
+  const recordDailyCheckIn = useCallback(() => {
+    const prevDates = dataRef.current.studyDates;
+    const today = getTodayKey();
+    const previousStreak = computeStreakDays(prevDates);
+
+    if (prevDates.includes(today)) {
+      return {
+        isNewDay: false,
+        previousStreak,
+        newStreak: previousStreak,
+      };
+    }
+
+    const nextDates = appendTodayDate(prevDates);
+    const newStreak = computeStreakDays(nextDates);
+
+    commit((prev) => ({
+      ...prev,
+      studyDates: appendTodayDate(prev.studyDates),
+    }));
+
+    return {
+      isNewDay: true,
+      previousStreak,
+      newStreak,
+    };
+  }, [commit]);
+
   const resetProgress = useCallback(() => {
     commit(() => createEmptyState());
   }, [commit]);
@@ -552,6 +585,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       isGrammarMastered,
       togglePassageRead,
       isPassageRead,
+      recordDailyCheckIn,
       resetProgress,
     }),
     [
@@ -575,6 +609,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       isGrammarMastered,
       togglePassageRead,
       isPassageRead,
+      recordDailyCheckIn,
       resetProgress,
     ],
   );

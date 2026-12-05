@@ -10,14 +10,21 @@ import {
   RefreshCw,
   RotateCcw,
   Scale,
+  Sparkles,
   Trash2,
   Type,
   Volume2,
   X,
 } from 'lucide-react';
-import type { AppThemeId, FontScaleId } from '../../types';
+import type {
+  AppThemeId,
+  ClickEffectId,
+  ClickSoundId,
+  FontScaleId,
+} from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
+import { playClickSound } from '../../utils/soundEffects';
 import { speakChinese } from '../../utils/tts';
 
 interface SettingsDrawerProps {
@@ -31,7 +38,7 @@ interface SettingsDrawerProps {
 const SPEECH_RATES = [0.6, 0.75, 0.9, 1.0, 1.2];
 
 const THEME_OPTIONS: {
-  id: AppThemeId;
+  id: Exclude<AppThemeId, 'custom'>;
   label: string;
   bgHex: string;
   cardHex: string;
@@ -63,6 +70,30 @@ const THEME_OPTIONS: {
     borderHex: '#D4E2D7',
   },
   {
+    id: 'sakura',
+    label: 'Hoa anh đào',
+    bgHex: '#FDF2F4',
+    cardHex: '#FFF9FA',
+    inkHex: '#2E1A20',
+    borderHex: '#EED3DA',
+  },
+  {
+    id: 'sky-porcelain',
+    label: 'Sứ thanh hoa',
+    bgHex: '#EFF4F9',
+    cardHex: '#F9FCFF',
+    inkHex: '#152230',
+    borderHex: '#CFDDE9',
+  },
+  {
+    id: 'lavender',
+    label: 'Oải hương',
+    bgHex: '#F4F2FA',
+    cardHex: '#FAF9FE',
+    inkHex: '#211B33',
+    borderHex: '#D8D0EC',
+  },
+  {
     id: 'slate-dark',
     label: 'Ban đêm',
     bgHex: '#141416',
@@ -70,6 +101,30 @@ const THEME_OPTIONS: {
     inkHex: '#F2EFE9',
     borderHex: '#303038',
   },
+  {
+    id: 'midnight-ink',
+    label: 'Mực đêm',
+    bgHex: '#0F172A',
+    cardHex: '#1E293B',
+    inkHex: '#F1F5F9',
+    borderHex: '#334155',
+  },
+];
+
+const CLICK_EFFECT_OPTIONS: { id: ClickEffectId; label: string }[] = [
+  { id: 'ripple', label: 'Gợn sóng' },
+  { id: 'spark', label: 'Tia lửa' },
+  { id: 'petal', label: 'Hoa đào' },
+  { id: 'bounce', label: 'Nảy nhẹ' },
+  { id: 'none', label: 'Tắt' },
+];
+
+const CLICK_SOUND_OPTIONS: { id: ClickSoundId; label: string }[] = [
+  { id: 'soft-pop', label: 'Bọt nhẹ' },
+  { id: 'wood-tap', label: 'Mõ gỗ' },
+  { id: 'chime', label: 'Chuông gió' },
+  { id: 'mechanical', label: 'Phím cơ' },
+  { id: 'off', label: 'Tắt' },
 ];
 
 const FONT_SCALE_OPTIONS: { id: FontScaleId; label: string }[] = [
@@ -320,6 +375,93 @@ export default function SettingsDrawer({
                 })}
               </div>
 
+              {/* Custom Theme Selector */}
+              <button
+                type="button"
+                onClick={() => updateSettings({ theme: 'custom' })}
+                className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
+                  settings.theme === 'custom'
+                    ? 'bg-white border-[#C83E37] ring-2 ring-[#C83E37]/20 shadow-xs'
+                    : 'bg-white/80 border-[#E7E2DA] hover:bg-white'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className="w-7 h-7 rounded-lg shrink-0 border flex items-center justify-center shadow-2xs"
+                    style={{
+                      backgroundColor: settings.customColors.bg,
+                      borderColor: settings.customColors.accent,
+                    }}
+                  >
+                    <span
+                      className="font-kai text-xs font-bold leading-none"
+                      style={{ color: settings.customColors.accent }}
+                    >
+                      色
+                    </span>
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-xs font-semibold text-[#1C1917] truncate">
+                      Tự tùy chỉnh màu
+                    </span>
+                    <span className="block text-[10px] text-stone-500">
+                      Chọn màu nền, thẻ và điểm nhấn riêng
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-stone-300"
+                    style={{ backgroundColor: settings.customColors.bg }}
+                  />
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-stone-300"
+                    style={{ backgroundColor: settings.customColors.surface }}
+                  />
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border border-stone-300"
+                    style={{ backgroundColor: settings.customColors.accent }}
+                  />
+                </div>
+              </button>
+
+              {settings.theme === 'custom' && (
+                <div className="grid grid-cols-3 gap-2 pt-1">
+                  {(
+                    [
+                      { key: 'bg', label: 'Màu nền' },
+                      { key: 'surface', label: 'Màu thẻ' },
+                      { key: 'accent', label: 'Màu nhấn' },
+                    ] as const
+                  ).map((picker) => (
+                    <label
+                      key={picker.key}
+                      className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white border border-[#E7E2DA] cursor-pointer hover:border-[#C83E37]/40 transition-colors"
+                    >
+                      <span className="text-[11px] font-semibold text-stone-600">
+                        {picker.label}
+                      </span>
+                      <input
+                        type="color"
+                        value={settings.customColors[picker.key]}
+                        onChange={(e) =>
+                          updateSettings({
+                            customColors: {
+                              ...settings.customColors,
+                              [picker.key]: e.target.value,
+                            },
+                          })
+                        }
+                        className="w-8 h-7 rounded-md border border-[#E7E2DA] bg-transparent cursor-pointer"
+                      />
+                      <span className="text-[10px] font-mono text-stone-400 uppercase">
+                        {settings.customColors[picker.key]}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
               {/* Font Scale Toggle */}
               <div className="pt-3 border-t border-[#E7E2DA] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1C1917]">
@@ -338,6 +480,79 @@ export default function SettingsDrawer({
                           active
                             ? 'bg-[#C83E37] text-white shadow-xs'
                             : 'text-stone-600 hover:text-[#1C1917]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section: Hiệu ứng chạm & Âm thanh */}
+          <section className="space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
+              <Sparkles className="w-4 h-4 text-[#C83E37]" />
+              <span>Hiệu ứng chạm &amp; Âm thanh</span>
+            </div>
+
+            <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-4 space-y-4">
+              {/* Click Visual Effect */}
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold text-[#1C1917]">
+                  Hiệu ứng khi bấm nút
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {CLICK_EFFECT_OPTIONS.map((opt) => {
+                    const active = settings.clickEffect === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updateSettings({ clickEffect: opt.id })}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                            : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-[#C83E37]/40'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Click Sound Effect */}
+              <div className="pt-3 border-t border-[#E7E2DA] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#1C1917]">
+                    Âm thanh bấm nút
+                  </span>
+                  <span className="text-[11px] text-stone-400">
+                    Bấm để nghe thử
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CLICK_SOUND_OPTIONS.map((opt) => {
+                    const active = settings.clickSound === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-no-global-sound="true"
+                        onClick={() => {
+                          updateSettings({ clickSound: opt.id });
+                          if (opt.id !== 'off') {
+                            playClickSound(opt.id);
+                          }
+                        }}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                            : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-[#C83E37]/40'
                         }`}
                       >
                         {opt.label}

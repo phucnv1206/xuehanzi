@@ -9,7 +9,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { AppSettings, AppThemeId, FontScaleId } from '../types';
+import type {
+  AppSettings,
+  AppThemeId,
+  ClickEffectId,
+  ClickSoundId,
+  CustomThemeColors,
+  FontScaleId,
+} from '../types';
 import { setDefaultSpeechRate } from '../utils/tts';
 
 const SETTINGS_STORAGE_KEY = 'xuehanzi_settings_v1';
@@ -18,22 +25,103 @@ const VALID_THEMES = new Set<AppThemeId>([
   'paper',
   'sepia',
   'sage',
+  'sakura',
+  'sky-porcelain',
+  'lavender',
   'slate-dark',
+  'midnight-ink',
+  'custom',
 ]);
 
 const VALID_FONT_SCALES = new Set<FontScaleId>(['normal', 'large']);
 
+const VALID_CLICK_EFFECTS = new Set<ClickEffectId>([
+  'ripple',
+  'spark',
+  'petal',
+  'bounce',
+  'none',
+]);
+
+const VALID_CLICK_SOUNDS = new Set<ClickSoundId>([
+  'off',
+  'soft-pop',
+  'wood-tap',
+  'chime',
+  'mechanical',
+]);
+
+export const DEFAULT_CUSTOM_COLORS: CustomThemeColors = {
+  bg: '#FAF8F5',
+  surface: '#FFFFFF',
+  accent: '#C83E37',
+};
+
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   speechRate: 0.9,
   theme: 'paper',
+  customColors: { ...DEFAULT_CUSTOM_COLORS },
   fontScale: 'normal',
   autoPlayAudio: false,
   runInBackground: false,
+  clickEffect: 'ripple',
+  clickSound: 'soft-pop',
 };
 
-function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+function sanitizeHex(value: unknown, fallback: string): string {
+  if (typeof value === 'string' && HEX_COLOR_RE.test(value.trim())) {
+    return value.trim().toUpperCase();
+  }
+  return fallback;
+}
+
+function parseHexRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const r = Number.parseInt(clean.slice(0, 2), 16) || 0;
+  const g = Number.parseInt(clean.slice(2, 4), 16) || 0;
+  const b = Number.parseInt(clean.slice(4, 6), 16) || 0;
+  return [r, g, b];
+}
+
+function isHexDark(hex: string): boolean {
+  const [r, g, b] = parseHexRgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance < 0.34;
+}
+
+function darkenHex(hex: string, factor = 0.84): string {
+  const [r, g, b] = parseHexRgb(hex).map((v) =>
+    Math.max(0, Math.min(255, Math.round(v * factor))),
+  );
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+
+function sanitizeCustomColors(
+  raw: Partial<CustomThemeColors> | null | undefined,
+): CustomThemeColors {
   if (!raw || typeof raw !== 'object') {
-    return { ...DEFAULT_APP_SETTINGS };
+    return { ...DEFAULT_CUSTOM_COLORS };
+  }
+  return {
+    bg: sanitizeHex(raw.bg, DEFAULT_CUSTOM_COLORS.bg),
+    surface: sanitizeHex(raw.surface, DEFAULT_CUSTOM_COLORS.surface),
+    accent: sanitizeHex(raw.accent, DEFAULT_CUSTOM_COLORS.accent),
+  };
+}
+
+function sanitizeSettings(
+  raw: Partial<AppSettings> | null | undefined,
+): AppSettings {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      ...DEFAULT_APP_SETTINGS,
+      customColors: { ...DEFAULT_CUSTOM_COLORS },
+    };
   }
 
   const speechRate =
@@ -45,6 +133,8 @@ function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSett
     typeof raw.theme === 'string' && VALID_THEMES.has(raw.theme as AppThemeId)
       ? (raw.theme as AppThemeId)
       : DEFAULT_APP_SETTINGS.theme;
+
+  const customColors = sanitizeCustomColors(raw.customColors);
 
   const fontScale: FontScaleId =
     typeof raw.fontScale === 'string' &&
@@ -62,17 +152,51 @@ function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSett
       ? raw.runInBackground
       : DEFAULT_APP_SETTINGS.runInBackground;
 
-  return { speechRate, theme, fontScale, autoPlayAudio, runInBackground };
+  const clickEffect: ClickEffectId =
+    typeof raw.clickEffect === 'string' &&
+    VALID_CLICK_EFFECTS.has(raw.clickEffect as ClickEffectId)
+      ? (raw.clickEffect as ClickEffectId)
+      : DEFAULT_APP_SETTINGS.clickEffect;
+
+  const clickSound: ClickSoundId =
+    typeof raw.clickSound === 'string' &&
+    VALID_CLICK_SOUNDS.has(raw.clickSound as ClickSoundId)
+      ? (raw.clickSound as ClickSoundId)
+      : DEFAULT_APP_SETTINGS.clickSound;
+
+  return {
+    speechRate,
+    theme,
+    customColors,
+    fontScale,
+    autoPlayAudio,
+    runInBackground,
+    clickEffect,
+    clickSound,
+  };
 }
 
 function loadSettingsFromStorage(): AppSettings {
-  if (typeof window === 'undefined') return { ...DEFAULT_APP_SETTINGS };
+  if (typeof window === 'undefined') {
+    return {
+      ...DEFAULT_APP_SETTINGS,
+      customColors: { ...DEFAULT_CUSTOM_COLORS },
+    };
+  }
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_APP_SETTINGS };
+    if (!raw) {
+      return {
+        ...DEFAULT_APP_SETTINGS,
+        customColors: { ...DEFAULT_CUSTOM_COLORS },
+      };
+    }
     return sanitizeSettings(JSON.parse(raw) as Partial<AppSettings>);
   } catch {
-    return { ...DEFAULT_APP_SETTINGS };
+    return {
+      ...DEFAULT_APP_SETTINGS,
+      customColors: { ...DEFAULT_CUSTOM_COLORS },
+    };
   }
 }
 
@@ -87,8 +211,27 @@ function saveSettingsToStorage(settings: AppSettings): void {
 
 function applySettingsToEnvironment(settings: AppSettings): void {
   if (typeof document !== 'undefined') {
-    document.documentElement.dataset.theme = settings.theme;
-    document.documentElement.dataset.fontScale = settings.fontScale;
+    const root = document.documentElement;
+    root.dataset.theme = settings.theme;
+    root.dataset.fontScale = settings.fontScale;
+
+    if (settings.theme === 'custom') {
+      const { bg, surface, accent } = settings.customColors;
+      const dark = isHexDark(bg);
+      root.dataset.customDark = dark ? 'true' : 'false';
+      root.style.setProperty('--custom-bg', bg);
+      root.style.setProperty('--custom-surface', surface);
+      root.style.setProperty('--custom-accent', accent);
+      root.style.setProperty('--custom-accent-dark', darkenHex(accent, 0.84));
+      root.style.setProperty('--app-accent', accent);
+    } else {
+      delete root.dataset.customDark;
+      root.style.removeProperty('--custom-bg');
+      root.style.removeProperty('--custom-surface');
+      root.style.removeProperty('--custom-accent');
+      root.style.removeProperty('--custom-accent-dark');
+      root.style.setProperty('--app-accent', '#C83E37');
+    }
   }
   setDefaultSpeechRate(settings.speechRate);
 }
@@ -108,7 +251,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const settingsRef = useRef<AppSettings>(settings);
   settingsRef.current = settings;
 
-  // Apply DOM attributes and default speech rate on mount and every change
+  // Apply DOM attributes, custom CSS vars, and default speech rate on mount and every change
   useEffect(() => {
     applySettingsToEnvironment(settings);
   }, [settings]);
@@ -132,7 +275,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateSettings = useCallback((partial: Partial<AppSettings>) => {
-    const next = sanitizeSettings({ ...settingsRef.current, ...partial });
+    const merged: Partial<AppSettings> = {
+      ...settingsRef.current,
+      ...partial,
+      customColors: partial.customColors
+        ? { ...settingsRef.current.customColors, ...partial.customColors }
+        : settingsRef.current.customColors,
+    };
+    const next = sanitizeSettings(merged);
     settingsRef.current = next;
     saveSettingsToStorage(next);
     applySettingsToEnvironment(next);
@@ -140,7 +290,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetSettings = useCallback(() => {
-    const next = { ...DEFAULT_APP_SETTINGS };
+    const next: AppSettings = {
+      ...DEFAULT_APP_SETTINGS,
+      customColors: { ...DEFAULT_CUSTOM_COLORS },
+    };
     settingsRef.current = next;
     saveSettingsToStorage(next);
     applySettingsToEnvironment(next);
