@@ -107,7 +107,7 @@ Rất hoan nghênh mọi đóng góp về tính năng, sửa lỗi, từ vựng,
    ```
 5. Push nhánh lên GitHub và mở **Pull Request (PR)** về nhánh `main` kèm mô tả ngắn gọn nội dung thay đổi (và ảnh chụp màn hình nếu có sửa giao diện).
 
-> **Lưu ý:** Không tự ý đổi phiên bản trong `package.json`, không đổi khóa lưu dữ liệu (`xuehanzi_progress_v1`) hoặc cấu hình Auto-Updater trong PR đóng góp cho dự án gốc.
+> **Lưu ý:** Không đổi khóa lưu dữ liệu (`xuehanzi_progress_v1`) hoặc cấu hình Auto-Updater trong PR đóng góp cho dự án gốc. Có thể đề xuất tăng phiên bản (`package.json`) nếu PR bổ sung tính năng hoặc sửa lỗi đáng kể.
 
 ---
 
