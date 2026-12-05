@@ -373,27 +373,42 @@ async function isValidAsarFile(filePath) {
   }
 }
 
+function escapeVbsString(str) {
+  return String(str).replace(/"/g, '""');
+}
+
 function spawnDetachedPsScript(scriptPath, scriptContent) {
-  // Write UTF-8 with BOM so Windows PowerShell 5.1 reads accented paths cleanly
-  fs.writeFileSync(scriptPath, `\uFEFF${scriptContent}`, 'utf8');
-  const child = spawn(
+  const vbsPath = `${scriptPath}.vbs`;
+  const systemRoot = process.env.SystemRoot || 'C:\\Windows';
+  const psExe = path.join(
+    systemRoot,
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
     'powershell.exe',
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-WindowStyle',
-      'Hidden',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      scriptPath,
-    ],
-    {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: true,
-    },
   );
+  const wscriptExe = path.join(systemRoot, 'System32', 'wscript.exe');
+
+  // Ensure companion .vbs launcher is also cleaned up after the .ps1 runs
+  const fullPsContent = `${scriptContent.trimEnd()}\r\nRemove-Item -LiteralPath '${escapePsSingleQuote(vbsPath)}' -Force -ErrorAction SilentlyContinue\r\nRemove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue\r\n`;
+
+  // Write .ps1 with UTF-8 BOM so Windows PowerShell 5.1 reads accented paths cleanly
+  origFs.writeFileSync(scriptPath, `\uFEFF${fullPsContent}`, 'utf8');
+
+  // Write companion .vbs launcher in UTF-16LE with BOM so wscript.exe handles Unicode paths cleanly
+  const cmd = `""${escapeVbsString(psExe)}"" -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""${escapeVbsString(scriptPath)}""`;
+  const vbsContent = `CreateObject("WScript.Shell").Run "${cmd}", 0, False\r\n`;
+  const vbsBuf = Buffer.concat([
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from(vbsContent, 'utf16le'),
+  ]);
+  origFs.writeFileSync(vbsPath, vbsBuf);
+
+  const child = spawn(wscriptExe, ['//nologo', vbsPath], {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+  });
   child.unref();
 }
 
@@ -682,6 +697,7 @@ $tempAsar = '${escapePsSingleQuote(tempAsarPath)}'
 $targetAsar = '${escapePsSingleQuote(targetAsar)}'
 $backupAsar = '${escapePsSingleQuote(backupAsar)}'
 $exePath = '${escapePsSingleQuote(exePath)}'
+$logPath = Join-Path $env:TEMP 'xuehanzi-update.log'
 
 for ($i = 0; $i -lt 75; $i++) {
   if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) { break }
@@ -691,7 +707,8 @@ Start-Sleep -Milliseconds 300
 
 $backedUp = $false
 try {
-  for ($attempt = 0; $attempt -lt 15; $attempt++) {
+  # Retry up to 25 times (7.5s) while Electron GPU/Renderer child processes release app.asar
+  for ($attempt = 0; $attempt -lt 25; $attempt++) {
     try {
       if (Test-Path -LiteralPath $backupAsar) {
         Remove-Item -LiteralPath $backupAsar -Force -ErrorAction SilentlyContinue
@@ -703,24 +720,40 @@ try {
       Start-Sleep -Milliseconds 300
     }
   }
-  if (-not $backedUp) { throw 'Could not back up existing app.asar' }
+  if (-not $backedUp) { throw 'Could not back up existing app.asar (file lock timeout)' }
 
-  $moved = $false
-  for ($attempt = 0; $attempt -lt 15; $attempt++) {
+  # Use Copy-Item so cross-drive installs (e.g. C: temp -> D: install dir) never fail
+  $copied = $false
+  for ($attempt = 0; $attempt -lt 25; $attempt++) {
     try {
-      Move-Item -LiteralPath $tempAsar -Destination $targetAsar -Force
-      $moved = $true
+      Copy-Item -LiteralPath $tempAsar -Destination $targetAsar -Force
+      $copied = $true
       break
     } catch {
       Start-Sleep -Milliseconds 300
     }
   }
-  if (-not $moved) { throw 'Could not move updated app.asar into place' }
+  if (-not $copied) { throw 'Could not copy updated app.asar into place' }
 
+  Remove-Item -LiteralPath $tempAsar -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $backupAsar -Force -ErrorAction SilentlyContinue
 } catch {
-  if ($backedUp -and (Test-Path -LiteralPath $backupAsar) -and -not (Test-Path -LiteralPath $targetAsar)) {
-    try { Move-Item -LiteralPath $backupAsar -Destination $targetAsar -Force } catch {}
+  $errMsg = "$(Get-Date -Format 'o') [ASAR Hot-Update Error] $($_.Exception.Message)"
+  try { Set-Content -LiteralPath $logPath -Value $errMsg -Encoding UTF8 } catch {}
+  if ($backedUp -and (Test-Path -LiteralPath $backupAsar)) {
+    for ($r = 0; $r -lt 10; $r++) {
+      try {
+        if (-not (Test-Path -LiteralPath $targetAsar)) {
+          Move-Item -LiteralPath $backupAsar -Destination $targetAsar -Force
+        } else {
+          Copy-Item -LiteralPath $backupAsar -Destination $targetAsar -Force
+          Remove-Item -LiteralPath $backupAsar -Force -ErrorAction SilentlyContinue
+        }
+        break
+      } catch {
+        Start-Sleep -Milliseconds 300
+      }
+    }
   }
   Remove-Item -LiteralPath $tempAsar -Force -ErrorAction SilentlyContinue
 }
@@ -728,7 +761,6 @@ try {
 if (Test-Path -LiteralPath $exePath) {
   Start-Process -FilePath $exePath
 }
-Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
 `.trimStart();
 
               spawnDetachedPsScript(scriptPath, psScript);
@@ -826,7 +858,6 @@ if (Test-Path -LiteralPath $installerPath) {
 if (Test-Path -LiteralPath $exePath) {
   Start-Process -FilePath $exePath
 }
-Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
 `.trimStart();
 
         spawnDetachedPsScript(scriptPath, psInstallerScript);
