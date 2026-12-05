@@ -87,6 +87,11 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
    - Keep assisted NSIS installer settings (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `deleteAppDataOnUninstall: false`), `"electronLanguages": ["vi", "en-US", "zh-CN"]`, and `"compression": "maximum"` so users can pick any install path (default `%LOCALAPPDATA%\Programs\xuehanzi` without UAC, or elevated paths like `C:\Program Files\...`) while keeping `XueHanzi-Setup.exe` lean (~109 MB) with fast ~1–2s installed launches.
    - Add new static file extensions (e.g. `.mp3`, `.ogg`, `.wav`) to `MIME_TYPES` in `electron/main.cjs` or Electron will serve them as `application/octet-stream`.
    - Keep root `LICENSE` (MIT + `THIRD-PARTY NOTICES`), `"license": "MIT"` in `package.json`, and `AboutLicenseModal.tsx` intact when redistributing or customizing.
+6. **Fork / Derivative App Identity & Auto-Updater Isolation (MANDATORY for Forks)**:
+   - If an agent or developer forks XueHanzi to build/distribute a **separate derivative app** and wants to keep **Auto-Updater** or Windows installer packaging, they **MUST** replace ALL upstream identity & update targets with their own repo/app BEFORE building or shipping:
+     - **Auto-Updater target (`electron/main.cjs`)**: Change `GITHUB_OWNER`, `GITHUB_REPO`, `RELEASES_URL`, and the `github.com/phucnv1206/xuehanzi/` host allowlist check in `updater:download-and-install` / `updater:open-releases` to point to the fork's own GitHub repository (or disable/remove the auto-updater if not used). NEVER leave a forked build pointing at `phucnv1206/xuehanzi`, or users will silently overwrite the fork with upstream releases.
+     - **App Identity & Storage (`package.json`, `electron/main.cjs`)**: Change `name`, `build.appId` (`com.xuehanzi.desktop`), `build.productName`, `app.setAppUserModelId(...)`, `app.setName('XueHanzi')`, and `APP_SCHEME`/`APP_HOST` (`app://xuehanzi`) so the fork does not collide with upstream `%APPDATA%\XueHanzi` or installer shortcuts.
+     - **UI Links (`src/components/layout/AboutLicenseModal.tsx`)**: Update the GitHub repository URL and developer attribution while preserving the original MIT copyright notice in `LICENSE`.
 
 ---
 
