@@ -1,6 +1,6 @@
 # AGENTS.md — XueHanzi Architecture, Guardrails & Safe-Extension Guide
 
-Complete engineering handbook for AI coding agents maintaining, customizing, or extending **XueHanzi** (MIT-licensed Vietnamese-UI Chinese learning web & Windows desktop app: HSK 2.0 Levels 1–4 Standard Course, HSK 3.0 Levels 1–4 New Standard, Everyday Spoken Vocabulary, Graded Short Reading, Radicals, Grammar, Offline Khải/Hành Calligraphy, SM-2 SRS, and 9 Quiz Modes).
+Complete engineering handbook for AI coding agents maintaining, customizing, or extending **XueHanzi** (MIT-licensed Vietnamese-UI Chinese learning **Windows Desktop (Electron)** app: HSK 2.0 Levels 1–4 Standard Course, HSK 3.0 Levels 1–4 New Standard, Everyday Spoken Vocabulary, Graded Short Reading, Radicals, Grammar, Offline Khải/Hành Calligraphy, SM-2 SRS, and 9 Quiz Modes). Web browser standalone usage is intentionally disabled in `src/main.tsx` (`DesktopOnlyNotice` when Electron preload bridges are absent).
 
 ---
 

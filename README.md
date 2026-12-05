@@ -1,6 +1,6 @@
-# XueHanzi (学汉字) — Ứng dụng học tiếng Trung toàn diện cho người Việt
+# XueHanzi (学汉字) — Ứng dụng Windows Desktop học tiếng Trung cho người Việt
 
-**XueHanzi** là ứng dụng học tiếng Trung mã nguồn mở (Web & Windows Desktop) dành cho người Việt, hỗ trợ song song **HSK 2.0** và **HSK 3.0 (Chuẩn mới)**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra**.
+**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, hỗ trợ song song **HSK 2.0** và **HSK 3.0 (Chuẩn mới)**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra**.
 
 > **Giấy phép:** MIT (`LICENSE`) · **Người phát triển:** `phucnv126`
 
@@ -43,8 +43,8 @@
 ## Hướng dẫn cho Nhà phát triển (Development)
 
 ### Yêu cầu môi trường
+- **Windows 10/11 (64-bit)** (ứng dụng chạy thuần trên Windows Desktop / Electron, không hỗ trợ mở trực tiếp trên trình duyệt web).
 - **Node.js** `>= 20` (khuyến nghị Node `22 LTS`) và `npm`.
-- Hệ điều hành: Windows (nếu muốn build bộ cài NSIS `.exe`), hoặc macOS/Linux nếu chỉ phát triển bản Web.
 
 ### Cài đặt & chạy nhanh
 
@@ -52,16 +52,17 @@
 git clone https://github.com/phucnv1206/xuehanzi.git
 cd xuehanzi
 npm install
+npm run build
+npm run electron:dev
 ```
 
 > **Lưu ý trên Windows PowerShell:** Nếu PowerShell chặn script `.ps1`, hãy dùng `npm.cmd` thay cho `npm`.
 
 | Lệnh | Tác dụng |
 | --- | --- |
-| `npm run dev` | Chạy bản Web tại `http://localhost:5173` |
 | `node scripts/validate_data.mjs` | Kiểm tra toàn vẹn dữ liệu từ vựng, bài đọc, bộ thủ, 100% phủ chữ Hán |
 | `npm run bundle:hanzi` | Đóng gói JSON nét chữ Khải thư vào `public/hanzi-data/` (tự chạy trong `prebuild`) |
-| `npm run build` | Kiểm tra TypeScript (`tsc -b`) và build production vào `dist/` |
+| `npm run build` | Kiểm tra TypeScript (`tsc -b`) và build gói giao diện vào `dist/` cho Electron |
 | `npm run electron:dev` | Chạy ứng dụng Desktop Electron với bản build `dist/` |
 | `npm run electron:build` | Build đầy đủ bộ cài Windows `release/XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-Setup.exe` và `release/app-vX.Y.Z.asar` |
 
