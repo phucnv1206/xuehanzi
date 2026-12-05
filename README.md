@@ -8,8 +8,8 @@
 
 ## Tính năng nổi bật
 
-- **Lộ trình Bài học (31 Bài khóa HSK 1–9):**
-  - Mỗi bài gồm đủ 4 phần: **Từ vựng → Ngữ pháp → Bài khóa hội thoại (TTS + ẩn/hiện Pinyin & dịch) → Kiểm tra tổng hợp cuối bài** (trộn lẫn từ vựng & ngữ pháp).
+- **Lộ trình Bài học (122 Bài khóa HSK 1–9 theo chuẩn 《新HSK教程》):**
+  - Chia nhỏ theo từng **Chặng (5 bài/chặng)**; mỗi bài gồm đủ 4 phần: **Từ vựng → Ngữ pháp → Bài khóa hội thoại (TTS + ẩn/hiện Pinyin & dịch) → Kiểm tra tổng hợp cuối bài** (trộn lẫn từ vựng & ngữ pháp).
 - **Từ vựng HSK 3.0 Đầy đủ (Cấp 1–9) + Đời sống:**
   - **HSK 3.0 (Cấp 1–9):** **10.969 từ** đầy đủ Pinyin, nghĩa Việt, từ loại & ví dụ.
   - **Từ vựng Đời sống:** 120 từ thực tế theo 8 chủ đề.

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   BookText,
   CheckCircle2,
@@ -74,27 +75,40 @@ export default function LessonDetailView({
           <span>Danh sách bài học HSK {lesson.level}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => toggleLessonCompleted(lesson.id)}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
-            completed
-              ? 'bg-emerald-50 text-[#15803D] border-emerald-200 hover:bg-emerald-100'
-              : 'bg-white text-stone-600 border-[#E7E2DA] hover:bg-[#F5F1EB]'
-          }`}
-        >
-          {completed ? (
-            <>
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Đã hoàn thành bài học</span>
-            </>
-          ) : (
-            <>
-              <Circle className="w-4 h-4" />
-              <span>Đánh dấu hoàn thành</span>
-            </>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toggleLessonCompleted(lesson.id)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+              completed
+                ? 'bg-emerald-50 text-[#15803D] border-emerald-200 hover:bg-emerald-100'
+                : 'bg-white text-stone-600 border-[#E7E2DA] hover:bg-[#F5F1EB]'
+            }`}
+          >
+            {completed ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Đã hoàn thành bài học</span>
+              </>
+            ) : (
+              <>
+                <Circle className="w-4 h-4" />
+                <span>Đánh dấu hoàn thành</span>
+              </>
+            )}
+          </button>
+
+          {onNextLesson && (
+            <button
+              type="button"
+              onClick={onNextLesson}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <span>Bài tiếp theo</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           )}
-        </button>
+        </div>
       </div>
 
       {/* Lesson Hero Card */}

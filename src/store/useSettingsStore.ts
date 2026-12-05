@@ -263,6 +263,7 @@ function applySettingsToEnvironment(settings: AppSettings): void {
       const { bg, surface, accent } = settings.customColors;
       const dark = isHexDark(bg);
       root.dataset.customDark = dark ? 'true' : 'false';
+      root.dataset.themeMode = dark ? 'dark' : 'light';
       root.style.setProperty('--custom-bg', bg);
       root.style.setProperty('--custom-surface', surface);
       root.style.setProperty('--custom-accent', accent);
@@ -270,6 +271,10 @@ function applySettingsToEnvironment(settings: AppSettings): void {
       root.style.setProperty('--app-accent', accent);
     } else {
       delete root.dataset.customDark;
+      root.dataset.themeMode =
+        settings.theme === 'slate-dark' || settings.theme === 'midnight-ink'
+          ? 'dark'
+          : 'light';
       root.style.removeProperty('--custom-bg');
       root.style.removeProperty('--custom-surface');
       root.style.removeProperty('--custom-accent');
