@@ -146,9 +146,9 @@ export default function VocabFlashcardView({
   }, [goNext, goPrev]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="max-w-4xl mx-auto space-y-5">
       {/* Top Bar with SRS Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -203,7 +203,7 @@ export default function VocabFlashcardView({
 
       {/* Empty State */}
       {!current ? (
-        <div className="bg-white rounded-3xl border border-[#E7E2DA] p-12 text-center space-y-3">
+        <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-[#E7E2DA] p-12 text-center space-y-3">
           {srsMode ? (
             <>
               <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#15803D] flex items-center justify-center mx-auto">
@@ -235,8 +235,21 @@ export default function VocabFlashcardView({
         </div>
       ) : (
         <>
-          {/* Flip Card */}
-          <div className="perspective-1000">
+          {/* Flip Card with Side Prev / Next Controls */}
+          <div className="flex items-center justify-center gap-3 sm:gap-5">
+            <button
+              type="button"
+              onClick={goPrev}
+              disabled={deck.length < 2}
+              title="Thẻ trước (Phím mũi tên ←)"
+              aria-label="Thẻ trước"
+              className="hidden sm:flex flex-col items-center justify-center gap-1 w-14 h-28 rounded-2xl bg-white hover:bg-red-50/70 border border-[#E7E2DA] hover:border-[#C83E37]/40 text-stone-600 hover:text-[#C83E37] shadow-xs transition-all disabled:opacity-40 cursor-pointer shrink-0"
+            >
+              <ChevronLeft className="w-6 h-6" />
+              <span className="text-[11px] font-semibold">Trước</span>
+            </button>
+
+            <div className="flex-1 max-w-2xl perspective-1000">
             <div
               onClick={() => setFlipped((f) => !f)}
               role="button"
@@ -396,6 +409,19 @@ export default function VocabFlashcardView({
                 </div>
               </div>
             </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={deck.length < 2}
+              title="Thẻ tiếp theo (Phím mũi tên →)"
+              aria-label="Thẻ tiếp theo"
+              className="hidden sm:flex flex-col items-center justify-center gap-1 w-14 h-28 rounded-2xl bg-white hover:bg-red-50/70 border border-[#E7E2DA] hover:border-[#C83E37]/40 text-stone-600 hover:text-[#C83E37] shadow-xs transition-all disabled:opacity-40 cursor-pointer shrink-0"
+            >
+              <ChevronRight className="w-6 h-6" />
+              <span className="text-[11px] font-semibold">Sau</span>
+            </button>
           </div>
 
           {/* SM-2 SRS Rating Bar */}
@@ -403,7 +429,7 @@ export default function VocabFlashcardView({
             const prog = getWordProgress(current.id);
             const labels = getSrsPreviewLabels(prog);
             return (
-              <div className="bg-white rounded-2xl border border-[#E7E2DA] p-4 space-y-2.5">
+              <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-[#E7E2DA] p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-stone-700 inline-flex items-center gap-1.5">
                     <Brain className="w-3.5 h-3.5 text-[#C83E37]" />
@@ -459,9 +485,9 @@ export default function VocabFlashcardView({
             );
           })()}
 
-          {/* Navigation + Instant Status Pills + Practice Writing */}
-          <div className="bg-white rounded-2xl border border-[#E7E2DA] p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+          {/* Navigation (mobile) + Instant Status Pills + Practice Writing */}
+          <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-[#E7E2DA] p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex sm:hidden items-center gap-2">
               <button
                 type="button"
                 onClick={goPrev}

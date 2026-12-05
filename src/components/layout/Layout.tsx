@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   BookOpen,
   BookOpenText,
@@ -199,6 +206,48 @@ export default function Layout({
     };
   }, [recordDailyCheckIn, triggerStreakCelebration]);
 
+  const desktopNavRef = useRef<HTMLElement | null>(null);
+  const desktopTabRefs = useRef<Partial<Record<AppPage, HTMLButtonElement | null>>>({});
+  const [navPill, setNavPill] = useState<{
+    left: number;
+    width: number;
+    ready: boolean;
+    animate: boolean;
+  }>({ left: 0, width: 0, ready: false, animate: false });
+
+  const measureNavPill = useCallback(
+    (animate: boolean) => {
+      const btn = desktopTabRefs.current[currentPage];
+      if (!btn || btn.offsetWidth === 0) return;
+      setNavPill((prev) => ({
+        left: btn.offsetLeft,
+        width: btn.offsetWidth,
+        ready: true,
+        animate: animate && prev.ready,
+      }));
+    },
+    [currentPage],
+  );
+
+  useLayoutEffect(() => {
+    measureNavPill(true);
+  }, [measureNavPill]);
+
+  useEffect(() => {
+    const handleResize = () => measureNavPill(false);
+    window.addEventListener('resize', handleResize);
+    const navEl = desktopNavRef.current;
+    let observer: ResizeObserver | undefined;
+    if (navEl && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => measureNavPill(false));
+      observer.observe(navEl);
+    }
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      observer?.disconnect();
+    };
+  }, [measureNavPill]);
+
   useEffect(() => {
     if (!lastSavedAt) return;
     setShowSavedBadge(true);
@@ -250,24 +299,42 @@ export default function Layout({
             </button>
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation with Sliding Active Pill */}
           <nav
+            ref={desktopNavRef}
             aria-label="Điều hướng chính"
-            className="hidden md:flex items-center gap-0.5 lg:gap-1 bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]"
+            className="relative hidden md:flex items-center gap-0.5 lg:gap-1 bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]"
           >
+            {navPill.ready && (
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${navPill.left}px, 0, 0)`,
+                  width: `${navPill.width}px`,
+                  transition: navPill.animate
+                    ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1)'
+                    : 'none',
+                }}
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-white shadow-xs ring-1 ring-[#E7E2DA] will-change-transform"
+              />
+            )}
+
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = currentPage === item.id;
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    desktopTabRefs.current[item.id] = el;
+                  }}
                   type="button"
                   data-tour={`nav-${item.id}`}
                   onClick={() => onNavigate(item.id)}
-                  className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
+                  className={`relative z-10 flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-white text-[#C83E37] shadow-xs ring-1 ring-[#E7E2DA]'
-                      : 'text-stone-600 hover:text-[#1C1917] hover:bg-white/60'
+                      ? 'text-[#C83E37]'
+                      : 'text-stone-600 hover:text-[#1C1917] hover:bg-white/50'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
