@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   BookOpen,
   BookOpenText,
@@ -14,6 +14,10 @@ import {
 import type { AppPage } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
 import AboutLicenseModal from './AboutLicenseModal';
+import OnboardingTour, {
+  isOnboardingCompleted,
+  markOnboardingCompleted,
+} from './OnboardingTour';
 import SettingsDrawer from './SettingsDrawer';
 import UpdateBanner from './UpdateBanner';
 import UpdateScreen from './UpdateScreen';
@@ -83,15 +87,40 @@ export default function Layout({
   const [showSavedBadge, setShowSavedBadge] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [activeUpdate, setActiveUpdate] = useState<UpdateCheckResult | null>(
     null,
   );
+  const activeUpdateRef = useRef<UpdateCheckResult | null>(null);
+  activeUpdateRef.current = activeUpdate;
 
   const handleStartUpdate = (info: UpdateCheckResult) => {
     setShowSettingsDrawer(false);
     setShowAboutModal(false);
+    setShowOnboarding(false);
     setActiveUpdate(info);
   };
+
+  const handleCompleteOnboarding = () => {
+    markOnboardingCompleted();
+    setShowOnboarding(false);
+  };
+
+  const handleReplayTour = () => {
+    setShowSettingsDrawer(false);
+    setShowAboutModal(false);
+    setShowOnboarding(true);
+  };
+
+  useEffect(() => {
+    if (isOnboardingCompleted()) return;
+    const timer = window.setTimeout(() => {
+      if (!activeUpdateRef.current) {
+        setShowOnboarding(true);
+      }
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!lastSavedAt) return;
@@ -109,6 +138,7 @@ export default function Layout({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              data-tour="settings-btn"
               onClick={() => setShowSettingsDrawer(true)}
               aria-label="Mở cài đặt"
               title="Cài đặt"
@@ -155,6 +185,7 @@ export default function Layout({
                 <button
                   key={item.id}
                   type="button"
+                  data-tour={`nav-${item.id}`}
                   onClick={() => onNavigate(item.id)}
                   className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all cursor-pointer whitespace-nowrap ${
                     isActive
@@ -209,12 +240,18 @@ export default function Layout({
         onClose={() => setShowSettingsDrawer(false)}
         onOpenAbout={() => setShowAboutModal(true)}
         onStartUpdate={handleStartUpdate}
+        onReplayTour={handleReplayTour}
       />
 
       <AboutLicenseModal
         isOpen={showAboutModal}
         onClose={() => setShowAboutModal(false)}
         onStartUpdate={handleStartUpdate}
+      />
+
+      <OnboardingTour
+        isOpen={showOnboarding}
+        onComplete={handleCompleteOnboarding}
       />
 
       <UpdateScreen

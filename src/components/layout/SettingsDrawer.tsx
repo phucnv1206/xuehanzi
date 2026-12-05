@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowDownToLine,
   CheckCircle2,
+  Compass,
   Database,
   Info,
   Monitor,
@@ -24,6 +25,7 @@ interface SettingsDrawerProps {
   onClose: () => void;
   onOpenAbout: () => void;
   onStartUpdate: (info: UpdateCheckResult) => void;
+  onReplayTour?: () => void;
 }
 
 const SPEECH_RATES = [0.6, 0.75, 0.9, 1.0, 1.2];
@@ -80,6 +82,7 @@ export default function SettingsDrawer({
   onClose,
   onOpenAbout,
   onStartUpdate,
+  onReplayTour,
 }: SettingsDrawerProps) {
   const { settings, updateSettings, resetSettings } = useSettingsStore();
   const { resetProgress } = useProgressStore();
@@ -468,6 +471,20 @@ export default function SettingsDrawer({
                     </div>
                   )}
                 </div>
+              )}
+
+              {onReplayTour && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onReplayTour();
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-red-50 text-[#1C1917] hover:text-[#C83E37] border border-[#E7E2DA] hover:border-[#C83E37]/40 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Compass className="w-3.5 h-3.5 text-[#C83E37]" />
+                  <span>Xem lại hướng dẫn sử dụng</span>
+                </button>
               )}
 
               <button
