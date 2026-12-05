@@ -24,6 +24,10 @@ const GITHUB_LATEST_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB
 const UPDATE_CHECK_TIMEOUT_MS = 8000;
 const API_ENRICH_TIMEOUT_MS = 3000;
 const MIN_VALID_ASAR_BYTES = 1_000_000;
+const TTS_TIMEOUT_MS = 6000;
+const TTS_MAX_CHARS = 300;
+const TTS_BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 // Ensure consistent %APPDATA%\XueHanzi storage directory across installs/upgrades
 app.setName('XueHanzi');
@@ -865,6 +869,89 @@ Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
   });
 }
 
+function isLikelyMp3Buffer(buf) {
+  if (!buf || buf.byteLength <= 256) return false;
+  // ID3v2 header ("ID3") or MPEG audio frame sync (0xFF 0xE0..0xFF)
+  const hasId3 = buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33;
+  const hasMpegSync = buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
+  return hasId3 || hasMpegSync;
+}
+
+async function fetchTtsAudio(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await net.fetch(url, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'User-Agent': TTS_BROWSER_UA,
+        Accept: 'audio/mpeg, audio/*;q=0.9, */*;q=0.8',
+      },
+    });
+    if (!res.ok) {
+      return { ok: false, error: `HTTP ${res.status}` };
+    }
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html')) {
+      return { ok: false, error: 'Non-audio HTML response' };
+    }
+    const arrayBuf = await res.arrayBuffer();
+    const buf = Buffer.from(arrayBuf);
+    if (buf.byteLength <= 256) {
+      return { ok: false, error: 'Audio payload too small' };
+    }
+    const isAudioContentType =
+      contentType.includes('audio/') ||
+      contentType.includes('application/octet-stream');
+    if (!isAudioContentType && !isLikelyMp3Buffer(buf)) {
+      return { ok: false, error: `Unexpected content-type: ${contentType}` };
+    }
+    return {
+      ok: true,
+      mimeType: 'audio/mpeg',
+      data: new Uint8Array(buf),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function registerTtsIpc() {
+  ipcMain.handle('tts:synthesize', async (_event, rawText) => {
+    const trimmed = typeof rawText === 'string' ? rawText.trim() : '';
+    if (!trimmed) {
+      return { ok: false, error: 'empty' };
+    }
+
+    const text =
+      trimmed.length > TTS_MAX_CHARS ? trimmed.slice(0, TTS_MAX_CHARS) : trimmed;
+    const encoded = encodeURIComponent(text);
+
+    const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`;
+    const youdaoUrl = `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`;
+    const providers =
+      text.length <= 180 ? [googleUrl, youdaoUrl] : [youdaoUrl, googleUrl];
+
+    let lastError = 'TTS unavailable';
+    for (const url of providers) {
+      const result = await fetchTtsAudio(url, TTS_TIMEOUT_MS);
+      if (result.ok) {
+        return result;
+      }
+      lastError = result.error || lastError;
+    }
+
+    return { ok: false, error: lastError };
+  });
+}
+
 function registerAppProtocol() {
   const distDir = path.resolve(getDistDir());
   const indexHtmlPath = path.join(distDir, 'index.html');
@@ -1092,6 +1179,7 @@ if (!gotSingleInstanceLock) {
   app.whenReady().then(() => {
     registerAppProtocol();
     registerUpdaterIpc();
+    registerTtsIpc();
     createSplashWindow();
     createMainWindow();
 

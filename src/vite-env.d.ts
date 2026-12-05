@@ -57,6 +57,18 @@ interface XueHanziUpdaterBridge {
   openReleasesPage: (url?: string) => Promise<{ ok: boolean; url: string }>;
 }
 
+interface TtsSynthesizeResult {
+  ok: boolean;
+  mimeType?: string;
+  data?: Uint8Array;
+  error?: string;
+}
+
+interface XuehanziTtsBridge {
+  synthesize: (text: string) => Promise<TtsSynthesizeResult>;
+}
+
 interface Window {
   xuehanziUpdater?: XueHanziUpdaterBridge;
+  xuehanziTts?: XuehanziTtsBridge;
 }

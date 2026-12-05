@@ -1,5 +1,5 @@
 import type { ReadingVocabNote } from '../../types';
-import { isSpeechSupported, stopSpeaking } from '../../utils/tts';
+import { speakChineseTracked } from '../../utils/tts';
 
 export interface TextSegment {
   type: 'plain' | 'vocab';
@@ -107,29 +107,9 @@ export function segmentSentence(
   return segments;
 }
 
-function getBestMandarinVoice(): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices || voices.length === 0) return null;
-  const norm = (lang: string) => lang.toLowerCase().replace('_', '-');
-
-  const zhCn = voices.filter((v) => norm(v.lang) === 'zh-cn');
-  if (zhCn.length > 0) {
-    return (
-      zhCn.find((v) =>
-        /xiaoxiao|yunxi|tingting|google|natural|huihui|yaoyao/i.test(v.name)
-      ) ?? zhCn[0]
-    );
-  }
-  return (
-    voices.find((v) => norm(v.lang).startsWith('zh-hans') || norm(v.lang).startsWith('cmn')) ??
-    voices.find((v) => norm(v.lang).startsWith('zh')) ??
-    null
-  );
-}
-
 /**
  * Speak a single Chinese sentence with completion callback for sequential read-along.
+ * Delegates to the shared MP3 TTS engine (with local zh Web Speech fallback).
  * Returns a cancel function.
  */
 export function speakSentenceTracked(
@@ -138,36 +118,5 @@ export function speakSentenceTracked(
   onEnd: () => void,
   onError: () => void
 ): () => void {
-  if (!isSpeechSupported()) {
-    onError();
-    return () => {};
-  }
-
-  let cancelled = false;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text.trim());
-    utterance.lang = 'zh-CN';
-    utterance.rate = Math.min(2.0, Math.max(0.5, rate));
-    utterance.pitch = 1.0;
-
-    const voice = getBestMandarinVoice();
-    if (voice) utterance.voice = voice;
-
-    utterance.onend = () => {
-      if (!cancelled) onEnd();
-    };
-    utterance.onerror = () => {
-      if (!cancelled) onError();
-    };
-
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    if (!cancelled) onError();
-  }
-
-  return () => {
-    cancelled = true;
-    stopSpeaking();
-  };
+  return speakChineseTracked(text, rate, onEnd, onError);
 }

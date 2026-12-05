@@ -23,3 +23,7 @@ contextBridge.exposeInMainWorld('xuehanziUpdater', {
   },
   openReleasesPage: (url) => ipcRenderer.invoke('updater:open-releases', url),
 });
+
+contextBridge.exposeInMainWorld('xuehanziTts', {
+  synthesize: (text) => ipcRenderer.invoke('tts:synthesize', text),
+});

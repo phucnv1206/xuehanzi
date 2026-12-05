@@ -1,7 +1,14 @@
+const MAX_AUDIO_CACHE_ENTRIES = 200;
+
 let cachedChineseVoice: SpeechSynthesisVoice | null = null;
 let voicesListenerAttached = false;
+let sharedAudio: HTMLAudioElement | null = null;
+let playbackSeq = 0;
 
-export function isSpeechSupported(): boolean {
+// In-memory LRU cache mapping cleaned Chinese text -> Object Blob URL
+const audioBlobCache = new Map<string, string>();
+
+function hasWebSpeechApi(): boolean {
   return (
     typeof window !== 'undefined' &&
     'speechSynthesis' in window &&
@@ -9,8 +16,16 @@ export function isSpeechSupported(): boolean {
   );
 }
 
+function hasHtmlAudio(): boolean {
+  return typeof window !== 'undefined' && typeof Audio !== 'undefined';
+}
+
+export function isSpeechSupported(): boolean {
+  return hasHtmlAudio() || hasWebSpeechApi();
+}
+
 function selectBestChineseVoice(): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null;
+  if (!hasWebSpeechApi()) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices || voices.length === 0) return null;
 
@@ -46,7 +61,7 @@ function selectBestChineseVoice(): SpeechSynthesisVoice | null {
     return zhTwVoices[0];
   }
 
-  // 3. Fallback to any Chinese voice (zh-HK, zh, etc.)
+  // 3. Fallback to any real Chinese voice (zh-HK, zh, etc.)
   const anyZh = voices.find((v) => normalized(v.lang).startsWith('zh'));
   if (anyZh) {
     cachedChineseVoice = anyZh;
@@ -57,7 +72,7 @@ function selectBestChineseVoice(): SpeechSynthesisVoice | null {
 }
 
 function ensureVoiceListener(): void {
-  if (voicesListenerAttached || !isSpeechSupported()) return;
+  if (voicesListenerAttached || !hasWebSpeechApi()) return;
   voicesListenerAttached = true;
   const refresh = () => {
     cachedChineseVoice = null;
@@ -68,43 +83,228 @@ function ensureVoiceListener(): void {
   } else {
     window.speechSynthesis.onvoiceschanged = refresh;
   }
-  // Prime voice list on Windows Chromium/Electron
   window.speechSynthesis.getVoices();
 }
 
 ensureVoiceListener();
 
-export function stopSpeaking(): void {
-  if (!isSpeechSupported()) return;
-  try {
-    window.speechSynthesis.cancel();
-  } catch {
-    // Ignore speech synthesis errors on restricted platforms
+function getCachedBlobUrl(key: string): string | undefined {
+  const hit = audioBlobCache.get(key);
+  if (!hit) return undefined;
+  // Refresh LRU recency
+  audioBlobCache.delete(key);
+  audioBlobCache.set(key, hit);
+  return hit;
+}
+
+function putCachedBlobUrl(key: string, blobUrl: string): void {
+  if (audioBlobCache.has(key)) {
+    const existing = audioBlobCache.get(key);
+    if (existing && existing !== blobUrl) {
+      try {
+        URL.revokeObjectURL(existing);
+      } catch {
+        // Ignore revoke errors
+      }
+    }
+    audioBlobCache.delete(key);
+  }
+  audioBlobCache.set(key, blobUrl);
+
+  while (audioBlobCache.size > MAX_AUDIO_CACHE_ENTRIES) {
+    const oldestKey = audioBlobCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    const oldestUrl = audioBlobCache.get(oldestKey);
+    audioBlobCache.delete(oldestKey);
+    if (oldestUrl) {
+      try {
+        URL.revokeObjectURL(oldestUrl);
+      } catch {
+        // Ignore revoke errors
+      }
+    }
   }
 }
 
-export function speakChinese(text: string, rate = 0.9): void {
-  if (!isSpeechSupported()) return;
+function stopActiveAudio(): void {
+  if (sharedAudio) {
+    try {
+      sharedAudio.onended = null;
+      sharedAudio.onerror = null;
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    } catch {
+      // Ignore audio reset errors
+    }
+  }
+}
+
+export function stopSpeaking(): void {
+  playbackSeq += 1;
+  stopActiveAudio();
+  if (hasWebSpeechApi()) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore speech synthesis errors on restricted platforms
+    }
+  }
+}
+
+function getSharedAudio(): HTMLAudioElement | null {
+  if (!hasHtmlAudio()) return null;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+  }
+  return sharedAudio;
+}
+
+/**
+ * Speak Mandarin Chinese with tracked completion/error callbacks.
+ * Uses:
+ * 1) In-memory LRU MP3 Blob cache (instant replay)
+ * 2) Electron IPC `window.xuehanziTts.synthesize` (Google Translate TTS + Youdao fallback)
+ * 3) Direct Youdao DictVoice MP3 URL in plain web mode
+ * 4) Local `window.speechSynthesis` fallback ONLY when a real `zh` voice is installed
+ *
+ * Returns a cancel function.
+ */
+export function speakChineseTracked(
+  text: string,
+  rate = 0.9,
+  onEnd?: () => void,
+  onError?: () => void,
+): () => void {
   const cleaned = text.trim();
-  if (!cleaned) return;
+  if (!cleaned) {
+    onEnd?.();
+    return () => {};
+  }
 
-  ensureVoiceListener();
+  const clampedRate = Math.min(2.0, Math.max(0.5, rate));
+  const seq = ++playbackSeq;
+  let cancelled = false;
 
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(cleaned);
-    utterance.lang = 'zh-CN';
-    utterance.rate = Math.min(2.0, Math.max(0.5, rate));
-    utterance.pitch = 1.0;
+  stopActiveAudio();
+  if (hasWebSpeechApi()) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
+    }
+  }
 
+  const isStale = () => cancelled || seq !== playbackSeq;
+
+  const fallbackToLocalSpeech = () => {
+    if (isStale()) return;
+    ensureVoiceListener();
     const voice = cachedChineseVoice ?? selectBestChineseVoice();
-    if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang || 'zh-CN';
+    if (!hasWebSpeechApi() || !voice) {
+      onError?.();
+      return;
     }
 
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    // Ignore playback errors cleanly
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(cleaned);
+      utterance.voice = voice;
+      utterance.lang = voice.lang || 'zh-CN';
+      utterance.rate = clampedRate;
+      utterance.pitch = 1.0;
+
+      utterance.onend = () => {
+        if (!isStale()) onEnd?.();
+      };
+      utterance.onerror = () => {
+        if (!isStale()) onError?.();
+      };
+
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      if (!isStale()) onError?.();
+    }
+  };
+
+  const playAudioUrl = (url: string, onFail: () => void) => {
+    if (isStale()) return;
+    const audio = getSharedAudio();
+    if (!audio) {
+      onFail();
+      return;
+    }
+
+    let failed = false;
+    const handleFailure = () => {
+      if (failed || isStale()) return;
+      failed = true;
+      audio.onended = null;
+      audio.onerror = null;
+      onFail();
+    };
+
+    audio.onended = () => {
+      if (isStale()) return;
+      audio.onended = null;
+      audio.onerror = null;
+      onEnd?.();
+    };
+    audio.onerror = handleFailure;
+
+    try {
+      audio.src = url;
+      audio.playbackRate = clampedRate;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(handleFailure);
+      }
+    } catch {
+      handleFailure();
+    }
+  };
+
+  // (a) Instant LRU Blob URL cache hit
+  const cachedUrl = getCachedBlobUrl(cleaned);
+  if (cachedUrl) {
+    playAudioUrl(cachedUrl, fallbackToLocalSpeech);
+  } else if (typeof window !== 'undefined' && window.xuehanziTts) {
+    // (b) Electron IPC proxy -> natural Mandarin MP3 (Google TTS + Youdao fallback)
+    window.xuehanziTts
+      .synthesize(cleaned)
+      .then((res) => {
+        if (isStale()) return;
+        if (res && res.ok && res.data && res.data.byteLength > 0) {
+          const bytes = new Uint8Array(res.data);
+          const blob = new Blob([bytes], {
+            type: res.mimeType || 'audio/mpeg',
+          });
+          const blobUrl = URL.createObjectURL(blob);
+          putCachedBlobUrl(cleaned, blobUrl);
+          playAudioUrl(blobUrl, fallbackToLocalSpeech);
+        } else {
+          fallbackToLocalSpeech();
+        }
+      })
+      .catch(() => {
+        fallbackToLocalSpeech();
+      });
+  } else if (hasHtmlAudio()) {
+    // (c) Plain browser fallback -> Youdao DictVoice MP3 URL
+    const webUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(cleaned)}&le=zh`;
+    playAudioUrl(webUrl, fallbackToLocalSpeech);
+  } else {
+    // (d) Local zh Web Speech fallback
+    fallbackToLocalSpeech();
   }
+
+  return () => {
+    cancelled = true;
+    if (seq === playbackSeq) {
+      stopSpeaking();
+    }
+  };
+}
+
+export function speakChinese(text: string, rate = 0.9): void {
+  speakChineseTracked(text, rate);
 }
