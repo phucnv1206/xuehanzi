@@ -6,11 +6,15 @@ import {
   CheckCheck,
   ClipboardCheck,
   Coffee,
+  Film,
+  Heart,
   Home,
+  Landmark,
   Layers,
   List,
   MessageCircle,
   Search,
+  Shirt,
   ShoppingBag,
   Smartphone,
   Sparkles,
@@ -67,6 +71,10 @@ const DAILY_THEME_ICONS: Record<string, typeof Coffee> = {
   Smartphone,
   Sparkles,
   Home,
+  Heart,
+  Shirt,
+  Film,
+  Landmark,
 };
 
 function DailyThemeIcon({
@@ -485,7 +493,7 @@ export default function VocabPage({
                 Đời sống ({DAILY_LIFE_WORDS.length})
               </p>
               <p className="text-xs text-stone-500 mt-0.5">
-                8 chủ đề gọi món, quét mã, giao tiếp, công sở...
+                {DAILY_LIFE_THEMES.length} chủ đề gọi món, quét mã, hẹn hò, thời trang, thủ tục...
               </p>
             </div>
           </div>
@@ -698,10 +706,15 @@ export default function VocabPage({
                   </span>
                 </span>
               ) : sourceMode === 'daily-life' ? (
-                <span>Tiến độ bộ 120 từ vựng Đời sống thực chiến</span>
+                <span>
+                  Tiến độ bộ {DAILY_LIFE_WORDS.length} từ vựng Đời sống thực chiến
+                </span>
               ) : sourceMode === 'hsk30' ? (
                 selectedLevel === 'all' ? (
-                  <span>Tiến độ toàn bộ HSK 3.0 Mới (Cấp 1–4 · 3.181 từ)</span>
+                  <span>
+                    Tiến độ toàn bộ HSK 3.0 Mới (Cấp 1–9 ·{' '}
+                    {HSK30_ALL_WORDS.length.toLocaleString('vi-VN')} từ)
+                  </span>
                 ) : selectedLesson !== 'all' ? (
                   <span>
                     Tiến độ HSK 3.0 Cấp {selectedLevel} · Nhóm {selectedLesson}

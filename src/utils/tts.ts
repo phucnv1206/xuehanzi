@@ -203,13 +203,22 @@ function getSharedAudio(): HTMLAudioElement | null {
  *
  * Returns a cancel function.
  */
+function sanitizeTtsText(raw: string): string {
+  return raw
+    .replace(/[（(][^）)]*[）)]/g, '')
+    .replace(/_{2,}/g, '，')
+    .replace(/[\/|]/g, '，')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function speakChineseTracked(
   text: string,
   rate?: number,
   onEnd?: () => void,
   onError?: () => void,
 ): () => void {
-  const cleaned = text.trim();
+  const cleaned = sanitizeTtsText(text);
   if (!cleaned) {
     onEnd?.();
     return () => {};
@@ -291,6 +300,7 @@ export function speakChineseTracked(
 
     try {
       audio.src = url;
+      audio.preservesPitch = true;
       audio.playbackRate = clampedRate;
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {

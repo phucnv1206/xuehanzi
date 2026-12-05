@@ -930,7 +930,7 @@ function isLikelyMp3Buffer(buf) {
   return hasId3 || hasMpegSync;
 }
 
-async function fetchTtsAudio(url, timeoutMs) {
+async function fetchTtsAudio(url, timeoutMs, extraHeaders = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -941,6 +941,7 @@ async function fetchTtsAudio(url, timeoutMs) {
       headers: {
         'User-Agent': TTS_BROWSER_UA,
         Accept: 'audio/mpeg, audio/*;q=0.9, */*;q=0.8',
+        ...extraHeaders,
       },
     });
     if (!res.ok) {
@@ -987,14 +988,33 @@ function registerTtsIpc() {
       trimmed.length > TTS_MAX_CHARS ? trimmed.slice(0, TTS_MAX_CHARS) : trimmed;
     const encoded = encodeURIComponent(text);
 
-    const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`;
-    const youdaoUrl = `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh`;
+    // Primary: Baidu Fanyi native Mainland Mandarin TTS (accurate tones, erhua & polyphones)
+    // Fallback #2 (short words): Youdao Dictionary Voice (studio Mandarin word pronunciation)
+    // Fallback #3: Google Translate TTS
+    const baiduProvider = {
+      url: `https://fanyi.baidu.com/gettts?lan=zh&text=${encoded}&spd=4&source=web`,
+      headers: { Referer: 'https://fanyi.baidu.com/' },
+    };
+    const youdaoProvider = {
+      url: `https://dict.youdao.com/dictvoice?audio=${encoded}&le=zh&type=2`,
+      headers: { Referer: 'https://dict.youdao.com/' },
+    };
+    const googleProvider = {
+      url: `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${encoded}`,
+      headers: {},
+    };
     const providers =
-      text.length <= 180 ? [googleUrl, youdaoUrl] : [youdaoUrl, googleUrl];
+      text.length <= 12
+        ? [baiduProvider, youdaoProvider, googleProvider]
+        : [baiduProvider, googleProvider];
 
     let lastError = 'TTS unavailable';
-    for (const url of providers) {
-      const result = await fetchTtsAudio(url, TTS_TIMEOUT_MS);
+    for (const provider of providers) {
+      const result = await fetchTtsAudio(
+        provider.url,
+        TTS_TIMEOUT_MS,
+        provider.headers,
+      );
       if (result.ok) {
         return result;
       }

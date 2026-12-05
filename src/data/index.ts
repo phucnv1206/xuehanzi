@@ -32,12 +32,22 @@ import { READING_HSK30_1 } from './readingHsk30_1';
 import { READING_HSK30_2 } from './readingHsk30_2';
 import { READING_HSK30_3 } from './readingHsk30_3';
 import { READING_HSK30_4 } from './readingHsk30_4';
+import { READING_HSK30_5 } from './readingHsk30_5';
+import { READING_HSK30_6 } from './readingHsk30_6';
+import { READING_HSK30_7 } from './readingHsk30_7';
+import { READING_HSK30_8 } from './readingHsk30_8';
+import { READING_HSK30_9 } from './readingHsk30_9';
 
 export const READING_PASSAGES: ReadingPassage[] = [
   ...READING_HSK30_1,
   ...READING_HSK30_2,
   ...READING_HSK30_3,
   ...READING_HSK30_4,
+  ...READING_HSK30_5,
+  ...READING_HSK30_6,
+  ...READING_HSK30_7,
+  ...READING_HSK30_8,
+  ...READING_HSK30_9,
 ];
 
 export function getReadingByLevel(level: HskLevel): ReadingPassage[] {
@@ -75,6 +85,11 @@ export {
   READING_HSK30_2,
   READING_HSK30_3,
   READING_HSK30_4,
+  READING_HSK30_5,
+  READING_HSK30_6,
+  READING_HSK30_7,
+  READING_HSK30_8,
+  READING_HSK30_9,
 };
 
 export const HSK30_ALL_WORDS: VocabWord[] = [

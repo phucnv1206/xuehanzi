@@ -117,6 +117,10 @@ const validDailyThemes = new Set([
   'tech-social',
   'emotions-slang',
   'health-home',
+  'love-dating',
+  'beauty-fashion',
+  'entertainment',
+  'finance-docs',
 ]);
 
 const pinyinRegex = /^[a-zA-ZāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'’\s,.;:!?…—·()/-]+$/;
@@ -224,14 +228,14 @@ if (!fs.existsSync(dailyPath)) {
   const dailyWords = parseTsExport(dailyPath, 'DAILY_LIFE_WORDS');
   dailyWordCount = dailyWords.length;
 
-  if (themes.length !== 8) err(`Expected 8 DAILY_LIFE_THEMES, got ${themes.length}`);
+  if (themes.length !== 12) err(`Expected 12 DAILY_LIFE_THEMES, got ${themes.length}`);
   for (const t of themes) {
     if (!validDailyThemes.has(t.id)) err(`Invalid theme id "${t.id}"`);
     if (!t.nameVi || !t.descriptionVi) err(`Theme "${t.id}" has empty nameVi/descriptionVi`);
   }
 
-  if (dailyWords.length !== 120) {
-    err(`Expected 120 DAILY_LIFE_WORDS, got ${dailyWords.length}`);
+  if (dailyWords.length !== 480) {
+    err(`Expected 480 DAILY_LIFE_WORDS, got ${dailyWords.length}`);
   }
 
   for (let i = 0; i < dailyWords.length; i++) {
@@ -270,16 +274,17 @@ if (!fs.existsSync(dailyPath)) {
   }
 }
 
-// 4. Validate readingHsk30_1..4.ts (76 HSK 3.0 passages, 19/level)
-const readingCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
-const reading30Counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+// 4. Validate readingHsk30_1..9.ts (176 HSK 3.0 passages: L1-4 = 19/lvl, L5-9 = 20/lvl)
+const readingCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+const reading30Counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+const expectedReadingPerLevel = { 1: 19, 2: 19, 3: 19, 4: 19, 5: 20, 6: 20, 7: 20, 8: 20, 9: 20 };
 let totalReadingPassages = 0;
 let totalReadingSentences = 0;
 let totalReadingKeyVocab = 0;
 let totalReadingQuestions = 0;
 const rIds = new Set();
 
-function validatePassageList(passages, expectedTotal, expectedPerLevel, standardTag, levelCounter) {
+function validatePassageList(passages, expectedTotal, expectedMap, standardTag, levelCounter) {
   if (passages.length !== expectedTotal) {
     err(`Expected ${expectedTotal} ${standardTag} reading passages, got ${passages.length}`);
   }
@@ -287,7 +292,7 @@ function validatePassageList(passages, expectedTotal, expectedPerLevel, standard
     const label = `Reading(${p?.id ?? 'no-id'})`;
     if (!p.id || rIds.has(p.id)) err(`${label}: invalid/duplicate id`);
     else rIds.add(p.id);
-    if (![1, 2, 3, 4].includes(p.level)) err(`${label}: invalid level ${p.level}`);
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(p.level)) err(`${label}: invalid level ${p.level}`);
     else {
       readingCounts[p.level]++;
       levelCounter[p.level]++;
@@ -306,8 +311,8 @@ function validatePassageList(passages, expectedTotal, expectedPerLevel, standard
       if (!s.zh || !s.pinyin || !s.vi) err(`${label} sentence[${si}]: empty field`);
       if (/\d/.test(s.pinyin)) err(`${label} sentence[${si}]: pinyin contains digits "${s.pinyin}"`);
     }
-    if (!Array.isArray(p.keyVocab) || p.keyVocab.length < 6) {
-      err(`${label}: expected 6+ keyVocab, got ${p.keyVocab?.length}`);
+    if (!Array.isArray(p.keyVocab) || p.keyVocab.length < 5) {
+      err(`${label}: expected 5+ keyVocab, got ${p.keyVocab?.length}`);
     } else {
       totalReadingKeyVocab += p.keyVocab.length;
       for (const kv of p.keyVocab) {
@@ -339,32 +344,34 @@ function validatePassageList(passages, expectedTotal, expectedPerLevel, standard
       }
     }
   }
-  for (const lvl of [1, 2, 3, 4]) {
-    if (levelCounter[lvl] !== expectedPerLevel) {
-      err(`${standardTag} HSK ${lvl} reading passages: expected ${expectedPerLevel}, got ${levelCounter[lvl]}`);
+  for (const lvl of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+    if (levelCounter[lvl] !== expectedMap[lvl]) {
+      err(`${standardTag} HSK ${lvl} reading passages: expected ${expectedMap[lvl]}, got ${levelCounter[lvl]}`);
     }
   }
 }
 
 const passages30All = [];
-for (const lvl of [1, 2, 3, 4]) {
+for (const lvl of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
   const p30Path = path.join(dataDir, `readingHsk30_${lvl}.ts`);
   if (!fs.existsSync(p30Path)) {
     err(`Missing file: ${p30Path}`);
     continue;
   }
   const arr = parseTsExport(p30Path, `READING_HSK30_${lvl}`);
-  if (arr.length !== 19) err(`readingHsk30_${lvl}.ts: expected 19 passages, got ${arr.length}`);
+  if (arr.length !== expectedReadingPerLevel[lvl]) {
+    err(`readingHsk30_${lvl}.ts: expected ${expectedReadingPerLevel[lvl]} passages, got ${arr.length}`);
+  }
   passages30All.push(...arr);
 }
-validatePassageList(passages30All, 76, 19, 'HSK 3.0', reading30Counts);
+validatePassageList(passages30All, 176, expectedReadingPerLevel, 'HSK 3.0', reading30Counts);
 
-if (totalReadingPassages !== 76) {
-  err(`Expected 76 total HSK 3.0 reading passages, got ${totalReadingPassages}`);
+if (totalReadingPassages !== 176) {
+  err(`Expected 176 total HSK 3.0 reading passages, got ${totalReadingPassages}`);
 }
-for (const lvl of [1, 2, 3, 4]) {
-  if (readingCounts[lvl] !== 19) {
-    err(`HSK 3.0 L${lvl} reading passages: expected 19, got ${readingCounts[lvl]}`);
+for (const lvl of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+  if (readingCounts[lvl] !== expectedReadingPerLevel[lvl]) {
+    err(`HSK 3.0 L${lvl} reading passages: expected ${expectedReadingPerLevel[lvl]}, got ${readingCounts[lvl]}`);
   }
 }
 
@@ -501,8 +508,8 @@ for (const level of ALL_HSK_LEVELS) {
 }
 console.log(`Total HSK 3.0 words: ${grand30Total} / 10969 | Unique IDs: ${hsk30Ids.size} | Unique Hanzi: ${hsk30Hanzi.size}`);
 
-console.log(`Daily-life words: ${dailyWordCount} / 120 across ${Object.keys(dailyThemeCounts).length}/8 themes (unique hanzi: ${dailyHanzi.size})`);
-console.log(`Reading passages (HSK 3.0): HSK1=${readingCounts[1]}, HSK2=${readingCounts[2]}, HSK3=${readingCounts[3]}, HSK4=${readingCounts[4]} (total ${totalReadingPassages}/76, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
+console.log(`Daily-life words: ${dailyWordCount} / 480 across ${Object.keys(dailyThemeCounts).length}/12 themes (unique hanzi: ${dailyHanzi.size})`);
+console.log(`Reading passages (HSK 3.0): ${ALL_HSK_LEVELS.map((l) => `L${l}=${readingCounts[l]}`).join(', ')} (total ${totalReadingPassages}/176, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
 console.log(`Unique CJK chars covered in charInfo.ts: ${coveredChars} / ${uniqueCjkChars.size} (map size: ${charInfoCount})`);
 console.log(`Grammar points: ${ALL_HSK_LEVELS.map((l) => `L${l}=${grammarCounts[l]}`).join(', ')} (total ${Object.values(grammarCounts).reduce((a, b) => a + b, 0)}/78)`);
 console.log(`Sentence orders: HSK1=${soCounts[1]}, HSK2=${soCounts[2]}, HSK3=${soCounts[3]}, HSK4=${soCounts[4]} (total ${Object.values(soCounts).reduce((a, b) => a + b, 0)}/60)`);

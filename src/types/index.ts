@@ -89,7 +89,11 @@ export type DailyLifeThemeId =
   | 'travel-commute'
   | 'tech-social'
   | 'emotions-slang'
-  | 'health-home';
+  | 'health-home'
+  | 'love-dating'
+  | 'beauty-fashion'
+  | 'entertainment'
+  | 'finance-docs';
 
 export interface DailyLifeThemeMeta {
   id: DailyLifeThemeId;
