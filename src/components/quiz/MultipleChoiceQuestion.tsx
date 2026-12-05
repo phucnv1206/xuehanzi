@@ -193,6 +193,7 @@ export default function MultipleChoiceQuestion({
         {options.map((opt, idx) => {
           const isThisSelected = selectedId === opt.id;
           const isThisCorrect = opt.id === word.id;
+          const hasChinese = /[\u4e00-\u9fff]/.test(opt.hanzi);
 
           let cardClass =
             'border-[#E7E5E4] bg-[#FAF8F5]/60 hover:border-[#C83E37]/50 hover:bg-white cursor-pointer';
@@ -207,71 +208,95 @@ export default function MultipleChoiceQuestion({
           }
 
           return (
-            <button
+            <div
               key={opt.id}
-              type="button"
-              disabled={isAnswered}
-              onClick={() => handleSelect(opt)}
-              className={`group relative flex items-center gap-3.5 rounded-xl border-2 p-4 text-left transition-all ${cardClass}`}
+              className={`group relative flex items-stretch rounded-xl border-2 transition-all ${cardClass}`}
             >
-              {/* Shortcut Key Number */}
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                  isAnswered && isThisCorrect
-                    ? 'bg-[#15803D] text-white'
-                    : isAnswered && isThisSelected && !isThisCorrect
-                      ? 'bg-[#C83E37] text-white'
-                      : 'border border-[#D6D3D1] bg-white text-[#57534E] group-hover:border-[#C83E37] group-hover:text-[#C83E37]'
+              <button
+                type="button"
+                disabled={isAnswered}
+                onClick={() => handleSelect(opt)}
+                className={`flex min-w-0 flex-1 items-center gap-3.5 p-4 text-left ${
+                  isAnswered ? 'cursor-default' : 'cursor-pointer'
                 }`}
               >
-                {idx + 1}
-              </span>
+                {/* Shortcut Key Number */}
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                    isAnswered && isThisCorrect
+                      ? 'bg-[#15803D] text-white'
+                      : isAnswered && isThisSelected && !isThisCorrect
+                        ? 'bg-[#C83E37] text-white'
+                        : 'border border-[#D6D3D1] bg-white text-[#57534E] group-hover:border-[#C83E37] group-hover:text-[#C83E37]'
+                  }`}
+                >
+                  {idx + 1}
+                </span>
 
-              {/* Option Body */}
-              <div className="min-w-0 flex-1">
-                {mode === 'hanzi-to-vi' && (
-                  <>
-                    <p className="text-base font-semibold text-[#1C1917]">{opt.meaningVi}</p>
-                    {isAnswered && (
-                      <p className="mt-0.5 text-xs text-[#78716C]">
-                        <span className="font-kai text-sm text-[#1C1917]">{opt.hanzi}</span> ·{' '}
-                        {opt.pinyin}
-                      </p>
-                    )}
-                  </>
-                )}
+                {/* Option Body */}
+                <div className="min-w-0 flex-1">
+                  {mode === 'hanzi-to-vi' && (
+                    <>
+                      <p className="text-base font-semibold text-[#1C1917]">{opt.meaningVi}</p>
+                      {isAnswered && (
+                        <p className="mt-0.5 text-xs text-[#78716C]">
+                          <span className="font-kai text-sm text-[#1C1917]">{opt.hanzi}</span> ·{' '}
+                          {opt.pinyin}
+                        </p>
+                      )}
+                    </>
+                  )}
 
-                {mode === 'vi-to-hanzi' && (
-                  <>
-                    <p className="font-kai text-3xl font-bold text-[#1C1917]">{opt.hanzi}</p>
-                    {isAnswered && (
-                      <p className="mt-1 text-xs text-[#57534E]">
-                        <span className="font-semibold text-[#C83E37]">{opt.pinyin}</span> —{' '}
-                        {opt.meaningVi}
-                      </p>
-                    )}
-                  </>
-                )}
+                  {mode === 'vi-to-hanzi' && (
+                    <>
+                      <p className="font-kai text-3xl font-bold text-[#1C1917]">{opt.hanzi}</p>
+                      {isAnswered && (
+                        <p className="mt-1 text-xs text-[#57534E]">
+                          <span className="font-semibold text-[#C83E37]">{opt.pinyin}</span> —{' '}
+                          {opt.meaningVi}
+                        </p>
+                      )}
+                    </>
+                  )}
 
-                {mode === 'listening' && (
-                  <>
-                    <p className="font-kai text-2xl font-bold text-[#1C1917]">{opt.hanzi}</p>
-                    <p className="mt-0.5 text-xs text-[#57534E]">{opt.meaningVi}</p>
-                    {isAnswered && (
-                      <p className="mt-0.5 text-xs font-semibold text-[#C83E37]">{opt.pinyin}</p>
-                    )}
-                  </>
-                )}
-              </div>
+                  {mode === 'listening' && (
+                    <>
+                      <p className="font-kai text-2xl font-bold text-[#1C1917]">{opt.hanzi}</p>
+                      <p className="mt-0.5 text-xs text-[#57534E]">{opt.meaningVi}</p>
+                      {isAnswered && (
+                        <p className="mt-0.5 text-xs font-semibold text-[#C83E37]">{opt.pinyin}</p>
+                      )}
+                    </>
+                  )}
+                </div>
+              </button>
 
-              {/* Status icon after answering */}
-              {isAnswered && isThisCorrect && (
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#15803D]" />
+              {/* Post-answer speaker & status icons */}
+              {isAnswered && (hasChinese || isThisCorrect || isThisSelected) && (
+                <div className="flex shrink-0 items-center gap-2 pr-4">
+                  {hasChinese && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakChinese(opt.hanzi);
+                      }}
+                      title="Nghe phát âm"
+                      aria-label={`Nghe phát âm ${opt.hanzi}`}
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E7E5E4] bg-white text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37] active:scale-95"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  )}
+                  {isThisCorrect && (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#15803D]" />
+                  )}
+                  {isThisSelected && !isThisCorrect && (
+                    <XCircle className="h-5 w-5 shrink-0 text-[#C83E37]" />
+                  )}
+                </div>
               )}
-              {isAnswered && isThisSelected && !isThisCorrect && (
-                <XCircle className="h-5 w-5 shrink-0 text-[#C83E37]" />
-              )}
-            </button>
+            </div>
           );
         })}
       </div>

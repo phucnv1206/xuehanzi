@@ -220,6 +220,7 @@ export type AppPage =
   | 'dashboard'
   | 'lessons'
   | 'vocab'
+  | 'dictionary'
   | 'reading'
   | 'radicals'
   | 'grammar'

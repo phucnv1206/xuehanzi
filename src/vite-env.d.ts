@@ -68,6 +68,33 @@ interface XuehanziTtsBridge {
   synthesize: (text: string) => Promise<TtsSynthesizeResult>;
 }
 
+type DictTranslateDirection = 'zh-vi' | 'vi-zh';
+
+interface DictHandwritingResult {
+  ok: boolean;
+  candidates: string[];
+  error?: string;
+}
+
+interface DictTranslateResult {
+  ok: boolean;
+  translated: string;
+  pinyin: string;
+  error?: string;
+}
+
+interface XueHanziDictBridge {
+  recognizeHandwriting: (
+    ink: number[][][],
+    width?: number,
+    height?: number,
+  ) => Promise<DictHandwritingResult>;
+  translate: (
+    text: string,
+    direction: DictTranslateDirection,
+  ) => Promise<DictTranslateResult>;
+}
+
 type TrayWordStatus = 'new' | 'learning' | 'mastered';
 
 interface TrayDailyWordPayload {
@@ -93,5 +120,6 @@ interface XuehanziTrayBridge {
 interface Window {
   xuehanziUpdater?: XueHanziUpdaterBridge;
   xuehanziTts?: XuehanziTtsBridge;
+  xuehanziDict?: XueHanziDictBridge;
   xuehanziTray?: XuehanziTrayBridge;
 }

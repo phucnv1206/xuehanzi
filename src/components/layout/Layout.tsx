@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  BookA,
   BookOpen,
   BookOpenText,
   BookText,
@@ -18,6 +19,7 @@ import {
   Menu,
   Network,
   PenTool,
+  Search,
 } from 'lucide-react';
 import type { AppPage } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
@@ -35,6 +37,7 @@ import UpdateScreen from './UpdateScreen';
 interface LayoutProps {
   currentPage: AppPage;
   onNavigate: (page: AppPage) => void;
+  onOpenQuickDict?: () => void;
   children: ReactNode;
 }
 
@@ -61,6 +64,12 @@ const NAV_ITEMS: {
     label: 'Từ vựng',
     shortLabel: 'Từ vựng',
     icon: BookOpen,
+  },
+  {
+    id: 'dictionary',
+    label: 'Từ điển',
+    shortLabel: 'Từ điển',
+    icon: BookA,
   },
   {
     id: 'reading',
@@ -97,6 +106,7 @@ const NAV_ITEMS: {
 export default function Layout({
   currentPage,
   onNavigate,
+  onOpenQuickDict,
   children,
 }: LayoutProps) {
   const { streakDays, lastSavedAt, recordDailyCheckIn } = useProgressStore();
@@ -338,7 +348,7 @@ export default function Layout({
                   type="button"
                   data-tour={`nav-${item.id}`}
                   onClick={() => onNavigate(item.id)}
-                  className={`relative z-10 flex items-center gap-1 lg:gap-1.5 px-2 lg:px-2.5 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`relative z-10 flex items-center gap-1 px-1.5 lg:px-2 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#C83E37]'
                       : 'text-stone-600 hover:text-[#1C1917] hover:bg-white/50'
@@ -351,10 +361,25 @@ export default function Layout({
             })}
           </nav>
 
-          {/* Right Status Area: Auto-save feedback + Streak */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Status Area: Quick Dict + Auto-save feedback + Streak */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {onOpenQuickDict && (
+              <button
+                type="button"
+                onClick={onOpenQuickDict}
+                aria-label="Tra từ điển nhanh (Ctrl+K)"
+                title="Tra từ điển nhanh & Vẽ tay (Ctrl+K)"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-600 hover:text-[#C83E37] border border-[#E7E2DA] text-xs font-medium transition-colors cursor-pointer shrink-0"
+              >
+                <Search className="w-4 h-4 shrink-0" />
+                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E7E2DA] text-stone-500">
+                  Ctrl+K
+                </kbd>
+              </button>
+            )}
+
             <div
-              className={`hidden xl:flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border transition-all duration-300 ${
+              className={`hidden 2xl:flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border transition-all duration-300 ${
                 showSavedBadge
                   ? 'opacity-100 bg-emerald-50 text-[#15803D] border-emerald-200'
                   : 'opacity-0 pointer-events-none border-transparent'

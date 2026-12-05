@@ -373,6 +373,7 @@ export default function LessonQuizTab({
           {currentQuestion.options.map((opt, idx) => {
             const isSelected = selectedOpt === idx;
             const isCorrectOpt = idx === currentQuestion.correctIndex;
+            const hasChinese = /[\u4e00-\u9fff]/.test(opt);
 
             let btnStyle =
               'bg-white border-[#E7E2DA] hover:border-[#C83E37] hover:bg-red-50/30 text-[#1C1917]';
@@ -390,16 +391,18 @@ export default function LessonQuizTab({
             }
 
             return (
-              <button
+              <div
                 key={idx}
-                type="button"
-                disabled={answered}
-                onClick={() => handleSelectOption(idx)}
-                className={`text-left rounded-xl border p-3.5 sm:p-4 transition-all flex items-center justify-between gap-3 ${btnStyle} ${
-                  answered ? 'cursor-default' : 'cursor-pointer'
-                }`}
+                className={`rounded-xl border transition-all flex items-stretch ${btnStyle}`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  disabled={answered}
+                  onClick={() => handleSelectOption(idx)}
+                  className={`flex min-w-0 flex-1 items-center gap-3 p-3.5 sm:p-4 text-left ${
+                    answered ? 'cursor-default' : 'cursor-pointer'
+                  }`}
+                >
                   <span className="w-7 h-7 rounded-lg bg-[#F5F1EB] text-stone-600 text-xs font-bold flex items-center justify-center shrink-0">
                     {String.fromCharCode(65 + idx)}
                   </span>
@@ -412,15 +415,33 @@ export default function LessonQuizTab({
                   >
                     {opt}
                   </span>
-                </div>
+                </button>
 
-                {answered && isCorrectOpt && (
-                  <CheckCircle2 className="w-5 h-5 text-[#15803D] shrink-0" />
+                {answered && (hasChinese || isCorrectOpt || isSelected) && (
+                  <div className="flex shrink-0 items-center gap-2 pr-3.5 sm:pr-4">
+                    {hasChinese && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          speakChinese(opt);
+                        }}
+                        title="Nghe phát âm"
+                        aria-label={`Nghe phát âm ${opt}`}
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E7E2DA] bg-white text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37] active:scale-95"
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    )}
+                    {isCorrectOpt && (
+                      <CheckCircle2 className="w-5 h-5 text-[#15803D] shrink-0" />
+                    )}
+                    {isSelected && !isCorrectOpt && (
+                      <XCircle className="w-5 h-5 text-[#C83E37] shrink-0" />
+                    )}
+                  </div>
                 )}
-                {answered && isSelected && !isCorrectOpt && (
-                  <XCircle className="w-5 h-5 text-[#C83E37] shrink-0" />
-                )}
-              </button>
+              </div>
             );
           })}
         </div>

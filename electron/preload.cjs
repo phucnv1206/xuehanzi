@@ -28,6 +28,13 @@ contextBridge.exposeInMainWorld('xuehanziTts', {
   synthesize: (text) => ipcRenderer.invoke('tts:synthesize', text),
 });
 
+contextBridge.exposeInMainWorld('xuehanziDict', {
+  recognizeHandwriting: (ink, width, height) =>
+    ipcRenderer.invoke('dict:handwriting', { ink, width, height }),
+  translate: (text, direction) =>
+    ipcRenderer.invoke('dict:translate', { text, direction }),
+});
+
 contextBridge.exposeInMainWorld('xuehanziTray', {
   setEnabled: (enabled) =>
     ipcRenderer.invoke('tray:set-enabled', Boolean(enabled)),

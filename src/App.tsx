@@ -11,8 +11,10 @@ import RadicalsPage from './pages/RadicalsPage';
 import GrammarPage from './pages/GrammarPage';
 import WritingPage from './pages/WritingPage';
 import QuizPage from './pages/QuizPage';
+import QuickDictModal from './components/dictionary/QuickDictModal';
 
 const LessonsPage = lazy(() => import('./pages/LessonsPage'));
+const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
 
 function AppShell() {
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
@@ -21,6 +23,30 @@ function AppShell() {
   const [vocabInitialSource, setVocabInitialSource] = useState<
     'hsk30' | 'daily-life' | null
   >(null);
+  const [isQuickDictOpen, setIsQuickDictOpen] = useState(false);
+  const [dictInitialQuery, setDictInitialQuery] = useState<string>('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsQuickDictOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleOpenFullDictionary = useCallback((query: string) => {
+    setDictInitialQuery(query);
+    setIsQuickDictOpen(false);
+    setCurrentPage('dictionary');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleConsumeDictInitialQuery = useCallback(() => {
+    setDictInitialQuery('');
+  }, []);
 
   const handleNavigate = useCallback((page: AppPage, wordId?: string) => {
     if (wordId) {
@@ -68,7 +94,11 @@ function AppShell() {
   }, []);
 
   return (
-    <Layout currentPage={currentPage} onNavigate={handleNavigate}>
+    <Layout
+      currentPage={currentPage}
+      onNavigate={handleNavigate}
+      onOpenQuickDict={() => setIsQuickDictOpen(true)}
+    >
       {currentPage === 'dashboard' && (
         <DashboardPage
           onNavigate={handleNavigate}
@@ -101,6 +131,21 @@ function AppShell() {
           onConsumeInitialSource={handleConsumeInitialSource}
         />
       )}
+      {currentPage === 'dictionary' && (
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
+              Đang tải từ điển Trung ↔ Việt...
+            </div>
+          }
+        >
+          <DictionaryPage
+            initialQuery={dictInitialQuery}
+            onConsumeInitialQuery={handleConsumeDictInitialQuery}
+            onPracticeWriting={handlePracticeWriting}
+          />
+        </Suspense>
+      )}
       {currentPage === 'reading' && (
         <ReadingPage
           onPracticeWriting={handlePracticeWriting}
@@ -121,6 +166,15 @@ function AppShell() {
         />
       )}
       {currentPage === 'quiz' && <QuizPage onNavigate={handleNavigate} />}
+      <QuickDictModal
+        isOpen={isQuickDictOpen}
+        onClose={() => setIsQuickDictOpen(false)}
+        onOpenFullDictionary={handleOpenFullDictionary}
+        onPracticeWriting={(wordId) => {
+          setIsQuickDictOpen(false);
+          handlePracticeWriting(wordId);
+        }}
+      />
     </Layout>
   );
 }

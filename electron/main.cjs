@@ -1025,6 +1025,204 @@ function registerTtsIpc() {
   });
 }
 
+const DICT_TIMEOUT_MS = 6000;
+const DICT_MAX_STROKES = 40;
+const DICT_MAX_TRANSLATE_CHARS = 300;
+
+function registerDictIpc() {
+  ipcMain.handle('dict:handwriting', async (_event, payload) => {
+    if (!payload || typeof payload !== 'object') {
+      return { ok: false, candidates: [], error: 'invalid_payload' };
+    }
+
+    const rawInk = payload.ink;
+    if (
+      !Array.isArray(rawInk) ||
+      rawInk.length === 0 ||
+      rawInk.length > DICT_MAX_STROKES
+    ) {
+      return { ok: false, candidates: [], error: 'invalid_ink' };
+    }
+
+    const inkValid = rawInk.every(
+      (stroke) =>
+        Array.isArray(stroke) &&
+        stroke.length >= 2 &&
+        Array.isArray(stroke[0]) &&
+        Array.isArray(stroke[1]) &&
+        stroke[0].length > 0 &&
+        stroke[0].length === stroke[1].length,
+    );
+    if (!inkValid) {
+      return { ok: false, candidates: [], error: 'invalid_ink' };
+    }
+
+    const rawWidth = Number(payload.width);
+    const rawHeight = Number(payload.height);
+    const width =
+      Number.isFinite(rawWidth) && rawWidth >= 50 && rawWidth <= 1000
+        ? rawWidth
+        : 300;
+    const height =
+      Number.isFinite(rawHeight) && rawHeight >= 50 && rawHeight <= 1000
+        ? rawHeight
+        : 300;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS);
+    try {
+      const res = await net.fetch(
+        'https://inputtools.google.com/request?ime=handwriting&app=autodraw&dbg=1&cs=1&oe=UTF-8',
+        {
+          method: 'POST',
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': TTS_BROWSER_UA,
+          },
+          body: JSON.stringify({
+            options: 'enable_pre_space',
+            requests: [
+              {
+                writing_guide: {
+                  writing_area_width: width,
+                  writing_area_height: height,
+                },
+                ink: rawInk,
+                language: 'zh-Hans',
+              },
+            ],
+          }),
+        },
+      );
+
+      if (!res.ok) {
+        return { ok: false, candidates: [], error: `HTTP ${res.status}` };
+      }
+
+      const json = await res.json();
+      const rawCandidates = Array.isArray(json?.[1]?.[0]?.[1])
+        ? json[1][0][1]
+        : [];
+
+      const seenCjk = new Set();
+      const cjkList = [];
+      const seenFallback = new Set();
+      const fallbackList = [];
+
+      for (const item of rawCandidates) {
+        if (typeof item !== 'string') continue;
+        const trimmed = item.trim();
+        if (!trimmed) continue;
+        if (/^[\u4e00-\u9fff]$/.test(trimmed)) {
+          if (!seenCjk.has(trimmed)) {
+            seenCjk.add(trimmed);
+            cjkList.push(trimmed);
+          }
+        } else if (!seenFallback.has(trimmed)) {
+          seenFallback.add(trimmed);
+          fallbackList.push(trimmed);
+        }
+      }
+
+      const candidates = (cjkList.length > 0 ? cjkList : fallbackList).slice(
+        0,
+        12,
+      );
+      return { ok: true, candidates };
+    } catch (err) {
+      return {
+        ok: false,
+        candidates: [],
+        error: err instanceof Error ? err.message : String(err),
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
+  ipcMain.handle('dict:translate', async (_event, payload) => {
+    if (!payload || typeof payload !== 'object') {
+      return { ok: false, translated: '', pinyin: '', error: 'invalid_payload' };
+    }
+
+    const rawText = typeof payload.text === 'string' ? payload.text.trim() : '';
+    if (!rawText) {
+      return { ok: false, translated: '', pinyin: '', error: 'empty' };
+    }
+    const text =
+      rawText.length > DICT_MAX_TRANSLATE_CHARS
+        ? rawText.slice(0, DICT_MAX_TRANSLATE_CHARS)
+        : rawText;
+
+    const direction = payload.direction;
+    if (direction !== 'zh-vi' && direction !== 'vi-zh') {
+      return {
+        ok: false,
+        translated: '',
+        pinyin: '',
+        error: 'invalid_direction',
+      };
+    }
+
+    const sl = direction === 'zh-vi' ? 'zh-CN' : 'vi';
+    const tl = direction === 'zh-vi' ? 'vi' : 'zh-CN';
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS);
+    try {
+      const res = await net.fetch(url, {
+        method: 'GET',
+        signal: controller.signal,
+        headers: {
+          'User-Agent': TTS_BROWSER_UA,
+        },
+      });
+
+      if (!res.ok) {
+        return {
+          ok: false,
+          translated: '',
+          pinyin: '',
+          error: `HTTP ${res.status}`,
+        };
+      }
+
+      const json = await res.json();
+      const segments = Array.isArray(json?.[0]) ? json[0] : [];
+      const translatedParts = [];
+      const pinyinParts = [];
+      const pinyinIdx = direction === 'zh-vi' ? 3 : 2;
+
+      for (const seg of segments) {
+        if (!Array.isArray(seg)) continue;
+        if (typeof seg[0] === 'string') {
+          translatedParts.push(seg[0]);
+        }
+        if (typeof seg[pinyinIdx] === 'string' && seg[pinyinIdx].trim()) {
+          pinyinParts.push(seg[pinyinIdx].trim());
+        }
+      }
+
+      return {
+        ok: true,
+        translated: translatedParts.join('').trim(),
+        pinyin: pinyinParts.join(' ').trim(),
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        translated: '',
+        pinyin: '',
+        error: err instanceof Error ? err.message : String(err),
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+}
+
 function getTrayStatePath() {
   return path.join(app.getPath('userData'), 'tray-state.json');
 }
@@ -1524,6 +1722,7 @@ if (!gotSingleInstanceLock) {
     registerAppProtocol();
     registerUpdaterIpc();
     registerTtsIpc();
+    registerDictIpc();
     registerTrayIpc();
     if (trayState.enabled) {
       ensureTray();
