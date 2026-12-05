@@ -68,7 +68,30 @@ interface XuehanziTtsBridge {
   synthesize: (text: string) => Promise<TtsSynthesizeResult>;
 }
 
+type TrayWordStatus = 'new' | 'learning' | 'mastered';
+
+interface TrayDailyWordPayload {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+  status: TrayWordStatus;
+}
+
+interface XuehanziTrayBridge {
+  setEnabled: (enabled: boolean) => Promise<{ ok: boolean; enabled: boolean }>;
+  syncDailyWords: (payload: {
+    dateKey: string;
+    words: TrayDailyWordPayload[];
+  }) => Promise<{ ok: boolean }>;
+  consumePendingToggles: () => Promise<Record<string, TrayWordStatus>>;
+  onWordToggled: (
+    callback: (payload: { id: string; status: TrayWordStatus }) => void,
+  ) => () => void;
+}
+
 interface Window {
   xuehanziUpdater?: XueHanziUpdaterBridge;
   xuehanziTts?: XuehanziTtsBridge;
+  xuehanziTray?: XuehanziTrayBridge;
 }

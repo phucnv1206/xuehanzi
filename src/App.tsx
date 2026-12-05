@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AppPage } from './types';
-import { ProgressProvider } from './store/useProgressStore';
+import { ProgressProvider, useProgressStore } from './store/useProgressStore';
 import { SettingsProvider } from './store/useSettingsStore';
+import { getDailySuggestedWords } from './utils/dailyTrayWords';
 import Layout from './components/layout/Layout';
 import DashboardPage from './pages/DashboardPage';
 import VocabPage from './pages/VocabPage';
@@ -108,10 +109,63 @@ function AppShell() {
   );
 }
 
+function TrayBridgeSync() {
+  const { progress, setWordStatus } = useProgressStore();
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const tray = window.xuehanziTray;
+    if (!tray) return;
+
+    let cancelled = false;
+    const unsubscribe = tray.onWordToggled(({ id, status }) => {
+      if (status === 'new' || status === 'learning' || status === 'mastered') {
+        setWordStatus(id, status);
+      }
+    });
+
+    tray
+      .consumePendingToggles()
+      .then((pending) => {
+        if (cancelled || !pending || typeof pending !== 'object') return;
+        for (const [id, status] of Object.entries(pending)) {
+          if (
+            status === 'new' ||
+            status === 'learning' ||
+            status === 'mastered'
+          ) {
+            setWordStatus(id, status);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) {
+          setHydrated(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [setWordStatus]);
+
+  useEffect(() => {
+    const tray = window.xuehanziTray;
+    if (!tray || !hydrated) return;
+    const payload = getDailySuggestedWords(progress, 10);
+    tray.syncDailyWords(payload).catch(() => {});
+  }, [progress, hydrated]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <SettingsProvider>
       <ProgressProvider>
+        <TrayBridgeSync />
         <AppShell />
       </ProgressProvider>
     </SettingsProvider>

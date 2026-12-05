@@ -1,4 +1,14 @@
-const { app, BrowserWindow, ipcMain, net, protocol, shell } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  Menu,
+  nativeImage,
+  net,
+  protocol,
+  shell,
+  Tray,
+} = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const origFs = (() => {
@@ -72,7 +82,17 @@ const MIME_TYPES = {
 
 let mainWindow = null;
 let splashWindow = null;
+let tray = null;
+let isQuitting = false;
 let isDownloadingUpdate = false;
+
+const VALID_WORD_STATUSES = new Set(['new', 'learning', 'mastered']);
+let trayState = {
+  enabled: false,
+  dateKey: '',
+  words: [],
+  pendingToggles: {},
+};
 
 function getDistDir() {
   return path.join(app.getAppPath(), 'dist');
@@ -775,6 +795,7 @@ if (Test-Path -LiteralPath $exePath) {
               });
 
               setTimeout(() => {
+                isQuitting = true;
                 app.quit();
               }, 600);
 
@@ -872,6 +893,7 @@ if (Test-Path -LiteralPath $exePath) {
         });
 
         setTimeout(() => {
+          isQuitting = true;
           app.quit();
         }, 600);
 
@@ -980,6 +1002,262 @@ function registerTtsIpc() {
     }
 
     return { ok: false, error: lastError };
+  });
+}
+
+function getTrayStatePath() {
+  return path.join(app.getPath('userData'), 'tray-state.json');
+}
+
+function sanitizeTrayWord(item) {
+  if (!item || typeof item !== 'object') return null;
+  const id = typeof item.id === 'string' ? item.id.trim().slice(0, 64) : '';
+  const hanzi =
+    typeof item.hanzi === 'string' ? item.hanzi.trim().slice(0, 32) : '';
+  const pinyin =
+    typeof item.pinyin === 'string' ? item.pinyin.trim().slice(0, 80) : '';
+  const meaningVi =
+    typeof item.meaningVi === 'string'
+      ? item.meaningVi.trim().slice(0, 140)
+      : '';
+  if (!id || !hanzi) return null;
+  const status = VALID_WORD_STATUSES.has(item.status) ? item.status : 'new';
+  return { id, hanzi, pinyin, meaningVi, status };
+}
+
+function loadTrayState() {
+  try {
+    const filePath = getTrayStatePath();
+    if (!origFs.existsSync(filePath)) return;
+    const raw = origFs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+
+    const enabled = Boolean(parsed.enabled);
+    const dateKey =
+      typeof parsed.dateKey === 'string' ? parsed.dateKey.slice(0, 32) : '';
+    const words = Array.isArray(parsed.words)
+      ? parsed.words.map(sanitizeTrayWord).filter(Boolean).slice(0, 10)
+      : [];
+    const pendingToggles = {};
+    if (parsed.pendingToggles && typeof parsed.pendingToggles === 'object') {
+      for (const [id, status] of Object.entries(parsed.pendingToggles)) {
+        if (typeof id === 'string' && id && VALID_WORD_STATUSES.has(status)) {
+          pendingToggles[id] = status;
+        }
+      }
+    }
+
+    trayState = { enabled, dateKey, words, pendingToggles };
+  } catch {
+    trayState = { enabled: false, dateKey: '', words: [], pendingToggles: {} };
+  }
+}
+
+function saveTrayState() {
+  try {
+    const filePath = getTrayStatePath();
+    origFs.mkdirSync(path.dirname(filePath), { recursive: true });
+    origFs.writeFileSync(filePath, JSON.stringify(trayState, null, 2), 'utf8');
+  } catch {
+    // Ignore disk write errors to never crash background tray
+  }
+}
+
+function truncateText(text, maxLen) {
+  const str = String(text || '').trim();
+  if (str.length <= maxLen) return str;
+  return `${str.slice(0, Math.max(1, maxLen - 1)).trimEnd()}…`;
+}
+
+function escapeMenuLabel(text) {
+  return String(text || '').replace(/&/g, '&&');
+}
+
+function getTrayIconImage() {
+  const candidates = [
+    path.join(__dirname, '..', 'build', 'icon.png'),
+    getIconPath(),
+  ].filter(Boolean);
+
+  for (const iconPath of candidates) {
+    try {
+      const img = nativeImage.createFromPath(iconPath);
+      if (img && !img.isEmpty()) {
+        return img.resize({ width: 16, height: 16 });
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+  return nativeImage.createEmpty();
+}
+
+function ensureMainWindowOpen() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore();
+    }
+    mainWindow.show();
+    mainWindow.focus();
+  } else {
+    createMainWindow();
+  }
+}
+
+function handleTrayWordToggle(wordId) {
+  const word = trayState.words.find((w) => w.id === wordId);
+  if (!word) return;
+
+  const nextStatus = word.status === 'mastered' ? 'new' : 'mastered';
+  word.status = nextStatus;
+
+  if (
+    mainWindow &&
+    !mainWindow.isDestroyed() &&
+    !mainWindow.webContents.isLoadingMainFrame()
+  ) {
+    delete trayState.pendingToggles[wordId];
+    mainWindow.webContents.send('tray:word-toggled', {
+      id: wordId,
+      status: nextStatus,
+    });
+  } else {
+    trayState.pendingToggles[wordId] = nextStatus;
+  }
+
+  saveTrayState();
+  refreshTrayMenu();
+}
+
+function buildTrayContextMenu() {
+  const words = Array.isArray(trayState.words)
+    ? trayState.words.slice(0, 10)
+    : [];
+  const masteredCount = words.filter((w) => w.status === 'mastered').length;
+  const totalCount = words.length > 0 ? words.length : 10;
+
+  const template = [
+    {
+      label: `📚 Gợi ý 10 từ hôm nay (${masteredCount}/${totalCount} đã thuộc)`,
+      enabled: false,
+    },
+    {
+      label: 'Bấm vào từ để đánh dấu Thuộc / Chưa thuộc',
+      enabled: false,
+    },
+    { type: 'separator' },
+  ];
+
+  if (words.length === 0) {
+    template.push({
+      label: 'Mở XueHanzi để đồng bộ 10 từ hôm nay...',
+      enabled: false,
+    });
+  } else {
+    for (const w of words) {
+      const statusIcon =
+        w.status === 'mastered' ? '✅' : w.status === 'learning' ? '📖' : '⬜';
+      const pinyinPart = w.pinyin ? ` (${w.pinyin})` : '';
+      const meaningPart = truncateText(w.meaningVi, 34);
+      template.push({
+        label: escapeMenuLabel(
+          `${statusIcon} ${w.hanzi}${pinyinPart} — ${meaningPart}`,
+        ),
+        click: () => handleTrayWordToggle(w.id),
+      });
+    }
+  }
+
+  template.push(
+    { type: 'separator' },
+    {
+      label: '🚀 Mở XueHanzi',
+      click: () => ensureMainWindowOpen(),
+    },
+    {
+      label: '❌ Thoát hoàn toàn',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
+    },
+  );
+
+  return Menu.buildFromTemplate(template);
+}
+
+function refreshTrayMenu() {
+  if (!tray || tray.isDestroyed()) return;
+  tray.setContextMenu(buildTrayContextMenu());
+}
+
+function ensureTray() {
+  if (tray && !tray.isDestroyed()) {
+    refreshTrayMenu();
+    return;
+  }
+  const icon = getTrayIconImage();
+  tray = new Tray(icon);
+  tray.setToolTip('XueHanzi — 10 từ gợi ý mỗi ngày');
+  refreshTrayMenu();
+  tray.on('click', () => {
+    refreshTrayMenu();
+    tray.popUpContextMenu();
+  });
+}
+
+function destroyTray() {
+  if (tray && !tray.isDestroyed()) {
+    tray.destroy();
+  }
+  tray = null;
+}
+
+function registerTrayIpc() {
+  ipcMain.handle('tray:set-enabled', (_event, enabled) => {
+    trayState.enabled = Boolean(enabled);
+    saveTrayState();
+    if (trayState.enabled) {
+      ensureTray();
+    } else {
+      destroyTray();
+    }
+    return { ok: true, enabled: trayState.enabled };
+  });
+
+  ipcMain.handle('tray:sync-daily-words', (_event, payload) => {
+    if (!payload || typeof payload !== 'object') {
+      return { ok: false };
+    }
+    const dateKey =
+      typeof payload.dateKey === 'string' ? payload.dateKey.slice(0, 32) : '';
+    const words = Array.isArray(payload.words)
+      ? payload.words.map(sanitizeTrayWord).filter(Boolean).slice(0, 10)
+      : [];
+
+    // Preserve any not-yet-consumed offline toggles so a fast sync never clobbers them
+    for (const w of words) {
+      const pendingStatus = trayState.pendingToggles[w.id];
+      if (pendingStatus && VALID_WORD_STATUSES.has(pendingStatus)) {
+        w.status = pendingStatus;
+      }
+    }
+
+    trayState.dateKey = dateKey;
+    trayState.words = words;
+    saveTrayState();
+    refreshTrayMenu();
+    return { ok: true };
+  });
+
+  ipcMain.handle('tray:consume-pending-toggles', () => {
+    const pending = { ...trayState.pendingToggles };
+    if (Object.keys(pending).length > 0) {
+      trayState.pendingToggles = {};
+      saveTrayState();
+    }
+    return pending;
   });
 }
 
@@ -1122,6 +1400,7 @@ function createMainWindow() {
     revealed = true;
     clearTimeout(fallbackTimer);
     if (win && !win.isDestroyed()) {
+      win.maximize();
       win.show();
       win.focus();
     }
@@ -1192,6 +1471,14 @@ const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
   app.quit();
 } else {
+  app.on('before-quit', () => {
+    isQuitting = true;
+  });
+
+  app.on('will-quit', () => {
+    destroyTray();
+  });
+
   app.on('second-instance', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) {
@@ -1201,30 +1488,41 @@ if (!gotSingleInstanceLock) {
         mainWindow.focus();
       } else if (splashWindow && !splashWindow.isDestroyed()) {
         splashWindow.focus();
+      } else {
+        mainWindow.show();
+        mainWindow.focus();
       }
     } else if (splashWindow && !splashWindow.isDestroyed()) {
       splashWindow.focus();
+    } else {
+      createMainWindow();
     }
   });
 
   app.whenReady().then(() => {
+    loadTrayState();
     registerAppProtocol();
     registerUpdaterIpc();
     registerTtsIpc();
+    registerTrayIpc();
+    if (trayState.enabled) {
+      ensureTray();
+    }
     createSplashWindow();
     createMainWindow();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
-        createSplashWindow();
         createMainWindow();
       }
     });
   });
 
   app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') {
-      app.quit();
+    if (!trayState.enabled || isQuitting) {
+      if (process.platform !== 'darwin' || isQuitting) {
+        app.quit();
+      }
     }
   });
 }

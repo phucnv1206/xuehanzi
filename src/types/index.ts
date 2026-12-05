@@ -200,4 +200,13 @@ export interface AppSettings {
   theme: AppThemeId;
   fontScale: FontScaleId;
   autoPlayAudio: boolean;
+  runInBackground: boolean;
+}
+
+export interface TrayDailyWord {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+  status: WordStatus;
 }

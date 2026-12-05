@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Database,
   Info,
+  Monitor,
   Palette,
   RefreshCw,
   RotateCcw,
@@ -112,6 +113,7 @@ export default function SettingsDrawer({
   if (!isOpen) return null;
 
   const hasDesktopUpdater = Boolean(window.xuehanziUpdater);
+  const hasDesktopTray = Boolean(window.xuehanziTray);
 
   const handleCheckUpdate = async () => {
     const updater = window.xuehanziUpdater;
@@ -343,6 +345,52 @@ export default function SettingsDrawer({
               </div>
             </div>
           </section>
+
+          {/* Section: Chạy trong nền (Windows Tray) */}
+          {hasDesktopTray && (
+            <section className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-500">
+                <Monitor className="w-4 h-4 text-[#C83E37]" />
+                <span>Chạy trong nền (Windows Tray)</span>
+              </div>
+
+              <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#1C1917]">
+                      Chạy trong nền với Windows Tray Icon
+                    </p>
+                    <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
+                      Khi đóng cửa sổ, ứng dụng sẽ giải phóng RAM giao diện và
+                      giữ biểu tượng gọn nhẹ trên khay hệ thống để xem &amp;
+                      đánh dấu nhanh 10 từ gợi ý mỗi ngày.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.runInBackground}
+                    onClick={() =>
+                      updateSettings({
+                        runInBackground: !settings.runInBackground,
+                      })
+                    }
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                      settings.runInBackground ? 'bg-[#C83E37]' : 'bg-stone-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                        settings.runInBackground
+                          ? 'translate-x-6'
+                          : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Section 3: Ứng dụng & Giấy phép */}
           <section className="space-y-3">

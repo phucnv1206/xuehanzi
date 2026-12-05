@@ -27,3 +27,24 @@ contextBridge.exposeInMainWorld('xuehanziUpdater', {
 contextBridge.exposeInMainWorld('xuehanziTts', {
   synthesize: (text) => ipcRenderer.invoke('tts:synthesize', text),
 });
+
+contextBridge.exposeInMainWorld('xuehanziTray', {
+  setEnabled: (enabled) =>
+    ipcRenderer.invoke('tray:set-enabled', Boolean(enabled)),
+  syncDailyWords: (payload) =>
+    ipcRenderer.invoke('tray:sync-daily-words', payload),
+  consumePendingToggles: () =>
+    ipcRenderer.invoke('tray:consume-pending-toggles'),
+  onWordToggled: (callback) => {
+    if (typeof callback !== 'function') {
+      return () => {};
+    }
+    const handler = (_event, payload) => {
+      callback(payload);
+    };
+    ipcRenderer.on('tray:word-toggled', handler);
+    return () => {
+      ipcRenderer.removeListener('tray:word-toggled', handler);
+    };
+  },
+});

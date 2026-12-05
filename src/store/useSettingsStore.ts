@@ -28,6 +28,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   theme: 'paper',
   fontScale: 'normal',
   autoPlayAudio: false,
+  runInBackground: false,
 };
 
 function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
@@ -56,7 +57,12 @@ function sanitizeSettings(raw: Partial<AppSettings> | null | undefined): AppSett
       ? raw.autoPlayAudio
       : DEFAULT_APP_SETTINGS.autoPlayAudio;
 
-  return { speechRate, theme, fontScale, autoPlayAudio };
+  const runInBackground =
+    typeof raw.runInBackground === 'boolean'
+      ? raw.runInBackground
+      : DEFAULT_APP_SETTINGS.runInBackground;
+
+  return { speechRate, theme, fontScale, autoPlayAudio, runInBackground };
 }
 
 function loadSettingsFromStorage(): AppSettings {
@@ -106,6 +112,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     applySettingsToEnvironment(settings);
   }, [settings]);
+
+  // Sync Windows Tray background mode with Electron main process
+  useEffect(() => {
+    window.xuehanziTray?.setEnabled(settings.runInBackground).catch(() => {});
+  }, [settings.runInBackground]);
 
   // Cross-tab synchronization
   useEffect(() => {
