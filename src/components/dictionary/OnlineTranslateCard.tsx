@@ -78,7 +78,8 @@ export default function OnlineTranslateCard({
     [],
   );
 
-  // Reset state & auto-trigger debounced 400ms when no exact offline match
+  // Reset state & auto-trigger debounced 850ms when no exact offline match
+  // (avoids firing mid-sentence requests that trigger upstream HTTP 429 limits)
   useEffect(() => {
     reqSeqRef.current += 1;
     setResult(null);
@@ -87,10 +88,11 @@ export default function OnlineTranslateCard({
     setManualRequested(false);
 
     if (!trimmed || hasExactOfflineMatch) return;
+    if (trimmed.length < 2 && !/[\u4e00-\u9fff]/.test(trimmed)) return;
 
     const timer = window.setTimeout(() => {
       void runTranslate(trimmed, resolvedDirection);
-    }, 400);
+    }, 850);
 
     return () => window.clearTimeout(timer);
   }, [trimmed, resolvedDirection, hasExactOfflineMatch, runTranslate]);

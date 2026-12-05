@@ -1028,6 +1028,7 @@ function registerTtsIpc() {
 const DICT_TIMEOUT_MS = 6000;
 const DICT_MAX_STROKES = 40;
 const DICT_MAX_TRANSLATE_CHARS = 300;
+const dictTranslateCache = new Map();
 
 function registerDictIpc() {
   ipcMain.handle('dict:handwriting', async (_event, payload) => {
@@ -1177,61 +1178,148 @@ function registerDictIpc() {
       };
     }
 
+    const cacheKey = `${direction}:${text}`;
+    if (dictTranslateCache.has(cacheKey)) {
+      const cached = dictTranslateCache.get(cacheKey);
+      dictTranslateCache.delete(cacheKey);
+      dictTranslateCache.set(cacheKey, cached);
+      return cached;
+    }
+
     const sl = direction === 'zh-vi' ? 'zh-CN' : 'vi';
     const tl = direction === 'zh-vi' ? 'vi' : 'zh-CN';
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
+    const encoded = encodeURIComponent(text);
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS);
-    try {
-      const res = await net.fetch(url, {
-        method: 'GET',
-        signal: controller.signal,
-        headers: {
-          'User-Agent': TTS_BROWSER_UA,
-        },
-      });
-
-      if (!res.ok) {
-        return {
-          ok: false,
-          translated: '',
-          pinyin: '',
-          error: `HTTP ${res.status}`,
-        };
-      }
-
-      const json = await res.json();
-      const segments = Array.isArray(json?.[0]) ? json[0] : [];
-      const translatedParts = [];
-      const pinyinParts = [];
-      const pinyinIdx = direction === 'zh-vi' ? 3 : 2;
-
-      for (const seg of segments) {
-        if (!Array.isArray(seg)) continue;
-        if (typeof seg[0] === 'string') {
-          translatedParts.push(seg[0]);
-        }
-        if (typeof seg[pinyinIdx] === 'string' && seg[pinyinIdx].trim()) {
-          pinyinParts.push(seg[pinyinIdx].trim());
+    const cacheAndReturn = (result) => {
+      if (result.ok && result.translated) {
+        dictTranslateCache.set(cacheKey, result);
+        if (dictTranslateCache.size > 200) {
+          const oldest = dictTranslateCache.keys().next().value;
+          if (oldest !== undefined) dictTranslateCache.delete(oldest);
         }
       }
+      return result;
+    };
 
-      return {
-        ok: true,
-        translated: translatedParts.join('').trim(),
-        pinyin: pinyinParts.join(' ').trim(),
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        translated: '',
-        pinyin: '',
-        error: err instanceof Error ? err.message : String(err),
-      };
-    } finally {
-      clearTimeout(timer);
+    let lastError = 'Translate unavailable';
+
+    // Provider 1: Google Translate GTX (includes Pinyin)
+    {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS);
+      try {
+        const res = await net.fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=rm&q=${encoded}`,
+          {
+            method: 'GET',
+            signal: controller.signal,
+            headers: { 'User-Agent': TTS_BROWSER_UA },
+          },
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const segments = Array.isArray(json?.[0]) ? json[0] : [];
+          const translatedParts = [];
+          const pinyinParts = [];
+          const pinyinIdx = direction === 'zh-vi' ? 3 : 2;
+          for (const seg of segments) {
+            if (!Array.isArray(seg)) continue;
+            if (typeof seg[0] === 'string') translatedParts.push(seg[0]);
+            if (typeof seg[pinyinIdx] === 'string' && seg[pinyinIdx].trim()) {
+              pinyinParts.push(seg[pinyinIdx].trim());
+            }
+          }
+          const translated = translatedParts.join('').trim();
+          if (translated) {
+            return cacheAndReturn({
+              ok: true,
+              translated,
+              pinyin: pinyinParts.join(' ').trim(),
+            });
+          }
+        } else {
+          lastError = `HTTP ${res.status}`;
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+      } finally {
+        clearTimeout(timer);
+      }
     }
+
+    // Provider 2: Google Clients5 fallback (separate rate-limit bucket)
+    {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS);
+      try {
+        const res = await net.fetch(
+          `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=${sl}&tl=${tl}&q=${encoded}`,
+          {
+            method: 'GET',
+            signal: controller.signal,
+            headers: { 'User-Agent': TTS_BROWSER_UA },
+          },
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const translated = Array.isArray(json)
+            ? json
+                .map((item) =>
+                  typeof item === 'string'
+                    ? item
+                    : Array.isArray(item) && typeof item[0] === 'string'
+                      ? item[0]
+                      : '',
+                )
+                .join('')
+                .trim()
+            : '';
+          if (translated) {
+            return cacheAndReturn({ ok: true, translated, pinyin: '' });
+          }
+        } else {
+          lastError = `HTTP ${res.status}`;
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Provider 3: MyMemory Translation API (independent non-Google fallback)
+    {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS);
+      try {
+        const res = await net.fetch(
+          `https://api.mymemory.translated.net/get?q=${encoded}&langpair=${sl}|${tl}`,
+          {
+            method: 'GET',
+            signal: controller.signal,
+            headers: { 'User-Agent': TTS_BROWSER_UA },
+          },
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const translated =
+            typeof json?.responseData?.translatedText === 'string'
+              ? json.responseData.translatedText.trim()
+              : '';
+          if (translated) {
+            return cacheAndReturn({ ok: true, translated, pinyin: '' });
+          }
+        } else {
+          lastError = `HTTP ${res.status}`;
+        }
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    return { ok: false, translated: '', pinyin: '', error: lastError };
   });
 }
 
