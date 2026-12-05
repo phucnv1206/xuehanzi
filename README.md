@@ -1,0 +1,105 @@
+# XueHanzi (学汉字) — Ứng dụng học tiếng Trung toàn diện cho người Việt
+
+**XueHanzi** là ứng dụng học tiếng Trung mã nguồn mở (Web & Windows Desktop) dành cho người Việt, hỗ trợ song song **HSK 2.0** và **HSK 3.0 (Chuẩn mới)**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra**.
+
+> **Giấy phép:** MIT (`LICENSE`) · **Người phát triển:** `phucnv126`
+
+---
+
+## Tính năng nổi bật
+
+- **Từ vựng HSK 2.0 & HSK 3.0 + Đời sống:**
+  - **HSK 2.0 (Cấp 1–4):** 1.200 từ theo 70 bài Giáo trình Chuẩn.
+  - **HSK 3.0 Chuẩn mới (Cấp 1–4):** 3.181 từ theo 129 nhóm học.
+  - **Từ vựng Đời sống:** 120 từ thực tế theo 8 chủ đề.
+  - **Flashcard 3D + SM-2 SRS:** Tự động lên lịch ôn tập, có nút chuyển `‹ Trước` / `Sau ›` hai bên thẻ và tự phát âm.
+- **Luyện đọc hiểu phân cấp (100 bài đọc):**
+  - 24 bài HSK 2.0 + 76 bài HSK 3.0 trải rộng **12 lĩnh vực** (*Đời sống, Ẩm thực, Hội thoại, Công sở, Du lịch, Văn hóa, Công nghệ, Sức khỏe, Giáo dục, Kinh doanh, Môi trường, Thể thao*).
+  - Bật/tắt Pinyin, dịch nghĩa từng câu, tra từ trực tiếp trong bài, đọc nối tiếp toàn bài và câu hỏi trắc nghiệm hiểu bài.
+- **Bộ thủ & Chiết tự (1.446 chữ Hán — phủ 100%):**
+  - Tra cứu Hán Việt, bộ thủ, cấu tạo chiết tự, mẹo nhớ tiếng Việt và ghi chú **chữ đa âm / đa nghĩa**.
+- **Ngữ pháp & Luyện viết:**
+  - 48 cấu trúc ngữ pháp HSK 1–4 kèm cảnh báo lỗi hay gặp của người Việt.
+  - Luyện viết **Khải thư chuẩn nét 100% ngoại tuyến** (`hanzi-writer` + dữ liệu nét nhúng sẵn) và **bảng vẽ bút lông Hành thư**.
+- **9 chế độ kiểm tra thông minh:**
+  - Nghe hiểu, Hán tự ↔ Nghĩa, Gõ Pinyin, Ghép cặp, Nhớ mặt chữ viết lại, Điền từ vào câu, Sắp xếp câu...
+  - Bộ chọn đáp án nhiễu cùng độ dài chữ/âm tiết, ưu tiên âm gần giống và loại trừ từ đồng âm gây nhầm lẫn.
+- **Trải nghiệm Desktop Windows mượt mà:**
+  - Phát âm tiếng Trung tự nhiên qua Electron TTS proxy (có bộ nhớ đệm & fallback giọng máy).
+  - **Chế độ chạy ngầm khay hệ thống (System Tray)** siêu nhẹ (~30 MB RAM), gợi ý **10 từ mỗi ngày** và đánh dấu đã thuộc ngay từ khay hệ thống.
+  - **8 giao diện màu có sẵn + bộ chọn màu tùy chỉnh**, hiệu ứng chạm & âm thanh phản hồi (Web Audio ngoại tuyến), hướng dẫn tương tác cho người mới và hiệu ứng chuỗi ngày học (Flame streak).
+  - Tự động kiểm tra và cập nhật nhanh qua GitHub Releases (`app.asar` ~6–7 MB) mà **giữ nguyên 100% tiến độ học**.
+
+---
+
+## Tải & cài đặt (Người dùng cuối — Windows)
+
+1. Vào trang [**Releases**](https://github.com/phucnv1206/xuehanzi/releases/latest).
+2. Tải `XueHanzi-Setup-vX.Y.Z.exe` (hoặc bản nén `.zip` nếu trình duyệt cảnh báo `.exe`).
+3. Chạy bộ cài (có thể chọn thư mục cài đặt tùy ý; dữ liệu học tập được lưu an toàn tại `%APPDATA%\XueHanzi`).
+
+---
+
+## Hướng dẫn cho Nhà phát triển (Development)
+
+### Yêu cầu môi trường
+- **Node.js** `>= 20` (khuyến nghị Node `22 LTS`) và `npm`.
+- Hệ điều hành: Windows (nếu muốn build bộ cài NSIS `.exe`), hoặc macOS/Linux nếu chỉ phát triển bản Web.
+
+### Cài đặt & chạy nhanh
+
+```bash
+git clone https://github.com/phucnv1206/xuehanzi.git
+cd xuehanzi
+npm install
+```
+
+> **Lưu ý trên Windows PowerShell:** Nếu PowerShell chặn script `.ps1`, hãy dùng `npm.cmd` thay cho `npm`.
+
+| Lệnh | Tác dụng |
+| --- | --- |
+| `npm run dev` | Chạy bản Web tại `http://localhost:5173` |
+| `node scripts/validate_data.mjs` | Kiểm tra toàn vẹn dữ liệu từ vựng, bài đọc, bộ thủ, 100% phủ chữ Hán |
+| `npm run bundle:hanzi` | Đóng gói JSON nét chữ Khải thư vào `public/hanzi-data/` (tự chạy trong `prebuild`) |
+| `npm run build` | Kiểm tra TypeScript (`tsc -b`) và build production vào `dist/` |
+| `npm run electron:dev` | Chạy ứng dụng Desktop Electron với bản build `dist/` |
+| `npm run electron:build` | Build đầy đủ bộ cài Windows `release/XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-Setup.exe` và `release/app-vX.Y.Z.asar` |
+
+---
+
+## Cấu trúc dự án
+
+```text
+xuehanzi/
+├── electron/               # Shell Windows Desktop (main.cjs, preload.cjs, splash.html)
+├── src/
+│   ├── components/         # UI theo chức năng (layout, vocab, reading, radicals, writing, quiz)
+│   ├── data/               # Từ vựng HSK 2.0/3.0, Đời sống, 100 bài đọc, charInfo, ngữ pháp
+│   ├── pages/              # 7 trang chính của ứng dụng
+│   ├── store/              # ProgressProvider (localStorage) & SettingsProvider
+│   ├── types/              # Định nghĩa TypeScript tập trung (src/types/index.ts)
+│   └── utils/              # TTS, hanziLoader ngoại tuyến, pinyin, âm thanh, dailyTrayWords
+├── scripts/                # validate_data.mjs & bundle_hanzi_data.mjs
+├── build/                  # Biểu tượng ứng dụng (icon.png, icon.ico)
+├── AGENTS.md               # Tài liệu kiến trúc chi tiết & hướng dẫn mở rộng an toàn
+└── LICENSE                 # Giấy phép MIT & ghi nhận thư viện mã nguồn mở
+```
+
+Xem chi tiết kiến trúc, các quy tắc bảo toàn dữ liệu và hướng dẫn mở rộng dữ liệu/tính năng tại **[AGENTS.md](./AGENTS.md)**.
+
+---
+
+## Lưu ý khi Fork & phát triển nhánh riêng
+
+Dự án phát hành theo giấy phép **MIT**, bạn hoàn toàn có thể fork và tùy biến theo hướng riêng. Trước khi build phát hành phiên bản của bạn, hãy đổi lại các định danh sau để không xung đột dữ liệu hoặc tự cập nhật nhầm từ repo gốc:
+
+1. **Auto-updater & liên kết GitHub:** Cập nhật `GITHUB_OWNER` / `GITHUB_REPO` trong `electron/main.cjs` và liên kết trong `src/components/layout/AboutLicenseModal.tsx`.
+2. **Định danh ứng dụng & thư mục dữ liệu:** Cập nhật `name`, `build.appId`, `build.productName` trong `package.json` và `app.setName(...)` / `APP_SCHEME` trong `electron/main.cjs`.
+3. **Bản quyền:** Giữ nguyên thông báo bản quyền gốc trong `LICENSE` theo điều khoản giấy phép MIT.
+
+---
+
+## Công nghệ sử dụng
+
+- **Frontend:** React 19, TypeScript 5.8, Vite 6, Tailwind CSS 4, Lucide Icons, Hanzi Writer (`hanzi-writer-data` / MakeMeAHanzi).
+- **Desktop:** Electron 45, electron-builder (NSIS Windows Installer).

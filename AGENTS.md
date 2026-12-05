@@ -15,30 +15,34 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
 |  Windows Desktop Shell: electron/{main.cjs, preload.cjs, splash.html}        |
 |  - Single-instance lock | app.setName('XueHanzi') -> %APPDATA%\XueHanzi      |
 |  - Startup Splash: frameless 420x270 splashWindow (splash.html?v=X.Y.Z)      |
-|    paints <100ms offline -> mainWindow (show:false) reveals once BOTH        |
-|    'ready-to-show' & 'did-finish-load' fire (8s fallback) -> destroy splash  |
+|    paints <100ms offline -> mainWindow (maximized, show:false) reveals once  |
+|    BOTH 'ready-to-show' & 'did-finish-load' fire (8s fallback) -> destroy    |
+|  - Low-RAM Windows Tray Mode: optional close-to-tray destroys mainWindow     |
+|    (~30 MB RAM), native Tray menu with 10 daily words + 2-way sync           |
 |  - Privileged protocol: app://xuehanzi/  ---> serves dist/ (+ SPA fallback)  |
-|  - Preload IPC bridge: window.xuehanziUpdater -> app.asar (~6.4 MB) hot-upd |
-|    via original-fs + PS .bak rollback (or silent /S /D=<dir> fallback)       |
+|  - Preload IPC bridges: window.xuehanziUpdater (app.asar hot-update via      |
+|    original-fs + detached wscript.exe/.vbs + PS .bak rollback),              |
+|    window.xuehanziTts (Mandarin MP3 proxy), window.xuehanziTray              |
 |  - BrowserWindow 1280x820 (min 960x640), sandbox:true, contextIsolation:true |
 +--------------------------------------+---------------------------------------+
                                        | loads app://xuehanzi/index.html
                                        v
 +------------------------------------------------------------------------------+
 |  src/main.tsx -> src/App.tsx                                                 |
-|  └── ProgressProvider (src/store/useProgressStore.ts)                        |
-|        ├── Sync localStorage auto-save ('xuehanzi_progress_v1') + cross-tab  |
-|        └── Layout (src/components/layout/Layout.tsx)                         |
-|              ├── Header (7 desktop tabs, streak, saved badge) + Mobile bar   |
-|              ├── UpdateBanner + UpdateScreen + "XueHanzi vX.Y.Z" -> Modal    |
-|              └── Active Page (AppPage union):                                |
-|                   1. DashboardPage  (HSK 2.0 & 3.0 KPIs, SRS due, history)   |
-|                   2. VocabPage      (HSK 2.0 / HSK 3.0 / Daily Life, SRS)    |
-|                   3. ReadingPage    (Library + DuChinese-style Reader + MCQ) |
-|                   4. RadicalsPage   (Associative radical explorer + clusters)|
-|                   5. GrammarPage    (48 HSK 1-4 formulas + mistake notes)    |
-|                   6. WritingPage    (HSK 2.0/3.0, Offline Khải + Hành canvas)|
-|                   7. QuizPage       (9 modes, HSK 2.0/3.0/Daily Life sources)|
+|  └── SettingsProvider ('xuehanzi_settings_v1')                               |
+|        └── ProgressProvider ('xuehanzi_progress_v1') + TrayBridgeSync        |
+|              └── Layout (src/components/layout/Layout.tsx)                   |
+|                    ├── Header (sliding tab pill, ≡ SettingsDrawer, Flame)    |
+|                    ├── OnboardingTour + DailyStreakCelebration + Click FX    |
+|                    ├── UpdateBanner + UpdateScreen + AboutLicenseModal       |
+|                    └── Active Page (AppPage union):                          |
+|                         1. DashboardPage  (HSK 2.0 & 3.0 KPIs, SRS, history) |
+|                         2. VocabPage      (HSK 2.0/3.0/Daily, SRS, Flashcard)|
+|                         3. ReadingPage    (100 passages HSK 2.0/3.0 + Reader)|
+|                         4. RadicalsPage   (Associative radical explorer)     |
+|                         5. GrammarPage    (48 HSK 1-4 formulas + mistakes)   |
+|                         6. WritingPage    (HSK 2.0/3.0, Offline Khải + Hành) |
+|                         7. QuizPage       (9 modes, smart length distractors)|
 +--------------------------+-------------------------------+-------------------+
                            |                               |
                            v                               v
@@ -47,11 +51,12 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
 |  - hsk1..4.ts (1,200 words, 70 lessons)  |  |  - hanziLoader.ts (local first |
 |  - hsk30_1..4.ts (3,181 w, 129 units)    |  |    -> public/hanzi-data/*.json |
 |  - dailyLifeVocab.ts (8 themes, 120 w)   |  |    -> jsDelivr CDN fallback)   |
-|  - readingPassages.ts (24 passages)      |  |  - tts.ts (zh-CN Web Speech)   |
-|  - charInfo.ts (1,392 chars, 100% CJK)   |  |  - pinyin.ts (tone matcher)    |
-|  - grammar.ts (48) | sentenceOrders (60) |  |  - public/hanzi-data/ (1,392)  |
-|  - specialNotes.ts (61 polyphone/polysem)|  +--------------------------------+
-+------------------------------------------+
+|  - readingPassages.ts + readingHsk30_1..4|  |  - tts.ts (IPC MP3 + LRU + WS) |
+|    (100 passages: 24 HSK2 + 76 HSK3, 12d)|  |  - soundEffects.ts (Web Audio) |
+|  - charInfo.ts (1,446 chars, 100% CJK)   |  |  - dailyTrayWords.ts (10/day)  |
+|  - grammar.ts (48) | sentenceOrders (60) |  |  - pinyin.ts (tone matcher)    |
+|  - specialNotes.ts (61 polyphone/polysem)|  |  - public/hanzi-data/ (1,446)  |
++------------------------------------------+  +--------------------------------+
 ```
 
 ---
@@ -68,16 +73,16 @@ Complete engineering handbook for AI coding agents maintaining, customizing, or 
 3. **Data Integrity & Validator Contract**:
    - `node scripts/validate_data.mjs` MUST exit `0` with **0 errors**.
    - Keep top-level data exports as literal expressions matching `export const NAME: Type = [...]` (or `{...}`) so `parseTsExport` in `scripts/validate_data.mjs` parses them cleanly.
-   - Maintain **100% CJK character coverage** in `CHAR_INFO_MAP` (`src/data/charInfo.ts` — 1,392 chars) for every character in `hsk1..4.ts`, `hsk30_1..4.ts`, `dailyLifeVocab.ts`, and `readingPassages.ts` `keyVocab`.
-   - Maintain **zero duplicate IDs**, **zero duplicate Hanzi** within HSK 2.0, within HSK 3.0, and within Daily-Life, **zero digits in Pinyin** (use UTF-8 tone marks), and **100% exact substring match** for every `readingPassages[i].keyVocab[j].hanzi` in its passage sentences.
+   - Maintain **100% CJK character coverage** in `CHAR_INFO_MAP` (`src/data/charInfo.ts` — 1,446 chars) for every character in `hsk1..4.ts`, `hsk30_1..4.ts`, `dailyLifeVocab.ts`, `readingPassages.ts`, and `readingHsk30_1..4.ts` `keyVocab`.
+   - Maintain **zero duplicate IDs**, **zero duplicate Hanzi** within HSK 2.0, within HSK 3.0, and within Daily-Life, **zero digits in Pinyin** (use UTF-8 tone marks), and **100% exact substring match** for every reading passage `keyVocab[j].hanzi` in its passage sentences.
 4. **Offline Khải thư & React 19 StrictMode Safety**:
    - Every `HanziWriter.create(...)` call (`KaiWriter.tsx`, `WritingRecallQuestion.tsx`, or any new writing view) MUST pass `charDataLoader: loadHanziCharData` from `src/utils/hanziLoader.ts` so HSK/Daily-Life chars load 100% offline from `./hanzi-data/<char>.json` with automatic CDN fallback.
    - ALWAYS clear the target DOM container (`container.innerHTML = ''`) and guard async callbacks with a `let cancelled = false` cleanup flag inside `useEffect` to prevent duplicate SVGs under React 19 StrictMode.
    - Whenever new CJK chars are added to `src/data/charInfo.ts`, run `npm.cmd run bundle:hanzi` (also runs automatically during `prebuild`) so `public/hanzi-data/` stays synced.
 5. **Electron Packaging, Splash, Auto-Updater & Licensing Rules**:
    - `package.json` `"build.files"` intentionally includes `"dist/**/*"`, `"electron/**/*"`, `"build/icon.png"`, `"LICENSE"`, and `"!node_modules/**/*"` with `"npmRebuild": false` because Vite bundles all frontend dependencies into `dist/` and `electron/{main.cjs,preload.cjs}` use ONLY Node/Electron built-ins (`fs`, `original-fs`, `path`, `electron` — including rate-limit-free `net.request` HEAD `redirect: 'manual'` & `net.fetch` for the zero-dependency GitHub Releases updater). NEVER `require()` an npm package inside `electron/` unless you also update `"build.files"`.
-   - **ASAR Hot-Update Rule (`original-fs`)**: Electron patches Node `fs` so `.asar` paths behave as read-only virtual filesystems (`fs.accessSync(..., W_OK)` throws `EACCES`). ALWAYS use Electron built-in `require('original-fs')` for real-disk `resources/app.asar` writability probes, `.asar` streaming, and magic-header validation (`04 00 00 00`), and preserve the detached PowerShell swap script's `.bak` rollback + auto-relaunch and silent `/S /D=<installDir>` installer fallback when `resources/` is non-writable (e.g. `Program Files`).
-   - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC methods via `contextBridge.exposeInMainWorld('xuehanziUpdater', ...)`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
+   - **ASAR Hot-Update Rule (`original-fs` + `wscript.exe`)**: Electron patches Node `fs` so `.asar` paths behave as read-only virtual filesystems (`fs.accessSync(..., W_OK)` throws `EACCES`). ALWAYS use Electron built-in `require('original-fs')` for real-disk `resources/app.asar` writability probes, `.asar` streaming, and magic-header validation (`04 00 00 00`). Launch the swap PowerShell script via detached `System32\wscript.exe //nologo <utf16le-bom.vbs>` (NOT direct `powershell.exe` / `cmd /c start`, which Windows kills on parent Electron exit), use cross-drive `Copy-Item` + `Remove-Item`, preserve `.bak` rollback + auto-relaunch, and keep silent `/S /D=<installDir>` installer fallback when `resources/` is non-writable.
+   - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC bridges: `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziTray`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
    - Keep `electron/splash.html` 100% self-contained offline (inline CSS/SVG, zero external fonts/URLs) so the splash paints in <100ms, and preserve `mainWindow` reveal synchronization (`ready-to-show` + `did-finish-load` + `8000ms` fallback) before `destroySplash()`.
    - Keep assisted NSIS installer settings (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `deleteAppDataOnUninstall: false`), `"electronLanguages": ["vi", "en-US", "zh-CN"]`, and `"compression": "maximum"` so users can pick any install path (default `%LOCALAPPDATA%\Programs\xuehanzi` without UAC, or elevated paths like `C:\Program Files\...`) while keeping `XueHanzi-Setup.exe` lean (~109 MB) with fast ~1–2s installed launches.
    - Add new static file extensions (e.g. `.mp3`, `.ogg`, `.wav`) to `MIME_TYPES` in `electron/main.cjs` or Electron will serve them as `application/octet-stream`.
@@ -109,24 +114,25 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 
 | Path | Responsibility & Key Exports |
 | --- | --- |
-| `LICENSE`, `package.json`, `vite.config.ts` | MIT license + notices; build scripts, `electron-builder` config, `__APP_VERSION__` define, `manualChunks` (`vendor`, `hanzi-writer`, `icons`, `hsk-data`, `hsk30-data`, `hsk-charinfo`, `hsk-reading`). |
-| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → `mainWindow` (`ready-to-show` + `did-finish-load` + 8s fallback) handoff, `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, zero-dep GitHub Releases IPC updater (`updater:check` via rate-limit-free `net.request` HEAD `redirect: 'manual'`, `updater:download-and-install` with `original-fs` `app-vX.Y.Z.asar` ~6.4 MB hot-update + detached PowerShell `.bak` rollback & relaunch + silent `/S /D=<installDir>` installer fallback, `updater:open-releases`), external link guard (`shell.openExternal`). |
-| `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater` (`checkForUpdate`, `downloadAndInstall`, `onDownloadProgress`, `openReleasesPage`; typed in `src/vite-env.d.ts`). |
+| `LICENSE`, `package.json`, `vite.config.ts` | MIT license (`phucnv126`) + notices; build scripts, `electron-builder` config, `__APP_VERSION__` define, `manualChunks` (`vendor`, `hanzi-writer`, `icons`, `hsk-data`, `hsk30-data`, `hsk-charinfo`, `hsk-reading`, `hsk30-reading`). |
+| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → maximized `mainWindow` (`ready-to-show` + `did-finish-load` + 8s fallback) handoff, low-RAM Windows Tray background mode (`%APPDATA%\XueHanzi\tray-state.json`, destroys `mainWindow` on close, native Tray menu with 10 daily words + 2-way sync), `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, `tts:synthesize` IPC (Google Translate TTS ↔ Youdao DictVoice MP3 proxy), zero-dep GitHub Releases IPC updater (`updater:check` via rate-limit-free `net.request` HEAD `redirect: 'manual'`, `updater:download-and-install` with `original-fs` `app-vX.Y.Z.asar` hot-update + detached `wscript.exe` UTF-16LE `.vbs` → hidden PS `.bak` rollback & relaunch + silent `/S /D=<installDir>` fallback, `updater:open-releases`), external link guard (`shell.openExternal`). |
+| `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater`, `window.xuehanziTts`, and `window.xuehanziTray` (typed in `src/vite-env.d.ts`). |
 | `electron/splash.html` | Self-contained offline startup splash (`420×270`, `#FAF8F5` card, inline SVG `#C83E37` seal `学`, dynamic `?v=` version pill, animated progress bar, `"Đang khởi động..."`). |
 | `build/icon.{png,ico}` | 256×256 PNG + multi-res ICO (16..256px) cinnabar `#C83E37` seal with STKaiti `学`. |
-| `scripts/validate_data.mjs` | Zero-dep validator checking 1,200 HSK 2.0 words (70 lessons), 3,181 HSK 3.0 words (`hsk30_1..4.ts`, 129 units), 120 daily-life words, 24 reading passages, 1,392 `charInfo` chars (100% CJK), 48 grammar points, 60 sentence orders, 61 special notes. |
-| `scripts/bundle_hanzi_data.mjs` | Extracts all 1,392 CJK keys from `src/data/charInfo.ts` and copies stroke JSONs from `node_modules/hanzi-writer-data` into `public/hanzi-data/` (auto-runs in `prebuild`). |
-| `src/types/index.ts` | All shared types: `HskLevel`, `HskStandard` (`'2.0' \| '3.0'`), `WordStatus`, `SrsRating`, `VocabExample`, `VocabWord`, `LessonMeta`, `CharInfo`, `SpecialReading`, `SpecialWordNote`, `RadicalGroup`, `GrammarPoint`, `SentenceOrderItem`, `DailyLifeThemeId`, `DailyLifeThemeMeta`, `DailyLifeWord`, `ReadingSentence`, `ReadingVocabNote`, `ReadingQuestion`, `ReadingPassage`, `WordProgress`, `QuizMode`, `QuizHistoryEntry`, `AppPage`. |
-| `src/index.css` | Tailwind v4 `@import "tailwindcss"`, `@theme` palette tokens (`#FAF8F5`, `#1C1917`, `#C83E37`, `#A9322C`, `#15803D`, `#D97706`), `.font-kai`, `.font-xing-1/2/3`, 3D flashcard helpers. |
-| `src/store/useProgressStore.ts` | `ProgressProvider`, `useProgressStore()` → `{ progress, quizHistory, streakDays, lastSavedAt, masteredGrammarIds, readPassageIds, getWordStatus, getWordProgress, setWordStatus, toggleMastered, recordQuizAnswer, recordWritingPractice, addQuizHistory, bulkSetStatus, rateSrsWord, getDueWordIds, toggleGrammarMastered, isGrammarMastered, togglePassageRead, isPassageRead, resetProgress }`. |
+| `scripts/validate_data.mjs` | Zero-dep validator checking 1,200 HSK 2.0 words (70 lessons), 3,181 HSK 3.0 words (`hsk30_1..4.ts`, 129 units), 120 daily-life words, 100 reading passages (24 HSK 2.0 + 76 HSK 3.0 across 12 domains), 1,446 `charInfo` chars (100% CJK), 48 grammar points, 60 sentence orders, 61 special notes. |
+| `scripts/bundle_hanzi_data.mjs` | Extracts all 1,446 CJK keys from `src/data/charInfo.ts` and copies stroke JSONs from `node_modules/hanzi-writer-data` into `public/hanzi-data/` (auto-runs in `prebuild`). |
+| `src/types/index.ts` | All shared types: `HskLevel`, `HskStandard` (`'2.0' \| '3.0'`), `WordStatus`, `SrsRating`, `VocabExample`, `VocabWord`, `LessonMeta`, `CharInfo`, `SpecialReading`, `SpecialWordNote`, `RadicalGroup`, `GrammarPoint`, `SentenceOrderItem`, `DailyLifeThemeId`, `DailyLifeThemeMeta`, `DailyLifeWord`, `ReadingSentence`, `ReadingVocabNote`, `ReadingQuestion`, `ReadingPassage`, `WordProgress`, `QuizMode`, `QuizHistoryEntry`, `AppPage`, `AppTheme`, `CustomThemeColors`, `ClickEffectStyle`, `ClickSoundStyle`, `AppSettings`. |
+| `src/index.css` | Tailwind v4 `@import "tailwindcss"`, `@theme` palette tokens (`#FAF8F5`, `#1C1917`, `#C83E37`, `#A9322C`, `#15803D`, `#D97706`), 8 preset themes + custom CSS variables, `.font-kai`, `.font-xing-1/2/3`, 3D flashcard helpers, click FX & Flame streak animations. |
+| `src/store/useProgressStore.ts` & `useSettingsStore.ts` | `ProgressProvider` (`xuehanzi_progress_v1`: progress, SRS, quizHistory, `recordDailyCheckIn()`, grammar/reading flags) and `SettingsProvider` (`xuehanzi_settings_v1`: speechRate, autoPlayFlashcard, theme, customColors, fontScale, clickEffect, clickSound, runInBackground). |
 | `src/utils/hanziLoader.ts` | `loadHanziCharData(char, onComplete, onError?)` — memory cache → `./hanzi-data/<char>.json` → jsDelivr CDN fallback. |
-| `src/utils/tts.ts` | `speakChinese(text, rate?)`, `stopSpeaking()`, `isSpeechSupported()` (prefers `zh-CN` → `zh-TW` → `zh`, refreshes via `voiceschanged`). |
+| `src/utils/tts.ts` | `speakChinese(text, rate?)`, `stopSpeaking()`, `isSpeechSupported()` — Electron IPC Mandarin MP3 + 200-entry LRU Blob cache + `playbackSeq` anti-overlap guard + local `zh` Web Speech fallback. |
+| `src/utils/soundEffects.ts` & `dailyTrayWords.ts` | Offline Web Audio synthesizer (`soft-pop`, `wood-tap`, `chime`, `mechanical`, `playStreakChime`) and deterministic 10-word daily tray selector (`xuehanzi_daily10_v1`). |
 | `src/utils/pinyin.ts` | `stripPinyinTones(pinyin)`, `numberedToToneMarks(input)`, `matchPinyin(userInput, targetPinyin, strictTones?)`. |
-| `src/data/index.ts` | Barrel exporting `HSK1_WORDS`..`HSK4_WORDS`, `ALL_WORDS`, `HSK30_1_WORDS`..`HSK30_4_WORDS`, `HSK30_ALL_WORDS`, `LESSONS`, `CHAR_INFO_MAP`, `GRAMMAR_POINTS`, `SENTENCE_ORDER_ITEMS`, `SPECIAL_NOTES`, `DAILY_LIFE_THEMES`, `DAILY_LIFE_WORDS`, `READING_PASSAGES`, plus helpers: `getWordsByLevel`, `getWordsByLesson`, `getHsk30WordsByLevel`, `getHsk30WordsByLesson`, `getHsk30LessonCount`, `getWordById` (handles `hsk*`, `hsk30-*`, and `life-*`!), `getLessonsByLevel`, `getCharInfo`, `getWordHanViet`, `getRadicalGroups` (deduped HSK 2.0 + 3.0), `getGrammarByLevel`, `getSentenceOrdersByLevel`, `getSpecialNotesForWord`, `getDailyLifeByTheme`, `getReadingByLevel`, `getReadingById`, `lookupWordByHanzi` (HSK 2.0/Daily-Life first, HSK 3.0 fallback). |
-| `src/components/layout/` | `Layout.tsx` (7-tab desktop/mobile shell + clickable `XueHanzi vX.Y.Z` badge + `UpdateBanner` + `UpdateScreen`), `UpdateBanner.tsx` (silent GitHub update check 2.5s after mount, compact non-intrusive card launching `UpdateScreen`), `UpdateScreen.tsx` (dedicated full-window update overlay: `vX.Y.Z → vA.B.C`, progress bar + MB counter, 3-step live checklist, 100% data-safety banner, non-trapping error recovery), `AboutLicenseModal.tsx` (version, manual "Kiểm tra cập nhật" button, GitHub repo link, MIT license text, open-source attributions, local privacy statement). |
-| `src/pages/DashboardPage.tsx` | Overall HSK 2.0 & HSK 3.0 (Chuẩn mới) KPIs/bars, SRS due banner, Daily-Life/Reading/Grammar KPIs, quick actions, review queue, quiz history, reset progress. |
-| `src/pages/VocabPage.tsx` + `src/components/vocab/*` | 3-way switcher (`HSK 2.0 (1.200)` ↔ `HSK 3.0 Mới (3.181)` ↔ `Đời sống (120)`), `VocabListView`, `VocabFlashcardView` (SM-2 SRS buttons), `CharEtymologyPanel`, `SpecialNotesBox`, `StatusPills`. |
-| `src/pages/ReadingPage.tsx` + `src/components/reading/*` | `ReadingLibrary`, `ReadingRoom` (Pinyin/translation toggles, per-sentence eye peek, sequential TTS), `WordLookupCard`, `ReadingComprehension`, `readingHelpers.ts` (`segmentSentence`, `speakSentenceTracked`). |
+| `src/data/index.ts` | Barrel exporting `HSK1_WORDS`..`HSK4_WORDS`, `ALL_WORDS`, `HSK30_1_WORDS`..`HSK30_4_WORDS`, `HSK30_ALL_WORDS`, `LESSONS`, `CHAR_INFO_MAP`, `GRAMMAR_POINTS`, `SENTENCE_ORDER_ITEMS`, `SPECIAL_NOTES`, `DAILY_LIFE_THEMES`, `DAILY_LIFE_WORDS`, `READING_PASSAGES` (24 HSK 2.0 + 76 HSK 3.0 from `readingHsk30_1..4.ts`), plus lookup helpers (`getWordsByLevel`, `getHsk30WordsByLevel`, `getWordById`, `getRadicalGroups`, `getReadingByLevel`, `lookupWordByHanzi`, etc.). |
+| `src/components/layout/` | `Layout.tsx` (7-tab shell with sliding active tab pill + `≡` SettingsDrawer button + clickable Flame streak badge), `SettingsDrawer.tsx` (speech rate, auto-play, 8 themes + custom color picker, font scale, click FX/sound, Windows tray toggle, replay onboarding, update check, license, reset), `OnboardingTour.tsx` (7-step first-launch spotlight tour, `xuehanzi_onboarding_v1`), `InteractionEffects.tsx`, `DailyStreakCelebration.tsx`, `UpdateBanner.tsx`, `UpdateScreen.tsx`, `AboutLicenseModal.tsx` (`phucnv126`, MIT license, manual update check). |
+| `src/pages/DashboardPage.tsx` | Overall HSK 2.0 & HSK 3.0 (Chuẩn mới) KPIs/bars, SRS due banner, Daily-Life/Reading/Grammar KPIs, quick actions, review queue, quiz history. |
+| `src/pages/VocabPage.tsx` + `src/components/vocab/*` | 3-way switcher (`HSK 2.0 (1.200)` ↔ `HSK 3.0 Mới (3.181)` ↔ `Đời sống (120)`), `VocabListView`, `VocabFlashcardView` (SM-2 SRS buttons + side `‹ Trước`/`Sau ›` buttons), `CharEtymologyPanel`, `SpecialNotesBox`, `StatusPills`. |
+| `src/pages/ReadingPage.tsx` + `src/components/reading/*` | `ReadingLibrary` (HSK 2.0 / 3.0 switcher, 12 domains, pagination), `ReadingRoom` (Pinyin/translation toggles, per-sentence eye peek, sequential TTS), `WordLookupCard`, `ReadingComprehension`, `readingHelpers.ts` (`segmentSentence`, `speakSentenceTracked`). |
 | `src/pages/RadicalsPage.tsx` + `src/components/radicals/*` | Associative explorer (`RadicalExplorerSidebar`, `RadicalWordCard`, `SpecialNotesCard`). |
 | `src/pages/GrammarPage.tsx` | HSK 1–4 filter, mastery filter, formula cards, Vietnamese mistake warnings, TTS examples. |
 | `src/pages/WritingPage.tsx` + `src/components/writing/*` | `WordPickerSidebar` (`HSK 2.0` / `HSK 3.0` switcher + unit filter + search), `KaiWriter`, `XingCanvas`, `XingGuidePanel` (4 rules + 16 radicals), `CharEtymologyCard`, `StyleComparePanel`, `GridBackground`. |
@@ -157,17 +163,17 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 1. Append a `ReadingPassage` (`id: "read-hsk{1..4}-{2-digit}"`) to `READING_PASSAGES` in `src/data/readingPassages.ts`:
    ```ts
    {
-     id: 'read-hsk2-07',
+     id: 'read-hsk2-07', // or 'read-hsk30-2-20' with standard: '3.0' in src/data/readingHsk30_2.ts
      level: 2,
-     category: 'Đời sống', // Đời sống | Ẩm thực | Hội thoại | Công sở | Du lịch | Văn hóa
+     category: 'Đời sống', // Đời sống | Ẩm thực | Hội thoại | Công sở | Du lịch | Văn hóa | Công nghệ | Sức khỏe | Giáo dục | Kinh doanh | Môi trường | Thể thao
      titleZh: '...', titlePinyin: '...', titleVi: '...', summaryVi: '...', estimatedMin: 2,
      sentences: [{ zh: '...', pinyin: '...', vi: '...' }],
      keyVocab: [{ hanzi: '...', pinyin: '...', meaningVi: '...', isDailyLife: true, wordId: 'life-001' }],
      questions: [{ questionVi: '...', options: ['A', 'B', 'C', 'D'], correctIndex: 0, explanationVi: '...' }],
    }
    ```
-   - **Strict invariants**: `pinyin` has NO numeric tones; **every `keyVocab[i].hanzi` MUST appear as an exact substring** of `sentences.map(s => s.zh).join('')`; link `wordId` to an existing `hsk*` or `life-*` ID when present (enables 1-click mastery & "Tập viết" in `WordLookupCard`); every MCQ has exactly 4 `options` and `0 <= correctIndex <= 3`.
-2. Add any new CJK chars in `keyVocab` to `CHAR_INFO_MAP`, update passage count expectations (`24` / `6` per level) in `scripts/validate_data.mjs`, and verify `ReadingLibrary.tsx` category pills include your category.
+   - **Strict invariants**: `pinyin` has NO numeric tones; **every `keyVocab[i].hanzi` MUST appear as an exact substring** of `sentences.map(s => s.zh).join('')`; link `wordId` to an existing `hsk*`, `hsk30-*`, or `life-*` ID when present (enables 1-click mastery & "Tập viết" in `WordLookupCard`); every MCQ has exactly 4 `options` and `0 <= correctIndex <= 3`.
+2. Add any new CJK chars in `keyVocab` to `CHAR_INFO_MAP`, update passage count expectations (`100` total: `24` HSK 2.0 + `76` HSK 3.0) in `scripts/validate_data.mjs`, and verify `ReadingLibrary.tsx` category pills include your category.
 
 ### Playbook 4: Adding Grammar, Sentence Orders, or Polyphone/Polysemy Notes
 - **Grammar (`src/data/grammar.ts`)**: Append `GrammarPoint` (`id: "g-hsk{1..4}-{2-digit}"`):
