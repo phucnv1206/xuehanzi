@@ -6,6 +6,7 @@ import type {
   VocabWord,
   WordStatus,
 } from '../../types';
+import { stripPinyinTones } from '../../utils/pinyin';
 
 export type StatusFilter = 'all' | 'unmastered' | 'learning' | 'mastered';
 
@@ -303,22 +304,54 @@ export function filterSentenceOrderItems(
   return allItems.filter((item) => levelSet.has(item.level));
 }
 
+function getWordCharLength(word: VocabWord): number {
+  const stripped = word.hanzi.replace(/[（(][^）)]*[）)]/g, '').trim();
+  const cjkLen = extractCjkChars(stripped).length;
+  return cjkLen > 0 ? cjkLen : stripped.length;
+}
+
+function normalizePinyinExact(pinyin: string): string {
+  return pinyin.trim().toLowerCase().replace(/\s+/g, '');
+}
+
+function getSoundSimilarityScore(a: VocabWord, b: VocabWord): number {
+  const pa = stripPinyinTones(a.pinyin).toLowerCase().replace(/[^a-z]/g, '');
+  const pb = stripPinyinTones(b.pinyin).toLowerCase().replace(/[^a-z]/g, '');
+  if (!pa || !pb) return 0;
+  // Same syllable(s) with different tone -> highest ear-training value
+  if (pa === pb) return 3;
+  // Share initial (first 1-2 chars) or ending rhyme (last 2 chars)
+  const shareStart = pa[0] === pb[0];
+  const shareEnd = pa.length >= 2 && pb.length >= 2 && pa.slice(-2) === pb.slice(-2);
+  if (shareStart && shareEnd) return 2;
+  if (shareStart || shareEnd) return 1;
+  return 0;
+}
+
 /**
  * Pick plausible distractors for multiple choice:
- * 1. Same HSK level + same POS
- * 2. Same HSK level + any POS
- * 3. Any HSK level + same POS
- * 4. Any HSK level + any POS
- * Never duplicates id, hanzi, or normalized Vietnamese meaning.
+ * - For listening / vi-to-hanzi / fill-blank: strictly prioritizes SAME character/syllable count
+ *   so learners cannot guess answers merely by counting syllables or characters.
+ * - For listening: excludes exact homophones (identical tone-marked pinyin) to prevent
+ *   unfair ambiguity, while favoring phonetically similar distractors (different tone / similar rhyme).
+ * - Never duplicates id, hanzi, or normalized Vietnamese meaning.
  */
 export function pickDistractors(
   target: VocabWord,
   allWords: readonly VocabWord[],
-  count = 3
+  count = 3,
+  mode?: SubQuestionMode
 ): VocabWord[] {
   const usedIds = new Set<string>([target.id]);
   const usedHanzi = new Set<string>([target.hanzi.trim()]);
   const usedMeanings = new Set<string>([normalizeMeaning(target.meaningVi)]);
+  const usedExactPinyin = new Set<string>([normalizePinyinExact(target.pinyin)]);
+
+  const isListening = mode === 'listening';
+  const matchLength =
+    isListening || mode === 'vi-to-hanzi' || mode === 'fill-blank';
+  const targetLen = getWordCharLength(target);
+  const targetPos = target.pos.trim().toLowerCase();
 
   const result: VocabWord[] = [];
 
@@ -326,6 +359,10 @@ export function pickDistractors(
     if (usedIds.has(candidate.id)) return false;
     if (usedHanzi.has(candidate.hanzi.trim())) return false;
     if (usedMeanings.has(normalizeMeaning(candidate.meaningVi))) return false;
+    // Prevent identical-sounding homophones in listening mode
+    if (isListening && usedExactPinyin.has(normalizePinyinExact(candidate.pinyin))) {
+      return false;
+    }
     return true;
   };
 
@@ -338,11 +375,66 @@ export function pickDistractors(
       usedIds.add(candidate.id);
       usedHanzi.add(candidate.hanzi.trim());
       usedMeanings.add(normalizeMeaning(candidate.meaningVi));
+      usedExactPinyin.add(normalizePinyinExact(candidate.pinyin));
       result.push(candidate);
     }
   };
 
-  const targetPos = target.pos.trim().toLowerCase();
+  if (matchLength) {
+    const sameLenPhoneticHigh: VocabWord[] = [];
+    const sameLenPhoneticMid: VocabWord[] = [];
+    const sameLenSameLevelSamePos: VocabWord[] = [];
+    const sameLenSameLevel: VocabWord[] = [];
+    const sameLenAnyLevelSamePos: VocabWord[] = [];
+    const sameLenAnyLevel: VocabWord[] = [];
+    const nearLenSameLevel: VocabWord[] = [];
+    const nearLenAnyLevel: VocabWord[] = [];
+    const rest: VocabWord[] = [];
+
+    for (const w of allWords) {
+      if (w.id === target.id) continue;
+      const lenDiff = Math.abs(getWordCharLength(w) - targetLen);
+      const sameLevel = w.level === target.level;
+      const samePos = w.pos.trim().toLowerCase() === targetPos;
+
+      if (lenDiff === 0) {
+        if (isListening) {
+          const sim = getSoundSimilarityScore(target, w);
+          if (sim >= 2 && sameLevel) {
+            sameLenPhoneticHigh.push(w);
+            continue;
+          }
+          if (sim >= 1 && sameLevel) {
+            sameLenPhoneticMid.push(w);
+            continue;
+          }
+        }
+        if (sameLevel && samePos) sameLenSameLevelSamePos.push(w);
+        else if (sameLevel) sameLenSameLevel.push(w);
+        else if (samePos) sameLenAnyLevelSamePos.push(w);
+        else sameLenAnyLevel.push(w);
+      } else if (lenDiff === 1) {
+        if (sameLevel) nearLenSameLevel.push(w);
+        else nearLenAnyLevel.push(w);
+      } else {
+        rest.push(w);
+      }
+    }
+
+    if (isListening) {
+      addFromBucket(sameLenPhoneticHigh);
+      addFromBucket(sameLenPhoneticMid);
+    }
+    addFromBucket(sameLenSameLevelSamePos);
+    addFromBucket(sameLenSameLevel);
+    addFromBucket(sameLenAnyLevelSamePos);
+    addFromBucket(sameLenAnyLevel);
+    addFromBucket(nearLenSameLevel);
+    addFromBucket(nearLenAnyLevel);
+    addFromBucket(rest);
+
+    return result;
+  }
 
   const sameLevelSamePos: VocabWord[] = [];
   const sameLevelDiffPos: VocabWord[] = [];
@@ -413,7 +505,7 @@ export function buildQuestions(
       subMode === 'fill-blank';
 
     const options = needsOptions
-      ? shuffleArray([word, ...pickDistractors(word, allWords, 3)])
+      ? shuffleArray([word, ...pickDistractors(word, allWords, 3, subMode)])
       : undefined;
 
     return {
