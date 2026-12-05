@@ -599,6 +599,133 @@ html[data-theme="custom"][data-custom-dark="true"] .ring-\[\#E7E2DA\] {
   animation: xh-tick-draw 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both;
 }
 
+/* =========================================================
+   Quiz Answer Feedback FX & Mascot Animations (v1.5.0)
+   ========================================================= */
+@keyframes quiz-shake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate3d(-10px, -2px, 0) rotate(-1.2deg);
+  }
+  30% {
+    transform: translate3d(10px, 2px, 0) rotate(1.2deg);
+  }
+  45% {
+    transform: translate3d(-8px, 1px, 0) rotate(-0.8deg);
+  }
+  60% {
+    transform: translate3d(7px, -1px, 0) rotate(0.8deg);
+  }
+  75% {
+    transform: translate3d(-4px, 0, 0) rotate(-0.4deg);
+  }
+}
+
+@keyframes quiz-lightning-flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.92;
+  }
+  26% {
+    opacity: 0.18;
+  }
+  40% {
+    opacity: 0.82;
+  }
+  65% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes quiz-warning-strobe {
+  0%, 100% {
+    opacity: 0;
+    box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+  20%, 60% {
+    opacity: 1;
+    box-shadow: inset 0 0 42px 10px rgba(220, 38, 38, 0.55);
+  }
+  40%, 80% {
+    opacity: 0.3;
+    box-shadow: inset 0 0 18px 4px rgba(220, 38, 38, 0.25);
+  }
+}
+
+@keyframes quiz-confetti-fall {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--confetti-dx, 24px), var(--confetti-dy, 320px), 0)
+      rotate(var(--confetti-rot, 540deg)) scale(0.75);
+    opacity: 0;
+  }
+}
+
+@keyframes quiz-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes quiz-mascot-bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-9px) scale(1.04);
+  }
+  65% {
+    transform: translateY(2px) scale(0.98);
+  }
+}
+
+.animate-quiz-shake {
+  animation: quiz-shake 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-quiz-lightning-flash {
+  animation: quiz-lightning-flash 650ms ease-out forwards;
+}
+
+.animate-quiz-warning-strobe {
+  animation: quiz-warning-strobe 780ms ease-in-out forwards;
+}
+
+.animate-quiz-confetti-fall {
+  will-change: transform, opacity;
+  animation: quiz-confetti-fall 1.15s cubic-bezier(0.18, 0.72, 0.34, 1) forwards;
+}
+
+.animate-quiz-pop-in {
+  animation: quiz-pop-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-quiz-mascot-bounce {
+  animation: quiz-mascot-bounce 1.4s ease-in-out infinite;
+}
+
 /* Chinese calligraphy & script utility classes */
 .font-kai {
   font-family: "Noto Serif SC", "Kaiti SC", "STKaiti", "KaiTi", serif;

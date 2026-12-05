@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type { AppPage } from './types';
 import { ProgressProvider, useProgressStore } from './store/useProgressStore';
 import { SettingsProvider } from './store/useSettingsStore';
@@ -11,6 +11,8 @@ import RadicalsPage from './pages/RadicalsPage';
 import GrammarPage from './pages/GrammarPage';
 import WritingPage from './pages/WritingPage';
 import QuizPage from './pages/QuizPage';
+
+const LessonsPage = lazy(() => import('./pages/LessonsPage'));
 
 function AppShell() {
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
@@ -74,6 +76,20 @@ function AppShell() {
           onOpenHsk30Vocab={handleOpenHsk30Vocab}
           onOpenDailyLifeVocab={handleOpenDailyLifeVocab}
         />
+      )}
+      {currentPage === 'lessons' && (
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
+              Đang tải khóa học HSK 3.0...
+            </div>
+          }
+        >
+          <LessonsPage
+            onNavigate={handleNavigate}
+            onPracticeWriting={handlePracticeWriting}
+          />
+        </Suspense>
       )}
       {currentPage === 'vocab' && (
         <VocabPage

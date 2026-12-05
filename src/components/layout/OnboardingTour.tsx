@@ -76,7 +76,7 @@ const TOUR_STEPS: TourStep[] = [
     targetSelector: '[data-tour="nav-vocab"]',
     title: 'Từ vựng & Thẻ SRS',
     description:
-      'Học HSK 3.0 Chuẩn mới (3.181 từ) & Đời sống kèm Flashcard SRS và phát âm chuẩn.',
+      'Học trọn bộ HSK 3.0 (Cấp 1–9 · 10.969 từ) & Đời sống kèm Flashcard SRS và phát âm chuẩn.',
     icon: BookOpen,
   },
   {
@@ -92,7 +92,7 @@ const TOUR_STEPS: TourStep[] = [
     targetSelector: '[data-tour="nav-radicals"]',
     title: 'Bộ thủ & Ngữ pháp',
     description:
-      'Học chiết tự theo bộ thủ liên tưởng và 48 mẫu câu ngữ pháp cốt lõi HSK 1–4.',
+      'Học chiết tự theo bộ thủ liên tưởng và 78 mẫu câu ngữ pháp cốt lõi HSK 1–9.',
     icon: Network,
   },
   {

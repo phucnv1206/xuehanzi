@@ -1,4 +1,4 @@
-export type HskLevel = 1 | 2 | 3 | 4;
+export type HskLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type WordStatus = 'new' | 'learning' | 'mastered';
 
@@ -181,14 +181,63 @@ export interface QuizHistoryEntry {
   durationSec: number;
 }
 
+export interface CourseDialogueLine {
+  speaker?: string;
+  zh: string;
+  pinyin: string;
+  vi: string;
+}
+
+export interface CourseGrammarQuestion {
+  id: string;
+  promptVi: string;
+  sentenceZh?: string;
+  options: string[];
+  correctIndex: number;
+  explanationVi: string;
+  grammarId?: string;
+}
+
+export interface CourseLesson {
+  id: string;
+  level: HskLevel;
+  lessonNumber: number;
+  titleZh: string;
+  titlePinyin: string;
+  titleVi: string;
+  summaryVi: string;
+  vocabIds: string[];
+  grammarIds: string[];
+  dialogue: CourseDialogueLine[];
+  grammarQuestions: CourseGrammarQuestion[];
+}
+
 export type AppPage =
   | 'dashboard'
+  | 'lessons'
   | 'vocab'
   | 'reading'
   | 'radicals'
   | 'grammar'
   | 'writing'
   | 'quiz';
+
+export type QuizCorrectFxStyle =
+  | 'random'
+  | 'confetti'
+  | 'stars'
+  | 'hearts'
+  | 'trophy'
+  | 'none';
+
+export type QuizWrongFxStyle =
+  | 'random'
+  | 'lightning'
+  | 'warning'
+  | 'explosion'
+  | 'freeze'
+  | 'shake'
+  | 'none';
 
 export type AppThemeId =
   | 'paper'
@@ -227,6 +276,9 @@ export interface AppSettings {
   runInBackground: boolean;
   clickEffect: ClickEffectId;
   clickSound: ClickSoundId;
+  quizCorrectFx: QuizCorrectFxStyle;
+  quizWrongFx: QuizWrongFxStyle;
+  quizFxSound: boolean;
 }
 
 export interface TrayDailyWord {

@@ -28,6 +28,7 @@ interface StoredProgressData {
   studyDates: string[];
   masteredGrammarIds: string[];
   readPassageIds: string[];
+  completedLessonIds: string[];
 }
 
 const DEFAULT_WORD_PROGRESS: WordProgress = {
@@ -47,6 +48,7 @@ function createEmptyState(): StoredProgressData {
     studyDates: [],
     masteredGrammarIds: [],
     readPassageIds: [],
+    completedLessonIds: [],
   };
 }
 
@@ -114,6 +116,11 @@ function loadFromStorage(): StoredProgressData {
             (id): id is string => typeof id === 'string',
           )
         : [],
+      completedLessonIds: Array.isArray(parsed.completedLessonIds)
+        ? parsed.completedLessonIds.filter(
+            (id): id is string => typeof id === 'string',
+          )
+        : [],
     };
   } catch {
     return createEmptyState();
@@ -137,6 +144,7 @@ export interface ProgressStoreValue {
   lastSavedAt: number | null;
   masteredGrammarIds: string[];
   readPassageIds: string[];
+  completedLessonIds: string[];
   getWordStatus: (wordId: string) => WordStatus;
   getWordProgress: (wordId: string) => WordProgress;
   setWordStatus: (wordId: string, status: WordStatus) => void;
@@ -151,6 +159,9 @@ export interface ProgressStoreValue {
   isGrammarMastered: (id: string) => boolean;
   togglePassageRead: (id: string) => void;
   isPassageRead: (id: string) => boolean;
+  toggleLessonCompleted: (id: string) => void;
+  isLessonCompleted: (id: string) => boolean;
+  markLessonCompleted: (id: string) => void;
   recordDailyCheckIn: () => {
     isNewDay: boolean;
     previousStreak: number;
@@ -526,6 +537,53 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [data.readPassageIds],
   );
 
+  const toggleLessonCompleted = useCallback(
+    (id: string) => {
+      if (!id) return;
+      commit((prev) => {
+        const exists = prev.completedLessonIds.includes(id);
+        const nextIds = exists
+          ? prev.completedLessonIds.filter((lid) => lid !== id)
+          : [...prev.completedLessonIds, id];
+        return {
+          ...prev,
+          completedLessonIds: nextIds,
+          studyDates: exists
+            ? prev.studyDates
+            : appendTodayDate(prev.studyDates),
+        };
+      });
+    },
+    [commit],
+  );
+
+  const markLessonCompleted = useCallback(
+    (id: string) => {
+      if (!id) return;
+      commit((prev) => {
+        if (prev.completedLessonIds.includes(id)) {
+          return {
+            ...prev,
+            studyDates: appendTodayDate(prev.studyDates),
+          };
+        }
+        return {
+          ...prev,
+          completedLessonIds: [...prev.completedLessonIds, id],
+          studyDates: appendTodayDate(prev.studyDates),
+        };
+      });
+    },
+    [commit],
+  );
+
+  const isLessonCompleted = useCallback(
+    (id: string): boolean => {
+      return data.completedLessonIds.includes(id);
+    },
+    [data.completedLessonIds],
+  );
+
   const recordDailyCheckIn = useCallback(() => {
     const prevDates = dataRef.current.studyDates;
     const today = getTodayKey();
@@ -571,6 +629,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       lastSavedAt,
       masteredGrammarIds: data.masteredGrammarIds,
       readPassageIds: data.readPassageIds,
+      completedLessonIds: data.completedLessonIds,
       getWordStatus,
       getWordProgress,
       setWordStatus,
@@ -585,6 +644,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       isGrammarMastered,
       togglePassageRead,
       isPassageRead,
+      toggleLessonCompleted,
+      isLessonCompleted,
+      markLessonCompleted,
       recordDailyCheckIn,
       resetProgress,
     }),
@@ -595,6 +657,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       lastSavedAt,
       data.masteredGrammarIds,
       data.readPassageIds,
+      data.completedLessonIds,
       getWordStatus,
       getWordProgress,
       setWordStatus,
@@ -609,6 +672,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       isGrammarMastered,
       togglePassageRead,
       isPassageRead,
+      toggleLessonCompleted,
+      isLessonCompleted,
+      markLessonCompleted,
       recordDailyCheckIn,
       resetProgress,
     ],

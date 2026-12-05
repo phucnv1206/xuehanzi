@@ -16,6 +16,8 @@ import type {
   ClickSoundId,
   CustomThemeColors,
   FontScaleId,
+  QuizCorrectFxStyle,
+  QuizWrongFxStyle,
 } from '../types';
 import { setDefaultSpeechRate } from '../utils/tts';
 
@@ -51,6 +53,25 @@ const VALID_CLICK_SOUNDS = new Set<ClickSoundId>([
   'mechanical',
 ]);
 
+const VALID_QUIZ_CORRECT_FX = new Set<QuizCorrectFxStyle>([
+  'random',
+  'confetti',
+  'stars',
+  'hearts',
+  'trophy',
+  'none',
+]);
+
+const VALID_QUIZ_WRONG_FX = new Set<QuizWrongFxStyle>([
+  'random',
+  'lightning',
+  'warning',
+  'explosion',
+  'freeze',
+  'shake',
+  'none',
+]);
+
 export const DEFAULT_CUSTOM_COLORS: CustomThemeColors = {
   bg: '#FAF8F5',
   surface: '#FFFFFF',
@@ -66,6 +87,9 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   runInBackground: false,
   clickEffect: 'ripple',
   clickSound: 'soft-pop',
+  quizCorrectFx: 'random',
+  quizWrongFx: 'random',
+  quizFxSound: true,
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -164,6 +188,23 @@ function sanitizeSettings(
       ? (raw.clickSound as ClickSoundId)
       : DEFAULT_APP_SETTINGS.clickSound;
 
+  const quizCorrectFx: QuizCorrectFxStyle =
+    typeof raw.quizCorrectFx === 'string' &&
+    VALID_QUIZ_CORRECT_FX.has(raw.quizCorrectFx as QuizCorrectFxStyle)
+      ? (raw.quizCorrectFx as QuizCorrectFxStyle)
+      : DEFAULT_APP_SETTINGS.quizCorrectFx;
+
+  const quizWrongFx: QuizWrongFxStyle =
+    typeof raw.quizWrongFx === 'string' &&
+    VALID_QUIZ_WRONG_FX.has(raw.quizWrongFx as QuizWrongFxStyle)
+      ? (raw.quizWrongFx as QuizWrongFxStyle)
+      : DEFAULT_APP_SETTINGS.quizWrongFx;
+
+  const quizFxSound =
+    typeof raw.quizFxSound === 'boolean'
+      ? raw.quizFxSound
+      : DEFAULT_APP_SETTINGS.quizFxSound;
+
   return {
     speechRate,
     theme,
@@ -173,6 +214,9 @@ function sanitizeSettings(
     runInBackground,
     clickEffect,
     clickSound,
+    quizCorrectFx,
+    quizWrongFx,
+    quizFxSound,
   };
 }
 

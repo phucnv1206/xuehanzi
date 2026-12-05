@@ -762,6 +762,466 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
       { hanzi: '无论做什么，只有坚持到底才会成功。', pinyin: 'Wúlùn zuò shénme, zhǐyǒu jiānchí dàodǐ cái huì chénggōng.', meaningVi: 'Dù làm việc gì, chỉ có kiên trì đến cùng mới thành công được.' },
     ],
   },
+
+  // ==================== HSK 5 (6 điểm ngữ pháp) ====================
+  {
+    id: 'g-hsk5-01',
+    level: 5,
+    lesson: 1,
+    title: 'So sánh lựa chọn: 与其……不如…… (Yǔqí... bùrú...)',
+    pattern: '与其 + A，不如 + B',
+    explanationVi:
+      'Diễn đạt sự lựa chọn sau khi cân nhắc thiệt hơn: bỏ phương án A để chọn phương án B tốt hơn ("thay vì A, chi bằng / thà B còn hơn").',
+    notesVi:
+      'Vế sau 不如 mới là phương án người nói khuyến nghị. Thường kết hợp phó từ 还 / 倒 trước 不如 (不如还 / 倒不如).',
+    examples: [
+      { hanzi: '与其在这里抱怨，不如马上想办法解决。', pinyin: 'Yǔqí zài zhèlǐ bàoyuàn, bùrú mǎshàng xiǎng bànfǎ jiějué.', meaningVi: 'Thay vì ngồi đây phàn nàn, chi bằng lập tức nghĩ cách giải quyết.' },
+      { hanzi: '与其买很多便宜的衣服，不如买一件质量好的。', pinyin: 'Yǔqí mǎi hěn duō piányi de yīfu, bùrú mǎi yí jiàn zhìliàng hǎo de.', meaningVi: 'Thay vì mua nhiều quần áo rẻ tiền, thà mua một chiếc chất lượng tốt còn hơn.' },
+    ],
+  },
+  {
+    id: 'g-hsk5-02',
+    level: 5,
+    lesson: 2,
+    title: 'Điều kiện duy nhất: 除非……才 / 否则…… (Chúfēi... cái/fǒuzé...)',
+    pattern: '除非 + Điều kiện duy nhất，才 + Kết quả | 除非 + A，否则 / 不然 + B',
+    explanationVi:
+      '除非 nhấn mạnh điều kiện duy nhất không thể thiếu ("trừ phi ... mới ...", hoặc "trừ phi A, nếu không thì B").',
+    notesVi:
+      'Đừng nhầm với 除了 (ngoài ra). 除非 đi với 才 nhấn mạnh điều kiện bắt buộc; đi với 否则/不然 nhấn mạnh hệ quả nếu không đạt điều kiện đó.',
+    examples: [
+      { hanzi: '除非你亲自去解释，否则他不会原谅你。', pinyin: 'Chúfēi nǐ qīnzì qù jiěshì, fǒuzé tā bú huì yuánliàng nǐ.', meaningVi: 'Trừ phi bạn đích thân đi giải thích, nếu không anh ấy sẽ không tha thứ cho bạn.' },
+      { hanzi: '除非下大雪，不然比赛照常进行。', pinyin: 'Chúfēi xià dàxuě, bùrán bǐsài zhàocháng jìnxíng.', meaningVi: 'Trừ phi tuyết rơi rất lớn, nếu không trận đấu vẫn diễn ra như thường.' },
+    ],
+  },
+  {
+    id: 'g-hsk5-03',
+    level: 5,
+    lesson: 3,
+    title: 'Nhượng bộ chủ động: 宁可……也…… (Nìngkě... yě...)',
+    pattern: 'Chủ ngữ + 宁可 + A，也 + (不) B',
+    explanationVi:
+      'Thể hiện quyết tâm chọn phương án A (dù chịu thiệt thòi) chứ nhất quyết không chấp nhận B ("thà ... chứ quyết không ...").',
+    notesVi:
+      'Khác với 与其……不如…… (so sánh khách quan), 宁可……也…… thể hiện ý chí chủ quan mạnh mẽ, thường đi với 也不 ở vế sau.',
+    examples: [
+      { hanzi: '他宁可自己吃亏，也不愿意占别人的便宜。', pinyin: 'Tā nìngkě zìjǐ chīkuī, yě bú yuànyì zhàn biérén de piányi.', meaningVi: 'Anh ấy thà tự mình chịu thiệt chứ không muốn lợi dụng người khác.' },
+      { hanzi: '我宁可多花一点儿时间，也要把报告写完美。', pinyin: 'Wǒ nìngkě duō huā yìdiǎnr shíjiān, yě yào bǎ bàogào xiě wánměi.', meaningVi: 'Tôi thà tốn thêm chút thời gian cũng phải viết bản báo cáo thật hoàn hảo.' },
+    ],
+  },
+  {
+    id: 'g-hsk5-04',
+    level: 5,
+    lesson: 4,
+    title: 'Tác nhân & Căn cứ: 由 (Yóu) và 凭 (Píng)',
+    pattern: 'Sự việc + 由 + Người phụ trách + Động từ | 凭 + Căn cứ / Chứng từ + Động từ',
+    explanationVi:
+      '由 dùng để chỉ người/bộ phận chịu trách nhiệm đảm nhiệm một việc ("do ai phụ trách") hoặc cấu thành từ đâu (由……组成). 凭 biểu thị dựa vào căn cứ, giấy tờ, kinh nghiệm hoặc thực lực ("dựa vào...").',
+    notesVi:
+      'Trong môi trường công sở và văn bản HSK 5, 由 rất thường dùng để phân công nhiệm vụ (这件事由我负责).',
+    examples: [
+      { hanzi: '这次会议由王经理主持。', pinyin: 'Zhè cì huìyì yóu Wáng jīnglǐ zhǔchí.', meaningVi: 'Cuộc họp lần này do Giám đốc Vương chủ trì.' },
+      { hanzi: '请大家凭门票有序进入展厅。', pinyin: 'Qǐng dàjiā píng ménpiào yǒuxù jìnrù zhǎntīng.', meaningVi: 'Mời mọi người xuất trình vé (dựa vào vé) lần lượt vào phòng triển lãm.' },
+    ],
+  },
+  {
+    id: 'g-hsk5-05',
+    level: 5,
+    lesson: 5,
+    title: 'Phản bác nhẹ & Chuyển ngoặt: 反而 (Fǎn’ér) và 倒是 (Dàoshi)',
+    pattern: 'Tình huống / Nỗ lực，反而 + Kết quả ngược lại | A 倒是 + Đánh giá，只是/不过 + B',
+    explanationVi:
+      '反而 ("trái lại, ngược lại") nhấn mạnh kết quả đi ngược hoàn toàn với dự đoán. 倒是 ("kể ra thì, trái lại") dùng để thừa nhận một điểm bất ngờ hoặc nhượng bộ trước khi chuyển ý.',
+    notesVi:
+      '反而 luôn là phó từ đứng trước vị ngữ (không đứng đầu câu trước chủ ngữ khi chỉ có 1 vế).',
+    examples: [
+      { hanzi: '吃了药以后，他的病不但没好，反而更严重了。', pinyin: 'Chīle yào yǐhòu, tā de bìng búdàn méi hǎo, fǎn’ér gèng yánzhòng le.', meaningVi: 'Sau khi uống thuốc, bệnh của anh ấy không những không khỏi mà trái lại còn nặng hơn.' },
+      { hanzi: '这件衣服样子倒是挺好看，就是价格贵了点儿。', pinyin: 'Zhè jiàn yīfu yàngzi dàoshi tǐng hǎokàn, jiùshì jiàgé guì le diǎnr.', meaningVi: 'Chiếc áo này kiểu dáng kể ra cũng khá đẹp, chỉ có giá là hơi đắt chút.' },
+    ],
+  },
+  {
+    id: 'g-hsk5-06',
+    level: 5,
+    lesson: 6,
+    title: 'Kéo theo & Chắc chắn: 一旦……就…… (Yídàn... jiù...) & 难免 (Nánmiǎn)',
+    pattern: '一旦 + Tình huống xảy ra，就 + Hệ quả | 难免 (+ 会) + Động từ / Tính từ',
+    explanationVi:
+      '一旦 ("một khi đã...") giả định một mốc sự việc xảy ra sẽ lập tức kéo theo hậu quả khó đảo ngược. 难免 ("khó tránh khỏi") diễn đạt điều gần như tất yếu xảy ra trong thực tế.',
+    notesVi:
+      '一旦 thường dùng với sự việc chưa xảy ra hoặc mang tính cảnh báo/cam kết lâu dài.',
+    examples: [
+      { hanzi: '一旦养成好习惯，学习效率就会大大提高。', pinyin: 'Yídàn yǎngchéng hǎo xíguàn, xuéxí xiàolǜ jiù huì dàdà tígāo.', meaningVi: 'Một khi đã hình thành thói quen tốt, hiệu suất học tập sẽ tăng lên rõ rệt.' },
+      { hanzi: '刚开始学习一门新语言，难免会犯一些错误。', pinyin: 'Gāng kāishǐ xuéxí yì mén xīn yǔyán, nánmiǎn huì fàn yìxiē cuòwù.', meaningVi: 'Mới bắt đầu học một ngôn ngữ mới, khó tránh khỏi việc mắc vài sai sót.' },
+    ],
+  },
+
+  // ==================== HSK 6 (6 điểm ngữ pháp) ====================
+  {
+    id: 'g-hsk6-01',
+    level: 6,
+    lesson: 1,
+    title: 'Đề cập chuyện khác: 至于 (Zhìyú) & Xét về mặt: 就……而言',
+    pattern: '至于 + Chủ đề phụ，…… | 就 + Đối tượng + 而言 / 来说，……',
+    explanationVi:
+      '至于 ("còn về phần...") chuyển sang bàn một vấn đề phụ liên quan đã nhắc trước đó. 就……而言 ("xét về mặt / đối với...") thu hẹp phạm vi đánh giá một cách trang trọng.',
+    notesVi:
+      'Phân biệt 至于 (chuyển chủ đề ở câu sau) với 以至于 (đến mức dẫn tới hậu quả).',
+    examples: [
+      { hanzi: '我负责收集资料，至于怎么汇报，咱们明天再商量。', pinyin: 'Wǒ fùzé shōují zīliào, zhìyú zěnme huìbào, zánmen míngtiān zài shāngliang.', meaningVi: 'Tôi phụ trách thu thập tài liệu, còn về việc báo cáo thế nào, mai chúng ta bàn tiếp.' },
+      { hanzi: '就目前的市场形势而言，盲目扩张风险太大。', pinyin: 'Jiù mùqián de shìchǎng xíngshì éryán, mángmù kuòzhāng fēngxiǎn tài dà.', meaningVi: 'Xét về tình hình thị trường hiện tại, mở rộng mù quáng có rủi ro quá lớn.' },
+    ],
+  },
+  {
+    id: 'g-hsk6-02',
+    level: 6,
+    lesson: 2,
+    title: 'Mức độ dẫn tới hệ quả: 以至于 (Yǐzhìyú) & 甚至于',
+    pattern: 'Nguyên nhân / Trạng thái cực độ，以至于 + Kết quả bất ngờ / tiêu cực',
+    explanationVi:
+      '以至于 (hoặc 以致) nối nguyên nhân với hệ quả xảy ra do mức độ quá cao ("đến nỗi mà..."). Thường dùng trong văn viết và bài đọc HSK 6.',
+    notesVi:
+      '以致 hầu như chỉ dẫn ra kết quả KHÔNG mong muốn; còn 以至于 có thể dẫn ra kết quả trung tính hoặc tiêu cực.',
+    examples: [
+      { hanzi: '他工作太投入，以至于忘了吃晚饭。', pinyin: 'Tā gōngzuò tài tóurù, yǐzhìyú wàngle chī wǎnfàn.', meaningVi: 'Anh ấy làm việc quá nhập tâm, đến nỗi quên cả ăn tối.' },
+      { hanzi: '雨下得太大，以至于多条道路严重积水。', pinyin: 'Yǔ xià de tài dà, yǐzhìyú duō tiáo dàolù yánzhòng jīshuǐ.', meaningVi: 'Mưa lớn đến mức nhiều tuyến đường bị ngập úng nghiêm trọng.' },
+    ],
+  },
+  {
+    id: 'g-hsk6-03',
+    level: 6,
+    lesson: 3,
+    title: 'Chủ động phòng tránh: 以免 (Yǐmiǎn) và 免得 (Miǎnde)',
+    pattern: 'Hành động phòng ngừa，以免 / 免得 + Hậu quả không mong muốn',
+    explanationVi:
+      'Cả hai đều có nghĩa "để tránh / kẻo mà", nối hành động phòng bị phía trước với tình huống xấu muốn né tránh phía sau.',
+    notesVi:
+      '以免 thiên về văn viết, thông báo trang trọng; 免得 tự nhiên trong khẩu ngữ hàng ngày. Không thêm 不 thừa sau 以免 khi bản thân vế sau đã là hậu quả xấu.',
+    examples: [
+      { hanzi: '出门前请检查好证件，以免耽误登机。', pinyin: 'Chūmén qián qǐng jiǎnchá hǎo zhèngjiàn, yǐmiǎn dānwu dēngjī.', meaningVi: 'Trước khi ra ngoài vui lòng kiểm tra kỹ giấy tờ để tránh lỡ giờ lên máy bay.' },
+      { hanzi: '你把雨伞带上吧，免得下午淋雨感冒。', pinyin: 'Nǐ bǎ yǔsǎn dàishàng ba, miǎnde xiàwǔ línyǔ gǎnmào.', meaningVi: 'Bạn mang theo ô đi, kẻo chiều nay dính mưa lại bị cảm.' },
+    ],
+  },
+  {
+    id: 'g-hsk6-04',
+    level: 6,
+    lesson: 4,
+    title: 'Đừng nói là… ngay cả…: 尚且……何况…… (Shàngqiě... hékuàng...)',
+    pattern: 'A + 尚且 + X，何况 + B (+ 呢)？',
+    explanationVi:
+      'Dùng phép suy luận tăng tiến mạnh ("ngay cả A còn như vậy, huống hồ là B?"), thường kết thúc bằng câu hỏi tu từ với 呢.',
+    notesVi:
+      'A phải là đối tượng có điều kiện tốt hơn/cao hơn B (ví dụ: chuyên gia còn khó, huống hồ người mới học).',
+    examples: [
+      { hanzi: '大人尚且觉得累，何况一个六岁的孩子呢？', pinyin: 'Dàren shàngqiě juéde lèi, hékuàng yí gè liù suì de háizi ne?', meaningVi: 'Người lớn còn thấy mệt, huống hồ là một đứa trẻ sáu tuổi?' },
+      { hanzi: '经验丰富的专家尚且需要反复核对，何况我们这些新手。', pinyin: 'Jīngyàn fēngfù de zhuānjiā shàngqiě xūyào fǎnfù héduì, hékuàng wǒmen zhèxiē xīnshǒu.', meaningVi: 'Chuyên gia giàu kinh nghiệm còn phải đối chiếu nhiều lần, huống chi những người mới như chúng ta.' },
+    ],
+  },
+  {
+    id: 'g-hsk6-05',
+    level: 6,
+    lesson: 5,
+    title: 'Bắt buộc phải làm: 非……不可 (Fēi... bùkě)',
+    pattern: 'Chủ ngữ + 非 + Động từ / Cụm động từ + 不可',
+    explanationVi:
+      'Phủ định hai lần nhấn mạnh quyết tâm sắt đá hoặc sự tất yếu không thể tránh ("nhất định phải...", "không ... không được").',
+    notesVi:
+      'Rất hay gặp trong khẩu ngữ giàu cảm xúc lẫn văn viết HSK 6. Phía sau 非 có thể là mục tiêu tích cực hoặc hệ quả chắc chắn xảy ra.',
+    examples: [
+      { hanzi: '这个难题我今天非解决不可！', pinyin: 'Zhège nántí wǒ jīntiān fēi jiějué bùkě!', meaningVi: 'Bài toán khó này hôm nay tôi nhất định phải giải quyết bằng được!' },
+      { hanzi: '你这样天天熬夜，身体非垮不可。', pinyin: 'Nǐ zhèyàng tiāntiān áoyè, shēntǐ fēi kuǎ bùkě.', meaningVi: 'Bạn cứ thức khuya triền miên thế này, sức khỏe chắc chắn sẽ suy sụp.' },
+    ],
+  },
+  {
+    id: 'g-hsk6-06',
+    level: 6,
+    lesson: 6,
+    title: 'Phủ định tuyệt đối: 丝毫 (Sīháo) & 毫无 (Háowú)',
+    pattern: '丝毫 + 不 / 没 + Động từ / Tính từ | 毫无 + Danh từ trừu tượng',
+    explanationVi:
+      '丝毫 ("chút xíu nào") dùng trong câu phủ định để nhấn mạnh hoàn toàn không có. 毫无 ("hoàn toàn không có") kết hợp trực tiếp với danh từ 2 âm tiết (毫无办法, 毫无意义, 毫不犹豫).',
+    notesVi:
+      '丝毫 bắt buộc đi với phó từ phủ định 不/没; còn 毫无 bản thân đã chứa 无 (không có) nên không thêm 不 trước nó.',
+    examples: [
+      { hanzi: '面对突如其来的挑战，他丝毫没有慌张。', pinyin: 'Miànduì tūrúqílái de tiǎozhàn, tā sīháo méiyǒu huāngzhāng.', meaningVi: 'Đối mặt với thử thách bất ngờ ập đến, anh ấy không hề hoảng loạn chút nào.' },
+      { hanzi: '这种毫无根据的猜测只会引起误会。', pinyin: 'Zhè zhǒng háowú gēnjù de cāicè zhǐ huì yǐnqǐ wùhuì.', meaningVi: 'Kiểu suy đoán hoàn toàn vô căn cứ này chỉ gây ra hiểu lầm mà thôi.' },
+    ],
+  },
+
+  // ==================== HSK 7 (6 điểm ngữ pháp) ====================
+  {
+    id: 'g-hsk7-01',
+    level: 7,
+    lesson: 1,
+    title: 'Thừa nhận nhưng nhấn mạnh: 固然……但 / 然而…… (Gùrán... dàn...)',
+    pattern: 'A + 固然 + Nhận định đúng，但 / 然而 / 不过 + B',
+    explanationVi:
+      'Cấu trúc nghị luận học thuật đặc trưng của HSK 7–9: thừa nhận vế A là đúng, không thể phủ nhận ("tuy rằng / cố nhiên là..."), rồi nhấn mạnh trọng tâm thực sự ở vế B.',
+    notesVi:
+      'Sắc thái trang trọng, logic chặt chẽ hơn hẳn 虽然……但是……; cực kỳ hữu ích trong bài viết luận và thuyết trình chuyên sâu.',
+    examples: [
+      { hanzi: '天赋固然重要，但后天的努力才是决定成败的关键。', pinyin: 'Tiānfù gùrán zhòngyào, dàn hòutiān de nǔlì cái shì juédìng chéngbài de guānjiàn.', meaningVi: 'Thiên phú cố nhiên quan trọng, nhưng nỗ lực rèn luyện mới là yếu tố then chốt quyết định thành bại.' },
+      { hanzi: '线上办公固然节省了通勤时间，然而也模糊了工作与生活的界限。', pinyin: 'Xiànshàng bàngōng gùrán jiéshěngle tōngqín shíjiān, rán’ér yě móhule gōngzuò yǔ shēnghuó de jièxiàn.', meaningVi: 'Làm việc trực tuyến cố nhiên tiết kiệm thời gian đi lại, song cũng làm mờ ranh giới giữa công việc và đời sống.' },
+    ],
+  },
+  {
+    id: 'g-hsk7-02',
+    level: 7,
+    lesson: 2,
+    title: 'Căn cứ phân tích: 鉴于 (Jiànyú) & 基于 (Jīyú)',
+    pattern: '鉴于 + Thực trạng / Lý do khách quan，Chủ ngữ + Biện pháp | 基于 + Nền tảng / Dữ liệu',
+    explanationVi:
+      '鉴于 ("xét thấy, căn cứ vào tình hình...") thường đặt ở đầu câu văn bản chính thức để nêu bối cảnh dẫn tới quyết định. 基于 ("dựa trên cơ sở...") nhấn mạnh nền tảng lý luận, dữ liệu hoặc nguyên tắc.',
+    notesVi:
+      '鉴于 thiên về lý do thực tế thúc đẩy hành động; 基于 thiên về nền tảng/cơ sở để xây dựng quan điểm hoặc mô hình.',
+    examples: [
+      { hanzi: '鉴于近期极端天气频发，组委会决定将活动延期举行。', pinyin: 'Jiànyú jìnqī jíduān tiānqì pínfā, zǔwěihuì juédìng jiāng huódòng yánqī jǔxíng.', meaningVi: 'Xét thấy thời tiết cực đoan xảy ra liên tiếp gần đây, ban tổ chức quyết định hoãn sự kiện.' },
+      { hanzi: '这项政策是基于大量实地调研数据制定的。', pinyin: 'Zhè xiàng zhèngcè shì jīyú dàliàng shídì diàoyán shùjù zhìdìng de.', meaningVi: 'Chính sách này được xây dựng dựa trên lượng lớn dữ liệu khảo sát thực địa.' },
+    ],
+  },
+  {
+    id: 'g-hsk7-03',
+    level: 7,
+    lesson: 3,
+    title: 'Phủ định khéo léo: 未必 (Wèibì) & 未免 (Wèimiǎn)',
+    pattern: 'Chủ ngữ + 未必 + Vị ngữ | Chủ ngữ + 未免 + (太/有点儿) + Tính từ tiêu cực',
+    explanationVi:
+      '未必 ("chưa chắc đã") phủ định một cách mềm mỏng, tránh võ đoán. 未免 ("khó tránh khỏi có phần hơi...") biểu thị thái độ không đồng tình nhẹ nhàng khi thấy mức độ hơi quá đáng.',
+    notesVi:
+      '未免 thường đi kèm 太, 过于, 有些 trước tính từ (未免太草率了 - e là hơi qua loa rồi).',
+    examples: [
+      { hanzi: '价格最高的方案未必是最适合我们团队的。', pinyin: 'Jiàgé zuì gāo de fāng’àn wèibì shì zuì shìhé wǒmen tuánduì de.', meaningVi: 'Phương án đắt nhất chưa chắc đã là phương án phù hợp nhất với nhóm chúng ta.' },
+      { hanzi: '只看表面现象就下结论，未免有些武断了。', pinyin: 'Zhǐ kàn biǎomiàn xiànxiàng jiù xià jiélùn, wèimiǎn yǒuxiē wǔduàn le.', meaningVi: 'Chỉ nhìn hiện tượng bề ngoài mà đã kết luận thì e rằng hơi võ đoán rồi.' },
+    ],
+  },
+  {
+    id: 'g-hsk7-04',
+    level: 7,
+    lesson: 4,
+    title: 'Điều chỉnh cách diễn đạt: 与其说……倒不如说……',
+    pattern: '与其说 + A，(倒)不如说 + B',
+    explanationVi:
+      'Cấu trúc biện luận tinh tế dùng để chỉnh lại cách nhìn/cách định nghĩa chính xác hơn ("thay vì nói là A, đúng hơn phải nói là B").',
+    notesVi:
+      'Thường dùng trong bình luận văn học, xã hội học và bài viết lập luận HSK 7–9.',
+    examples: [
+      { hanzi: '与其说这是一次商业合作，倒不如说是一场文化交流。', pinyin: 'Yǔqí shuō zhè shì yí cì shāngyè hézuò, dàobùrú shuō shì yì chǎng wénhuà jiāoliú.', meaningVi: 'Thay vì nói đây là một lần hợp tác thương mại, đúng hơn phải gọi là một cuộc giao lưu văn hóa.' },
+      { hanzi: '与其说他运气好，不如说他早已做好了充分准备。', pinyin: 'Yǔqí shuō tā yùnqi hǎo, bùrú shuō tā zǎoyǐ zuòhǎole chōngfèn zhǔnbèi.', meaningVi: 'Thay vì nói anh ấy may mắn, chi bằng nói anh ấy đã chuẩn bị kỹ lưỡng từ lâu.' },
+    ],
+  },
+  {
+    id: 'g-hsk7-05',
+    level: 7,
+    lesson: 5,
+    title: 'Nguyên nhân sâu xa: 归根结底 (Guīgēn-jiédǐ) & 之所以……是因为……',
+    pattern: '之所以 + Kết quả，是因为 / 在于 + Nguyên nhân | 归根结底，……',
+    explanationVi:
+      '之所以……是因为…… đảo kết quả lên trước để nhấn mạnh nguyên nhân cốt lõi. 归根结底 ("xét đến cùng / quy cho cùng") dùng để chốt lại bản chất vấn đề sau khi phân tích.',
+    notesVi:
+      'Vế sau 之所以 là KẾT QUẢ (không phải nguyên nhân!), và vế sau 是因为 / 在于 mới là NGUYÊN NHÂN.',
+    examples: [
+      { hanzi: '这个项目之所以能够提前交付，是因为团队协作非常高效。', pinyin: 'Zhège xiàngmù zhīsuǒyǐ nénggòu tíqián jiāofù, shì yīnwèi tuánduì xiézuò fēicháng gāoxiào.', meaningVi: 'Dự án này sở dĩ bàn giao được trước hạn là nhờ sự phối hợp cực kỳ hiệu quả của cả nhóm.' },
+      { hanzi: '归根结底，语言学习离不开长期的积累和实践。', pinyin: 'Guīgēn-jiédǐ, yǔyán xuéxí líbukāi chángqī de jīlěi hé shíjiàn.', meaningVi: 'Xét đến cùng, việc học ngoại ngữ không thể tách rời sự tích lũy và thực hành lâu dài.' },
+    ],
+  },
+  {
+    id: 'g-hsk7-06',
+    level: 7,
+    lesson: 6,
+    title: 'Giới hạn mục đích & Phạm vi: 以便 (Yǐbiàn) và 以……为…… (văn viết)',
+    pattern: 'Hành động，以便 + Mục đích thuận tiện | 以 + Tiêu chuẩn/Trung tâm + 为 + Danh từ',
+    explanationVi:
+      '以便 ("để tiện cho việc...") nối hành động với mục đích thực tiễn ở văn viết, trang trọng hơn 为了. 以……为…… mở rộng thành nhiều khung cố định như 以人为本, 以……为基础, 以……为前提.',
+    notesVi:
+      '以便 chỉ đứng ở đầu vế thứ hai (không đặt ở đầu câu như 为了).',
+    examples: [
+      { hanzi: '请提前提交演讲提纲，以便主办方统一排版印刷。', pinyin: 'Qǐng tíqián tíjiāo yǎnjiǎng tígāng, yǐbiàn zhǔbànfāng tǒngyī páibǎn yìnshuā.', meaningVi: 'Vui lòng nộp đề cương bài phát biểu trước để ban tổ chức tiện dàn trang và in ấn thống nhất.' },
+      { hanzi: '现代城市规划应当以居民的实际需求为核心。', pinyin: 'Xiàndài chéngshì guīhuà yīngdāng yǐ jūmín de shíjì xūqiú wéi héxīn.', meaningVi: 'Quy hoạch đô thị hiện đại cần lấy nhu cầu thực tế của cư dân làm cốt lõi.' },
+    ],
+  },
+
+  // ==================== HSK 8 (6 điểm ngữ pháp) ====================
+  {
+    id: 'g-hsk8-01',
+    level: 8,
+    lesson: 1,
+    title: 'Biện luận chặt chẽ: 诚然……但是…… (Chéngrán... dànshì...)',
+    pattern: '诚然，Mệnh đề thừa nhận；但是 / 然而，Mệnh đề phản biện',
+    explanationVi:
+      '诚然 ("quả thực là, đúng là") dùng trong văn nghị luận cao cấp để thừa nhận một sự thật khách quan rồi lập tức đưa ra góc nhìn phản biện sâu sắc hơn.',
+    notesVi:
+      'Gần nghĩa với 固然 nhưng 诚然 thường đứng độc lập đầu câu kèm dấu phẩy (诚然，……), mang âm hưởng trang trọng, học thuật.',
+    examples: [
+      { hanzi: '诚然，人工智能大幅提升了生产力；然而，它也带来了新的伦理课题。', pinyin: 'Chéngrán, réngōng zhìnéng dàfú tíshēngle shēngchǎnlì; rán’ér, tā yě dàiláile xīn de lúnlǐ kètí.', meaningVi: 'Quả thực, trí tuệ nhân tạo đã nâng cao mạnh mẽ năng suất; song nó cũng đặt ra nhiều bài toán đạo đức mới.' },
+      { hanzi: '诚然这项改革短期内面临阻力，但从长远来看势在必行。', pinyin: 'Chéngrán zhè xiàng gǎigé duǎnqī nèi miànlín zǔlì, dàn cóng chángyuǎn lái kàn shìzàibìxíng.', meaningVi: 'Đúng là cải cách này gặp lực cản trong ngắn hạn, nhưng xét về lâu dài lại là điều tất yếu.' },
+    ],
+  },
+  {
+    id: 'g-hsk8-02',
+    level: 8,
+    lesson: 2,
+    title: 'Đảo ngược suy nghĩ: 殊不知 (Shūbùzhī) & 岂料 (Qǐliào)',
+    pattern: 'Suy nghĩ/Hành động tưởng là đúng，殊不知 + Sự thật trái ngược hoàn toàn',
+    explanationVi:
+      '殊不知 ("nào ngờ đâu, nào có biết đâu") dùng để vạch ra sự thật đối lập mà chủ thể hoàn toàn không hay biết, tạo sắc thái bình luận sắc sảo.',
+    notesVi:
+      'Thường đi ngay sau vế miêu tả nhận thức chủ quan (人们总以为……，殊不知……).',
+    examples: [
+      { hanzi: '许多人以为熬夜赶工能提高效率，殊不知长期睡眠不足反而得不偿失。', pinyin: 'Xǔduō rén yǐwéi áoyè gǎngōng néng tígāo xiàolǜ, shūbùzhī chángqī shuìmián bùzú fǎn’ér débùchángshī.', meaningVi: 'Nhiều người tưởng thức đêm chạy việc sẽ tăng hiệu suất, nào ngờ thiếu ngủ kéo dài lại lợi bất cập hại.' },
+      { hanzi: '他表面上显得漫不经心，殊不知私下里早已研究了无数遍。', pinyin: 'Tā biǎomiàn shàng xiǎnde mànbùjīngxīn, shūbùzhī sīxià lǐ zǎoyǐ yánjiūle wúshù biàn.', meaningVi: 'Bề ngoài anh ấy tỏ ra hờ hững, nào có ai biết phía sau anh đã nghiên cứu vô số lần.' },
+    ],
+  },
+  {
+    id: 'g-hsk8-03',
+    level: 8,
+    lesson: 3,
+    title: 'Đẩy mạnh lập luận: 况且 (Kuàngqiě) & 更何况 (Gèng hékuàng)',
+    pattern: 'Lý do 1，况且 + Lý do 2 bổ sung mạnh hơn | A còn..., 更何况 B',
+    explanationVi:
+      '况且 ("huống chi, vả lại") bổ sung thêm một lý do thuyết phục nữa cho kết luận trước đó. 更何况 đẩy lập luận lên mức cao hơn nữa bằng phép so sánh tăng bậc.',
+    notesVi:
+      'Khác với 而且 (chỉ liệt kê thêm tính chất), 况且 luôn dùng để củng cố LÝ DO cho một quyết định hoặc nhận định.',
+    examples: [
+      { hanzi: '今天天气这么恶劣，况且路途遥远，我们还是改期出发吧。', pinyin: 'Jīntiān tiānqì zhème èliè, kuàngqiě lùtú yáoyuǎn, wǒmen háishi gǎiqī chūfā ba.', meaningVi: 'Thời tiết hôm nay khắc nghiệt như vậy, vả lại đường sá xa xôi, chúng ta đổi ngày xuất phát thôi.' },
+      { hanzi: '连本地人都容易在古城里迷路，更何况初次来访的游客呢。', pinyin: 'Lián běndìrén dōu róngyì zài gǔchéng lǐ mílù, gèng hékuàng chūcì láifǎng de yóukè ne.', meaningVi: 'Ngay cả người bản địa còn dễ lạc trong cổ thành, huống hồ du khách lần đầu ghé thăm.' },
+    ],
+  },
+  {
+    id: 'g-hsk8-04',
+    level: 8,
+    lesson: 4,
+    title: 'Phủ định biện chứng: 并非 (Bìngfēi) & 无非 (Wúfēi)',
+    pattern: 'Chủ ngữ + 并非 + A，而是 + B | Chủ ngữ + 无非(是) + Thực chất đơn giản',
+    explanationVi:
+      '并非 ("hoàn toàn không phải là") mang sắc thái trang trọng hơn 并不是, thường đi cùng 而是 để làm rõ bản chất. 无非 ("chẳng qua chỉ là") thu gọn vấn đề phức tạp về bản chất cốt lõi.',
+    notesVi:
+      'Trong văn nghị luận HSK 8–9, cặp "并非……而是……" giúp lập luận sắc nét và chuẩn văn phong học thuật.',
+    examples: [
+      { hanzi: '真正的优雅并非源于昂贵的服饰，而是来自内心的从容。', pinyin: 'Zhēnzhèng de yōuyǎ bìngfēi yuányú ángguì de fúshì, érshì láizì nèixīn de cóngróng.', meaningVi: 'Sự thanh lịch đích thực không hề bắt nguồn từ trang phục đắt đỏ, mà đến từ sự điềm tĩnh nội tâm.' },
+      { hanzi: '他提出这些建议，无非是希望项目能够顺利落地。', pinyin: 'Tā tíchū zhèxiē jiànyì, wúfēi shì xīwàng xiàngmù nénggòu shùnlì luòdì.', meaningVi: 'Anh ấy đưa ra những kiến nghị này chẳng qua là mong dự án triển khai thuận lợi.' },
+    ],
+  },
+  {
+    id: 'g-hsk8-05',
+    level: 8,
+    lesson: 5,
+    title: 'Điều kiện giả định trang trọng: 倘若 / 假使……则……',
+    pattern: '倘若 / 假使 + Giả thiết，则 / 便 + Kết quả suy ra',
+    explanationVi:
+      'Cặp liên từ văn viết cổ điển pha hiện đại ("nếu như / giả sử ... thì sẽ ..."), dùng rất nhiều trong văn bản pháp lý, kinh tế, báo chí và đề đọc hiểu HSK 8–9.',
+    notesVi:
+      '则 (tắc - thì) đóng vai trò tương đương 就 nhưng có sắc thái khách quan, chuẩn mực học thuật.',
+    examples: [
+      { hanzi: '倘若缺乏有效的监管机制，市场秩序便难以维持。', pinyin: 'Tǎngruò quēfá yǒuxiào de jiānguǎn jīzhì, shìchǎng zhìxù biàn nányǐ wéichí.', meaningVi: 'Nếu thiếu cơ chế giám sát hữu hiệu thì trật tự thị trường sẽ khó lòng duy trì.' },
+      { hanzi: '假使双方在关键条款上达成一致，协议则可于下周签署。', pinyin: 'Jiǎshǐ shuāngfāng zài guānjiàn tiáokuǎn shàng dáchéng yízhì, xiéyì zé kě yú xiàzhōu qiānshǔ.', meaningVi: 'Giả sử hai bên đạt đồng thuận về các điều khoản then chốt thì thỏa thuận có thể ký kết vào tuần tới.' },
+    ],
+  },
+  {
+    id: 'g-hsk8-06',
+    level: 8,
+    lesson: 6,
+    title: 'Không thể tách rời & Tương hỗ: 相辅相成 & 密不可分',
+    pattern: 'A 与 B + 密不可分 / 相辅相成 | 离不开……的支撑',
+    explanationVi:
+      'Các khung vị ngữ thành ngữ 4 chữ dùng để khái quát mối quan hệ tương hỗ hai chiều trong văn viết chuyên sâu: 相辅相成 (bổ trợ lẫn nhau cùng phát triển), 密不可分 (gắn bó mật thiết không thể tách rời).',
+    notesVi:
+      'Khi dùng 密不可分 hoặc 相辅相成, chủ ngữ thường là cặp hai khái niệm nối bằng 与 hoặc 和.',
+    examples: [
+      { hanzi: '经济发展与生态保护并非对立，而是相辅相成的。', pinyin: 'Jīngjì fāzhǎn yǔ shēngtài bǎohù bìngfēi duìlì, érshì xiāngfǔ-xiāngchéng de.', meaningVi: 'Phát triển kinh tế và bảo vệ sinh thái không hề đối lập, mà bổ trợ lẫn nhau cùng phát triển.' },
+      { hanzi: '语言与文化历来密不可分，学好外语必须理解其文化底蕴。', pinyin: 'Yǔyán yǔ wénhuà lìlái mìbùkěfēn, xuéhǎo wàiyǔ bìxū lǐjiě qí wénhuà dǐyùn.', meaningVi: 'Ngôn ngữ và văn hóa xưa nay gắn bó mật thiết, muốn giỏi ngoại ngữ tất yếu phải hiểu chiều sâu văn hóa.' },
+    ],
+  },
+
+  // ==================== HSK 9 (6 điểm ngữ pháp) ====================
+  {
+    id: 'g-hsk9-01',
+    level: 9,
+    lesson: 1,
+    title: 'Câu hỏi tu từ văn ngôn hiện đại: 岂非 / 岂不……乎 / 吗？',
+    pattern: '岂非 / 岂不是 + Nhận định hiển nhiên (+ 吗)？ | 岂能 + Động từ？',
+    explanationVi:
+      'Cấu trúc tu từ cao cấp mang âm hưởng văn ngôn tinh luyện ("há chẳng phải là ... sao?", "lẽ nào có thể ... sao?"), mạnh và cô đọng hơn 难道.',
+    notesVi:
+      'Thường xuất hiện trong xã luận, phê bình văn hóa, diễn văn và đề thi đọc–viết HSK 9.',
+    examples: [
+      { hanzi: '若因一时挫折便放弃理想，岂非前功尽弃？', pinyin: 'Ruò yīn yìshí cuòzhé biàn fàngqì lǐxiǎng, qǐfēi qiángōng-jìnqì?', meaningVi: 'Nếu vì một chút trắc trở nhất thời mà từ bỏ lý tưởng, há chẳng phải công sức trước nay đổ sông đổ biển sao?' },
+      { hanzi: '如此珍贵的文化遗产，我们岂能袖手旁观？', pinyin: 'Rúcǐ zhēnguì de wénhuà yíchǎn, wǒmen qǐnéng xiùshǒu-pángguān?', meaningVi: 'Di sản văn hóa quý giá nhường ấy, chúng ta lẽ nào có thể khoanh tay đứng nhìn?' },
+    ],
+  },
+  {
+    id: 'g-hsk9-02',
+    level: 9,
+    lesson: 2,
+    title: 'Tương phản hai mặt: 抑或 (Yìhuò) & 抑扬转折 (然则 / 反之)',
+    pattern: '是 A，抑或 B？ | A……；反之，B……',
+    explanationVi:
+      '抑或 ("hay là, hoặc giả là") dùng trong câu hỏi lựa chọn học thuật/triết luận thay cho 还是. 反之 ("ngược lại") chuyển nhanh sang kịch bản đối lập trong lập luận hai chiều.',
+    notesVi:
+      '抑或 mang sắc thái trang trọng cao, không dùng trong hội thoại mua bán đời thường.',
+    examples: [
+      { hanzi: '技术进步究竟解放了人类，抑或制造了新的焦虑？', pinyin: 'Jìshù jìnbù jiūjìng jiěfàngle rénlèi, yìhuò zhìzàole xīn de jiāolǜ?', meaningVi: 'Tiến bộ công nghệ rốt cuộc đã giải phóng con người, hay là tạo ra những nỗi lo âu mới?' },
+      { hanzi: '若制度透明公正，公众信任便会增强；反之，则易滋生质疑。', pinyin: 'Ruò zhìdù tòumíng gōngzhèng, gōngzhòng xìnrèn biàn huì zēngqiáng; fǎnzhī, zé yì zīshēng zhìyí.', meaningVi: 'Nếu thể chế minh bạch công bằng, niềm tin công chúng sẽ tăng cao; ngược lại sẽ dễ nảy sinh hoài nghi.' },
+    ],
+  },
+  {
+    id: 'g-hsk9-03',
+    level: 9,
+    lesson: 3,
+    title: 'Giả thiết nhượng bộ văn viết: 纵然 / 纵使……亦 / 也……',
+    pattern: '纵然 / 纵使 + Tình huống cực đoan，亦 / 仍 / 也 + Ý chí / Kết quả',
+    explanationVi:
+      'Bậc văn viết trang trọng nhất của 即使……也…… ("dẫu cho ... cũng vẫn..."), thường kết hợp 亦 (cũng) hoặc 仍 (vẫn) trong văn chính luận và văn chương.',
+    notesVi:
+      'Chú ý sự đồng bộ văn phong: khi đã dùng 纵然/纵使 thì vế sau nên dùng từ trang trọng (亦, 仍, 毫不动摇) thay vì khẩu ngữ.',
+    examples: [
+      { hanzi: '纵然前路荆棘密布，探索者亦未曾停下脚步。', pinyin: 'Zòngrán qiánlù jīngjí mìbù, tànsuǒzhě yì wèicéng tíngxià jiǎobù.', meaningVi: 'Dẫu cho con đường phía trước đầy chông gai, người khai phá cũng chưa từng dừng bước.' },
+      { hanzi: '纵使时代变迁，诚信依然是立身处世之本。', pinyin: 'Zòngshǐ shídài biànqiān, chéngxìn yīrán shì lìshēn-chǔshì zhī běn.', meaningVi: 'Dẫu cho thời đại đổi thay, chữ tín vẫn luôn là gốc rễ để lập thân xử thế.' },
+    ],
+  },
+  {
+    id: 'g-hsk9-04',
+    level: 9,
+    lesson: 4,
+    title: 'Cấu trúc bị động văn viết: 为……所…… (Wéi... suǒ...)',
+    pattern: 'Chủ ngữ + 为 + Tác nhân + 所 + Động từ (2 âm tiết)',
+    explanationVi:
+      'Khung bị động trang trọng kế thừa từ văn ngôn ("bị / được ... bởi ..."), rất phổ biến trong báo chí, luận văn và sách chuyên khảo HSK 9.',
+    notesVi:
+      'Trong cấu trúc này 为 đọc thanh 2 (wéi), KHÔNG đọc wèi. Sau 所 thường là động từ song âm tiết trang trọng (理解, 接受, 取代, 铭记).',
+    examples: [
+      { hanzi: '他的学术见解逐渐为国际同行所认可。', pinyin: 'Tā de xuéshù jiànjiě zhújiàn wéi guójì tóngháng suǒ rènkě.', meaningVi: 'Những kiến giải học thuật của ông dần được giới đồng nghiệp quốc tế công nhận.' },
+      { hanzi: '真正经典的艺术作品不会被时间所淹没，反而历久弥新。', pinyin: 'Zhēnzhèng jīngdiǎn de yìshù zuòpǐn bú huì bèi shíjiān suǒ yānmò, fǎn’ér lìjiǔ-míxīn.', meaningVi: 'Những tác phẩm nghệ thuật kinh điển đích thực sẽ không bị thời gian vùi lấp, mà càng lâu càng mới mẻ.' },
+    ],
+  },
+  {
+    id: 'g-hsk9-05',
+    level: 9,
+    lesson: 5,
+    title: 'Mối quan hệ tất yếu: 势必 (Shìbì) & 毋庸置疑 (Wúyōng-zhìyí)',
+    pattern: 'Nguyên nhân / Xu thế，势必 + Hệ quả tất yếu | 毋庸置疑，Mệnh đề khẳng định',
+    explanationVi:
+      '势必 ("tất yếu sẽ, chắc chắn sẽ") dự báo kết quả theo quy luật khách quan. 毋庸置疑 ("không còn nghi ngờ gì nữa") khẳng định luận điểm chắc chắn trong bài bình luận chuyên sâu.',
+    notesVi:
+      '势必 luôn đứng trước động từ/cụm động từ dự báo xu hướng tương lai (势必引发, 势必推动).',
+    examples: [
+      { hanzi: '新能源技术的突破势必深刻重塑全球产业格局。', pinyin: 'Xīn néngyuán jìshù de tūpò shìbì shēnkè chóngsù quánqiú chǎnyè géjú.', meaningVi: 'Đột phá về công nghệ năng lượng mới tất yếu sẽ tái định hình sâu sắc cục diện công nghiệp toàn cầu.' },
+      { hanzi: '毋庸置疑，跨学科融合已成为当代科研的重要趋势。', pinyin: 'Wúyōng-zhìyí, kuà xuékē rónghé yǐ chéngwéi dāngdài kēyán de zhòngyào qūshì.', meaningVi: 'Không còn nghi ngờ gì nữa, sự giao thoa liên ngành đã trở thành xu thế trọng yếu của nghiên cứu khoa học đương đại.' },
+    ],
+  },
+  {
+    id: 'g-hsk9-06',
+    level: 9,
+    lesson: 6,
+    title: 'Cấu trúc sở hữu & Chuẩn mực văn ngôn: 之 (Zhī) và 乃 (Nǎi)',
+    pattern: 'Định ngữ + 之 + Trung tâm ngữ | A + 乃 + B (chính là)',
+    explanationVi:
+      'Trong văn viết trình độ HSK 9, 之 thường thay 的 trong cụm 4 chữ hoặc văn phong học thuật (成功之道, 当务之急, 言下之意); 乃 thay 是 để nhấn mạnh định nghĩa mang tính triết lý/kết luận.',
+    notesVi:
+      'Chỉ dùng 之 và 乃 trong cụm cố định hoặc văn phong trang trọng; tránh lạm dụng trong giao tiếp đời thường.',
+    examples: [
+      { hanzi: '解决核心技术瓶颈乃是当前企业的当务之急。', pinyin: 'Jiějué héxīn jìshù píngjǐng nǎi shì dāngqián qǐyè de dāngwù-zhījí.', meaningVi: 'Tháo gỡ điểm nghẽn công nghệ lõi chính là nhiệm vụ cấp bách hàng đầu của doanh nghiệp hiện nay.' },
+      { hanzi: '听懂对方的言下之意，往往比记住字面内容更重要。', pinyin: 'Tīngdǒng duìfāng de yánxià-zhīyì, wǎngwǎng bǐ jìzhù zìmiàn nèiróng gèng zhòngyào.', meaningVi: 'Hiểu được hàm ý đằng sau lời nói của đối phương thường quan trọng hơn việc ghi nhớ nghĩa đen.' },
+    ],
+  },
 ];
 
 export function getGrammarByLevel(level: HskLevel): GrammarPoint[] {

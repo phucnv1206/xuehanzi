@@ -21,6 +21,7 @@ import type {
 } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
 import { speakChinese } from '../../utils/tts';
+import QuizResultMascot from './QuizResultMascot';
 import {
   QUIZ_MODE_MAP,
   SUB_MODE_LABELS,
@@ -145,63 +146,36 @@ export default function QuizSummary({
     }
   };
 
-  const performanceTitle =
-    accuracy >= 90
-      ? 'Xuất sắc! Rất chắc kiến thức!'
-      : accuracy >= 70
-        ? 'Làm tốt lắm! Tiếp tục phát huy nhé!'
-        : accuracy >= 50
-          ? 'Khá tốt! Ôn lại thêm vài câu nữa là vững!'
-          : 'Đừng nản nhé! Hãy luyện lại các câu vừa sai!';
-
   const modeMeta = QUIZ_MODE_MAP[mode];
 
   return (
     <div className="space-y-6">
       {/* Hero Summary Card */}
-      <section className="rounded-2xl border border-[#E7E5E4] bg-white p-6 shadow-xs sm:p-8">
-        <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
-          <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left">
-            {/* Circular Accuracy Indicator */}
-            <div
-              className={`flex h-24 w-24 shrink-0 flex-col items-center justify-center rounded-full border-4 ${
-                accuracy >= 70
-                  ? 'border-[#15803D] bg-[#15803D]/[0.06] text-[#15803D]'
-                  : accuracy >= 50
-                    ? 'border-[#D97706] bg-[#D97706]/[0.08] text-[#B45309]'
-                    : 'border-[#C83E37] bg-[#C83E37]/[0.06] text-[#C83E37]'
-              }`}
-            >
-              <span className="text-2xl font-extrabold">{accuracy}%</span>
-              <span className="text-[11px] font-semibold">Chính xác</span>
-            </div>
+      <section className="rounded-2xl border border-[#E7E5E4] bg-white p-6 shadow-xs sm:p-8 space-y-5">
+        {/* Expressive Animated Result Mascot */}
+        <QuizResultMascot accuracy={accuracy} score={score} total={total} />
 
-            <div>
-              <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-                <span className="rounded-full bg-[#C83E37]/10 px-3 py-0.5 text-xs font-bold text-[#C83E37]">
-                  {modeMeta.title}
-                </span>
-                {levels.map((lvl) => (
-                  <span
-                    key={lvl}
-                    className="rounded-full border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-medium text-[#57534E]"
-                  >
-                    HSK {lvl}
-                  </span>
-                ))}
-              </div>
-              <h1 className="mt-2 text-2xl font-bold text-[#1C1917]">{performanceTitle}</h1>
-              <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-sm text-[#57534E] md:justify-start">
-                <span className="inline-flex items-center gap-1.5">
-                  <Award className="h-4 w-4 text-[#15803D]" />
-                  Điểm số: <strong className="text-[#1C1917]">{score} / {total}</strong>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-[#C83E37]" />
-                  Thời gian: <strong className="text-[#1C1917]">{formatDurationVi(durationSec)}</strong>
-                </span>
-              </div>
-            </div>
+        <div className="flex flex-col items-center gap-5 md:flex-row md:justify-between">
+          <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-[#57534E] md:justify-start">
+            <span className="rounded-full bg-[#C83E37]/10 px-3 py-1 text-xs font-bold text-[#C83E37]">
+              {modeMeta.title}
+            </span>
+            {levels.map((lvl) => (
+              <span
+                key={lvl}
+                className="rounded-full border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-0.5 text-xs font-medium text-[#57534E]"
+              >
+                HSK {lvl}
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1.5">
+              <Award className="h-4 w-4 text-[#15803D]" />
+              Điểm số: <strong className="text-[#1C1917]">{score} / {total}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-[#C83E37]" />
+              Thời gian: <strong className="text-[#1C1917]">{formatDurationVi(durationSec)}</strong>
+            </span>
           </div>
 
           {/* Primary Actions */}

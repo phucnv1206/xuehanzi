@@ -19,13 +19,18 @@ interface GrammarPageProps {
   onNavigate?: (page: AppPage, wordId?: string) => void;
 }
 
-const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
+const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const LEVEL_BADGE: Record<HskLevel, string> = {
   1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   2: 'bg-sky-50 text-sky-700 border-sky-200',
   3: 'bg-amber-50 text-amber-700 border-amber-200',
   4: 'bg-rose-50 text-[#C83E37] border-rose-200',
+  5: 'bg-violet-50 text-violet-700 border-violet-200',
+  6: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  7: 'bg-teal-50 text-teal-700 border-teal-200',
+  8: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200',
+  9: 'bg-stone-100 text-stone-800 border-stone-300',
 };
 
 export default function GrammarPage({ onNavigate }: GrammarPageProps) {
@@ -88,10 +93,10 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 text-[#C83E37] text-xs font-semibold border border-red-100 mb-2">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Tổng hợp chuẩn HSK 1–4 · AllSet Grammar Wiki</span>
+            <span>Tổng hợp chuẩn HSK 3.0 (Cấp 1–9) · AllSet Grammar Wiki</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
-            Ngữ pháp cốt lõi HSK 1–4
+            Ngữ pháp cốt lõi HSK 1–9
           </h1>
           <p className="text-sm text-stone-500 mt-1">
             {totalCount} cấu trúc trọng điểm kèm công thức, lỗi người Việt hay

@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   Clock,
   Flame,
+  GraduationCap,
   PenTool,
   Sparkles,
   Volume2,
@@ -32,13 +33,18 @@ interface DashboardPageProps {
   onOpenDailyLifeVocab?: () => void;
 }
 
-const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
+const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const HSK_DESCRIPTIONS: Record<HskLevel, string> = {
-  1: '21 nhóm · 506 từ nền tảng',
-  2: '30 nhóm · 750 từ sơ cấp',
-  3: '39 nhóm · 953 từ sơ trung cấp',
-  4: '39 nhóm · 972 từ trung cấp',
+const HSK_TIER_LABELS: Record<HskLevel, string> = {
+  1: 'Sơ cấp 1 · Nền tảng',
+  2: 'Sơ cấp 2 · Giao tiếp cơ bản',
+  3: 'Sơ cấp 3 · Sơ trung cấp',
+  4: 'Trung cấp 4 · Trung cấp',
+  5: 'Trung cấp 5 · Trung cao cấp',
+  6: 'Trung cấp 6 · Thành thạo trung cấp',
+  7: 'Cao cấp 7 · Chuyên sâu',
+  8: 'Cao cấp 8 · Học thuật',
+  9: 'Cao cấp 9 · Tinh thông',
 };
 
 const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
@@ -82,6 +88,7 @@ export default function DashboardPage({
     streakDays,
     masteredGrammarIds,
     readPassageIds,
+    completedLessonIds,
     getWordStatus,
     getDueWordIds,
     toggleMastered,
@@ -144,7 +151,7 @@ export default function DashboardPage({
 
   const levelStats = useMemo(() => {
     return HSK_LEVELS.map((level) => {
-      const words = getHsk30WordsByLevel(level);
+      const words = getHsk30WordsByLevel(level) ?? [];
       let mastered = 0;
       let learning = 0;
       for (const w of words) {
@@ -153,9 +160,18 @@ export default function DashboardPage({
         else if (st === 'learning') learning += 1;
       }
       const total = words.length;
+      const units = Math.ceil(total / 25);
       const masteredPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
       const learningPct = total > 0 ? Math.round((learning / total) * 100) : 0;
-      return { level, total, mastered, learning, masteredPct, learningPct };
+      return {
+        level,
+        total,
+        units,
+        mastered,
+        learning,
+        masteredPct,
+        learningPct,
+      };
     });
   }, [getWordStatus]);
 
@@ -196,7 +212,7 @@ export default function DashboardPage({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-[#C83E37] text-xs font-semibold border border-red-100">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
-                HSK 1–4 · Từ vựng Đời sống · Luyện đọc · Bộ thủ · Ngữ pháp · SRS
+                HSK 3.0 (Cấp 1–9) · Bài học · Đời sống · Luyện đọc · Ngữ pháp · SRS
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
@@ -204,15 +220,26 @@ export default function DashboardPage({
               <span className="text-[#C83E37]">XueHanzi</span>
             </h1>
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-              Luyện nhớ {overallStats.total.toLocaleString('vi-VN')} từ HSK 3.0 (Cấp 1–4)
-              &amp; {dailyLifeStats.total} từ đời sống thực chiến, tự đọc{' '}
-              {readingStats.total} đoạn văn phân cấp, học {grammarStats.total}{' '}
-              điểm ngữ pháp, tập viết Khải &amp; Hành thư, và 9 chế độ thi chuẩn
-              HSK.
+              Luyện nhớ {overallStats.total.toLocaleString('vi-VN')} từ HSK 3.0 (Cấp 1–9)
+              &amp; {dailyLifeStats.total} từ đời sống thực chiến, học theo lộ trình Bài khóa,
+              tự đọc {readingStats.total} đoạn văn phân cấp, học {grammarStats.total}{' '}
+              điểm ngữ pháp, tập viết Khải &amp; Hành thư và 9 chế độ thi chuẩn HSK.
             </p>
 
             {/* Key KPI pills */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('lessons')}
+                className="px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200/80 hover:border-indigo-400 text-left transition-colors cursor-pointer"
+              >
+                <p className="text-[11px] font-medium text-indigo-700">
+                  Bài học hoàn thành
+                </p>
+                <p className="text-lg font-bold text-indigo-700">
+                  {completedLessonIds.length} bài
+                </p>
+              </button>
               <button
                 type="button"
                 onClick={() =>
@@ -334,7 +361,7 @@ export default function DashboardPage({
                   {overallStats.masteredPct}%
                 </span>
                 <span className="text-[11px] font-medium text-stone-500">
-                  HSK 1–4
+                  HSK 1–9
                 </span>
               </div>
             </div>
@@ -377,7 +404,27 @@ export default function DashboardPage({
       </section>
 
       {/* Quick Action Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('lessons')}
+          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+        >
+          <div className="flex items-start justify-between">
+            <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-[#C83E37] group-hover:translate-x-0.5 transition-all" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-[#1C1917]">Bài học HSK</h2>
+            <p className="text-xs text-stone-500 mt-1">
+              Lộ trình bài khóa HSK 3.0 cấp 1–9: Từ vựng, Ngữ pháp, Hội thoại &amp;
+              Kiểm tra cuối bài.
+            </p>
+          </div>
+        </button>
+
         <button
           type="button"
           onClick={() => onNavigate('vocab')}
@@ -392,8 +439,8 @@ export default function DashboardPage({
           <div>
             <h2 className="text-base font-bold text-[#1C1917]">Học từ mới</h2>
             <p className="text-xs text-stone-500 mt-1">
-              3.181 từ HSK 3.0 &amp; 120 từ đời sống kèm Hán-Việt, chiết tự và
-              SRS.
+              {overallStats.total.toLocaleString('vi-VN')} từ HSK 3.0 &amp;{' '}
+              {dailyLifeStats.total} từ đời sống kèm Hán-Việt, chiết tự và SRS.
             </p>
           </div>
         </button>
@@ -436,7 +483,7 @@ export default function DashboardPage({
               Ngữ pháp HSK ({grammarStats.mastered}/{grammarStats.total})
             </h2>
             <p className="text-xs text-stone-500 mt-1">
-              {grammarStats.total} mẫu câu cốt lõi HSK 1–4 với công thức &amp;
+              {grammarStats.total} mẫu câu cốt lõi HSK 1–9 với công thức &amp;
               lưu ý lỗi hay gặp.
             </p>
           </div>
@@ -505,7 +552,7 @@ export default function DashboardPage({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {levelStats.map((item) => (
             <div
               key={item.level}
@@ -521,7 +568,8 @@ export default function DashboardPage({
               </div>
 
               <p className="text-[11px] text-stone-500">
-                {HSK_DESCRIPTIONS[item.level]}
+                {HSK_TIER_LABELS[item.level]} · {item.units} nhóm ·{' '}
+                {item.total.toLocaleString('vi-VN')} từ
               </p>
 
               <div className="h-2 w-full rounded-full bg-[#E7E2DA] overflow-hidden flex">

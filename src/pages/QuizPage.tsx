@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import type { AppPage, QuizMode, SentenceOrderItem, VocabWord } from '../types';
 import {
@@ -16,6 +16,7 @@ import WritingRecallQuestion from '../components/quiz/WritingRecallQuestion';
 import FillBlankQuestion from '../components/quiz/FillBlankQuestion';
 import SentenceOrderQuestion from '../components/quiz/SentenceOrderQuestion';
 import QuizSummary from '../components/quiz/QuizSummary';
+import QuizFeedbackFx, { type QuizFeedbackEvent } from '../components/quiz/QuizFeedbackFx';
 import {
   QUIZ_MODE_MAP,
   SUB_MODE_LABELS,
@@ -73,6 +74,24 @@ export default function QuizPage({
   const [results, setResults] = useState<QuizResultItem[]>([]);
   const [liveScore, setLiveScore] = useState({ correct: 0, wrong: 0 });
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [fxEvent, setFxEvent] = useState<QuizFeedbackEvent | null>(null);
+
+  const fxSeqRef = useRef(0);
+  const comboRef = useRef(0);
+
+  const triggerFeedbackFx = useCallback((isCorrect: boolean) => {
+    fxSeqRef.current += 1;
+    if (isCorrect) {
+      comboRef.current += 1;
+    } else {
+      comboRef.current = 0;
+    }
+    setFxEvent({
+      id: fxSeqRef.current,
+      isCorrect,
+      combo: comboRef.current,
+    });
+  }, []);
 
   // Stop speech on unmount
   useEffect(() => {
@@ -107,6 +126,8 @@ export default function QuizPage({
       setLiveScore({ correct: 0, wrong: 0 });
       setElapsedSec(0);
       setSentenceItems([]);
+      setFxEvent(null);
+      comboRef.current = 0;
 
       if (effectiveMode === 'matching') {
         const picked = shuffleArray(pool).slice(
@@ -147,6 +168,8 @@ export default function QuizPage({
       setQuestions([]);
       setMatchingWords([]);
       setSentenceItems(picked);
+      setFxEvent(null);
+      comboRef.current = 0;
       setPhase('playing');
     },
     []
@@ -168,6 +191,8 @@ export default function QuizPage({
 
   const handleExitToSetup = useCallback(() => {
     stopSpeaking();
+    setFxEvent(null);
+    comboRef.current = 0;
     setPhase('setup');
   }, []);
 
@@ -177,6 +202,7 @@ export default function QuizPage({
       if (!currentQ) return;
 
       recordQuizAnswer(currentQ.word.id, isCorrect);
+      triggerFeedbackFx(isCorrect);
       setLiveScore((prev) => ({
         correct: prev.correct + (isCorrect ? 1 : 0),
         wrong: prev.wrong + (isCorrect ? 0 : 1),
@@ -193,7 +219,7 @@ export default function QuizPage({
         },
       ]);
     },
-    [questions, currentIndex, recordQuizAnswer]
+    [questions, currentIndex, recordQuizAnswer, triggerFeedbackFx]
   );
 
   const handleSentenceOrderAnswer = useCallback(
@@ -201,6 +227,7 @@ export default function QuizPage({
       const currentItem = sentenceItems[currentIndex];
       if (!currentItem) return;
 
+      triggerFeedbackFx(isCorrect);
       setLiveScore((prev) => ({
         correct: prev.correct + (isCorrect ? 1 : 0),
         wrong: prev.wrong + (isCorrect ? 0 : 1),
@@ -216,7 +243,7 @@ export default function QuizPage({
         },
       ]);
     },
-    [sentenceItems, currentIndex]
+    [sentenceItems, currentIndex, triggerFeedbackFx]
   );
 
   const handleNextQuestion = useCallback(() => {
@@ -233,13 +260,18 @@ export default function QuizPage({
   const handleMatchingPairResult = useCallback(
     (word: VocabWord, isCorrect: boolean) => {
       recordQuizAnswer(word.id, isCorrect);
+      triggerFeedbackFx(true);
       setLiveScore((prev) => ({
         correct: prev.correct + (isCorrect ? 1 : 0),
         wrong: prev.wrong + (isCorrect ? 0 : 1),
       }));
     },
-    [recordQuizAnswer]
+    [recordQuizAnswer, triggerFeedbackFx]
   );
+
+  const handleMatchingMismatch = useCallback(() => {
+    triggerFeedbackFx(false);
+  }, [triggerFeedbackFx]);
 
   const handleMatchingComplete = useCallback((matchResults: QuestionResult[]) => {
     stopSpeaking();
@@ -288,6 +320,8 @@ export default function QuizPage({
 
   return (
     <div className="mx-auto max-w-5xl pb-10">
+      <QuizFeedbackFx event={fxEvent} />
+
       {phase === 'setup' && (
         <QuizSetup
           config={config}
@@ -371,6 +405,7 @@ export default function QuizPage({
               key={`matching-${sessionId}`}
               words={matchingWords}
               onPairResult={handleMatchingPairResult}
+              onMismatch={handleMatchingMismatch}
               onCompleteAll={handleMatchingComplete}
               onRoundChange={handleRoundChange}
             />

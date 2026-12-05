@@ -44,7 +44,7 @@ const CANONICAL_CATEGORIES = [
   'Thể thao',
 ];
 
-const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
+const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const PAGE_SIZE = 18;
 
 export default function ReadingLibrary({
@@ -78,6 +78,11 @@ export default function ReadingLibrary({
       2: { total: 0, read: 0 },
       3: { total: 0, read: 0 },
       4: { total: 0, read: 0 },
+      5: { total: 0, read: 0 },
+      6: { total: 0, read: 0 },
+      7: { total: 0, read: 0 },
+      8: { total: 0, read: 0 },
+      9: { total: 0, read: 0 },
     };
     for (const p of passages) {
       map[p.level].total += 1;
@@ -87,12 +92,27 @@ export default function ReadingLibrary({
   }, [passages, readSet]);
 
   const scopedLevelCounts = useMemo(() => {
-    const map: Record<HskLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const map: Record<HskLevel, number> = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0,
+      7: 0,
+      8: 0,
+      9: 0,
+    };
     for (const p of passages) {
       map[p.level] += 1;
     }
     return map;
   }, [passages]);
+
+  const availableLevels = useMemo(
+    () => HSK_LEVELS.filter((lvl) => scopedLevelCounts[lvl] > 0),
+    [scopedLevelCounts],
+  );
 
   const categories = useMemo(() => {
     const present = new Set<string>();
@@ -191,7 +211,7 @@ export default function ReadingLibrary({
               />
             </div>
             <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold text-[#78716C]">
-              {HSK_LEVELS.map((lvl) => (
+              {availableLevels.map((lvl) => (
                 <span
                   key={lvl}
                   className="rounded-md border border-[#E7E5E4] bg-white px-2 py-0.5"
@@ -242,7 +262,7 @@ export default function ReadingLibrary({
             >
               Mọi cấp ({passages.length})
             </button>
-            {HSK_LEVELS.map((lvl) => (
+            {availableLevels.map((lvl) => (
               <button
                 key={lvl}
                 type="button"

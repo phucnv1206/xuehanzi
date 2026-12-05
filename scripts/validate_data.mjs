@@ -79,9 +79,18 @@ function parseTsExport(filePath, exportName) {
   return new Function(`return (${literal});`)();
 }
 
-const expectedCounts = { 1: 150, 2: 150, 3: 300, 4: 600 };
-const expectedLessons = { 1: 15, 2: 15, 3: 20, 4: 20 };
-const expectedHsk30Counts = { 1: 506, 2: 750, 3: 953, 4: 972 };
+const expectedHsk30Counts = {
+  1: 506,
+  2: 750,
+  3: 953,
+  4: 972,
+  5: 1059,
+  6: 1123,
+  7: 1869,
+  8: 1869,
+  9: 1868,
+};
+const ALL_HSK_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 const validPos = new Set([
   'Danh từ',
@@ -128,12 +137,12 @@ function warn(msg) {
 
 const uniqueCjkChars = new Set();
 
-// 1. Validate hsk30_1.ts .. hsk30_4.ts (HSK 3.0 L1-4)
+// 1. Validate hsk30_1.ts .. hsk30_9.ts (HSK 3.0 L1-9)
 const hsk30Ids = new Set();
 const hsk30Hanzi = new Map();
 const hsk30Summary = {};
 
-for (const level of [1, 2, 3, 4]) {
+for (const level of ALL_HSK_LEVELS) {
   const filePath = path.join(dataDir, `hsk30_${level}.ts`);
   if (!fs.existsSync(filePath)) {
     err(`Missing file: ${filePath}`);
@@ -387,9 +396,10 @@ if (!fs.existsSync(charInfoPath)) {
   }
 }
 
-// 6. Validate grammar.ts (48 points, 12 per level)
+// 6. Validate grammar.ts (78 points: 12/level for L1-4, 6/level for L5-9)
 const grammarPath = path.join(dataDir, 'grammar.ts');
-const grammarCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+const grammarCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+const expectedGrammarCounts = { 1: 12, 2: 12, 3: 12, 4: 12, 5: 6, 6: 6, 7: 6, 8: 6, 9: 6 };
 if (!fs.existsSync(grammarPath)) {
   err(`Missing file: ${grammarPath}`);
 } else {
@@ -398,7 +408,7 @@ if (!fs.existsSync(grammarPath)) {
   for (const g of grammarPoints) {
     if (!g.id || gIds.has(g.id)) err(`grammar.ts invalid/duplicate id: "${g.id}"`);
     else gIds.add(g.id);
-    if (![1, 2, 3, 4].includes(g.level)) err(`grammar ${g.id}: invalid level ${g.level}`);
+    if (!ALL_HSK_LEVELS.includes(g.level)) err(`grammar ${g.id}: invalid level ${g.level}`);
     else grammarCounts[g.level]++;
     if (!g.title || !g.pattern || !g.explanationVi) err(`grammar ${g.id}: empty title/pattern/explanationVi`);
     if (!Array.isArray(g.examples) || g.examples.length < 2) {
@@ -409,9 +419,11 @@ if (!fs.existsSync(grammarPath)) {
       }
     }
   }
-  if (grammarPoints.length !== 48) err(`Expected 48 grammar points, got ${grammarPoints.length}`);
-  for (const lvl of [1, 2, 3, 4]) {
-    if (grammarCounts[lvl] !== 12) err(`HSK ${lvl} grammar: expected 12, got ${grammarCounts[lvl]}`);
+  if (grammarPoints.length !== 78) err(`Expected 78 grammar points, got ${grammarPoints.length}`);
+  for (const lvl of ALL_HSK_LEVELS) {
+    if (grammarCounts[lvl] !== expectedGrammarCounts[lvl]) {
+      err(`HSK ${lvl} grammar: expected ${expectedGrammarCounts[lvl]}, got ${grammarCounts[lvl]}`);
+    }
   }
 }
 
@@ -479,7 +491,7 @@ if (!fs.existsSync(snPath)) {
 
 console.log('\n=== XueHanzi Data Validation Summary ===');
 let grand30Total = 0;
-for (const level of [1, 2, 3, 4]) {
+for (const level of ALL_HSK_LEVELS) {
   if (hsk30Summary[level]) {
     grand30Total += hsk30Summary[level].count;
     console.log(
@@ -487,12 +499,12 @@ for (const level of [1, 2, 3, 4]) {
     );
   }
 }
-console.log(`Total HSK 3.0 words: ${grand30Total} / 3181 | Unique IDs: ${hsk30Ids.size} | Unique Hanzi: ${hsk30Hanzi.size}`);
+console.log(`Total HSK 3.0 words: ${grand30Total} / 10969 | Unique IDs: ${hsk30Ids.size} | Unique Hanzi: ${hsk30Hanzi.size}`);
 
 console.log(`Daily-life words: ${dailyWordCount} / 120 across ${Object.keys(dailyThemeCounts).length}/8 themes (unique hanzi: ${dailyHanzi.size})`);
 console.log(`Reading passages (HSK 3.0): HSK1=${readingCounts[1]}, HSK2=${readingCounts[2]}, HSK3=${readingCounts[3]}, HSK4=${readingCounts[4]} (total ${totalReadingPassages}/76, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
 console.log(`Unique CJK chars covered in charInfo.ts: ${coveredChars} / ${uniqueCjkChars.size} (map size: ${charInfoCount})`);
-console.log(`Grammar points: HSK1=${grammarCounts[1]}, HSK2=${grammarCounts[2]}, HSK3=${grammarCounts[3]}, HSK4=${grammarCounts[4]} (total ${Object.values(grammarCounts).reduce((a, b) => a + b, 0)}/48)`);
+console.log(`Grammar points: ${ALL_HSK_LEVELS.map((l) => `L${l}=${grammarCounts[l]}`).join(', ')} (total ${Object.values(grammarCounts).reduce((a, b) => a + b, 0)}/78)`);
 console.log(`Sentence orders: HSK1=${soCounts[1]}, HSK2=${soCounts[2]}, HSK3=${soCounts[3]}, HSK4=${soCounts[4]} (total ${Object.values(soCounts).reduce((a, b) => a + b, 0)}/60)`);
 console.log(`Special polyphone/polysemy notes: ${specialNoteCount} (all ${requiredSpecialKeys.length} required keys checked)`);
 console.log(`Errors: ${errors} | Warnings: ${warnings}`);

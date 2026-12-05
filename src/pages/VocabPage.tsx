@@ -48,7 +48,8 @@ interface VocabPageProps {
   onConsumeInitialSource?: () => void;
 }
 
-const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
+const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const DAILY_LIFE_LEVELS: HskLevel[] = [1, 2, 3, 4];
 
 const STATUS_FILTERS: { value: 'all' | WordStatus; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
@@ -181,7 +182,7 @@ export default function VocabPage({
   const hsk30LessonGroups = useMemo(() => {
     if (sourceMode !== 'hsk30' || selectedLevel === 'all') return [];
     const totalGroups = getHsk30LessonCount(selectedLevel);
-    const levelWords = getHsk30WordsByLevel(selectedLevel);
+    const levelWords = getHsk30WordsByLevel(selectedLevel) ?? [];
     const counts = new Map<number, number>();
     for (const w of levelWords) {
       counts.set(w.lesson, (counts.get(w.lesson) ?? 0) + 1);
@@ -220,7 +221,7 @@ export default function VocabPage({
     const base =
       selectedLevel === 'all'
         ? HSK30_ALL_WORDS
-        : getHsk30WordsByLevel(selectedLevel);
+        : (getHsk30WordsByLevel(selectedLevel) ?? []);
     if (selectedLevel !== 'all' && selectedLesson !== 'all') {
       return base.filter((w) => w.lesson === selectedLesson);
     }
@@ -358,13 +359,13 @@ export default function VocabPage({
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
             {sourceMode === 'hsk30'
-              ? 'Kho từ vựng HSK 3.0 (Cấp 1–4)'
+              ? 'Kho từ vựng HSK 3.0 (Cấp 1–9)'
               : 'Từ vựng Đời sống Thực chiến'}
           </h1>
           <p className="text-sm text-stone-500 mt-1">
             {sourceMode === 'hsk30'
-              ? 'Chuẩn mới HSK 3.0 (3.181 từ cấp 1–4) · Chia nhóm 25 từ · Hán-Việt · Chiết tự · SRS'
-              : '120 từ & khẩu ngữ hiện đại người Trung Quốc dùng hằng ngày kèm cách dùng thực tế'}
+              ? `Chuẩn mới HSK 3.0 (${HSK30_ALL_WORDS.length.toLocaleString('vi-VN')} từ cấp 1–9) · Chia nhóm 25 từ · Hán-Việt · Chiết tự · SRS`
+              : `${DAILY_LIFE_WORDS.length} từ & khẩu ngữ hiện đại người Trung Quốc dùng hằng ngày kèm cách dùng thực tế`}
           </p>
         </div>
 
@@ -454,7 +455,7 @@ export default function VocabPage({
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">
-                Cấp 1–4 chuẩn mới (506 / 750 / 953 / 972 từ)
+                Trọn bộ Cấp 1–9 chuẩn mới (Sơ cấp 1–3 · Trung cấp 4–6 · Cao cấp 7–9)
               </p>
             </div>
           </div>
@@ -555,10 +556,10 @@ export default function VocabPage({
                 ? `Tất cả (${HSK30_ALL_WORDS.length.toLocaleString('vi-VN')})`
                 : 'Mọi độ khó'}
             </button>
-            {HSK_LEVELS.map((lvl) => {
+            {(sourceMode === 'daily-life' ? DAILY_LIFE_LEVELS : HSK_LEVELS).map((lvl) => {
               const count =
                 sourceMode === 'hsk30'
-                  ? getHsk30WordsByLevel(lvl).length
+                  ? (getHsk30WordsByLevel(lvl) ?? []).length
                   : DAILY_LIFE_WORDS.filter(
                       (w) =>
                         w.level === lvl &&

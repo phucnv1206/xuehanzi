@@ -44,6 +44,11 @@ const LEVEL_TABS: { key: LevelFilter; label: string }[] = [
   { key: 2, label: 'HSK 2' },
   { key: 3, label: 'HSK 3' },
   { key: 4, label: 'HSK 4' },
+  { key: 5, label: 'HSK 5' },
+  { key: 6, label: 'HSK 6' },
+  { key: 7, label: 'HSK 7' },
+  { key: 8, label: 'HSK 8' },
+  { key: 9, label: 'HSK 9' },
 ];
 
 const PAGE_SIZE = 80;
@@ -76,9 +81,9 @@ export default function WordPickerSidebar({
   const filteredWords = useMemo(() => {
     let base: VocabWord[];
     if (levelFilter !== 'all' && lessonFilter !== 'all') {
-      base = getHsk30WordsByLesson(levelFilter, lessonFilter);
+      base = getHsk30WordsByLesson(levelFilter, lessonFilter) ?? [];
     } else if (levelFilter !== 'all') {
-      base = getHsk30WordsByLevel(levelFilter);
+      base = getHsk30WordsByLevel(levelFilter) ?? [];
     } else {
       base = HSK30_ALL_WORDS;
     }

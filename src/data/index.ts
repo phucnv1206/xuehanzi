@@ -18,6 +18,11 @@ import { HSK30_1_WORDS } from './hsk30_1';
 import { HSK30_2_WORDS } from './hsk30_2';
 import { HSK30_3_WORDS } from './hsk30_3';
 import { HSK30_4_WORDS } from './hsk30_4';
+import { HSK30_5_WORDS } from './hsk30_5';
+import { HSK30_6_WORDS } from './hsk30_6';
+import { HSK30_7_WORDS } from './hsk30_7';
+import { HSK30_8_WORDS } from './hsk30_8';
+import { HSK30_9_WORDS } from './hsk30_9';
 import { CHAR_INFO_MAP, getCharInfo, getWordHanViet, getRadicalGroups } from './charInfo';
 import { GRAMMAR_POINTS, getGrammarByLevel } from './grammar';
 import { SENTENCE_ORDER_ITEMS, getSentenceOrdersByLevel } from './sentenceOrders';
@@ -48,6 +53,11 @@ export {
   HSK30_2_WORDS,
   HSK30_3_WORDS,
   HSK30_4_WORDS,
+  HSK30_5_WORDS,
+  HSK30_6_WORDS,
+  HSK30_7_WORDS,
+  HSK30_8_WORDS,
+  HSK30_9_WORDS,
   CHAR_INFO_MAP,
   getCharInfo,
   getWordHanViet,
@@ -72,6 +82,11 @@ export const HSK30_ALL_WORDS: VocabWord[] = [
   ...HSK30_2_WORDS,
   ...HSK30_3_WORDS,
   ...HSK30_4_WORDS,
+  ...HSK30_5_WORDS,
+  ...HSK30_6_WORDS,
+  ...HSK30_7_WORDS,
+  ...HSK30_8_WORDS,
+  ...HSK30_9_WORDS,
 ];
 
 const HSK30_WORDS_BY_LEVEL: Record<HskLevel, VocabWord[]> = {
@@ -79,6 +94,11 @@ const HSK30_WORDS_BY_LEVEL: Record<HskLevel, VocabWord[]> = {
   2: HSK30_2_WORDS,
   3: HSK30_3_WORDS,
   4: HSK30_4_WORDS,
+  5: HSK30_5_WORDS,
+  6: HSK30_6_WORDS,
+  7: HSK30_7_WORDS,
+  8: HSK30_8_WORDS,
+  9: HSK30_9_WORDS,
 };
 
 const HSK30_WORD_BY_ID: Map<string, VocabWord> = new Map(

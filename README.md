@@ -1,6 +1,6 @@
 # XueHanzi (学汉字) — Ứng dụng Windows Desktop học tiếng Trung cho người Việt
 
-**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, học theo chuẩn **HSK 3.0 (Cấp 1–4)** mới nhất, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra**.
+**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, học trọn bộ chuẩn **HSK 3.0 (Cấp 1–9)** với hệ thống **Bài khóa 4 bước**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra** kèm hiệu ứng vui nhộn.
 
 > **Giấy phép:** MIT (`LICENSE`) · **Người phát triển:** `phucnv126`
 
@@ -8,21 +8,23 @@
 
 ## Tính năng nổi bật
 
-- **Từ vựng HSK 3.0 Chuẩn mới + Đời sống:**
-  - **HSK 3.0 (Cấp 1–4):** 3.181 từ chia theo 129 nhóm học (25 từ/nhóm).
+- **Lộ trình Bài học (31 Bài khóa HSK 1–9):**
+  - Mỗi bài gồm đủ 4 phần: **Từ vựng → Ngữ pháp → Bài khóa hội thoại (TTS + ẩn/hiện Pinyin & dịch) → Kiểm tra tổng hợp cuối bài** (trộn lẫn từ vựng & ngữ pháp).
+- **Từ vựng HSK 3.0 Đầy đủ (Cấp 1–9) + Đời sống:**
+  - **HSK 3.0 (Cấp 1–9):** **10.969 từ** đầy đủ Pinyin, nghĩa Việt, từ loại & ví dụ.
   - **Từ vựng Đời sống:** 120 từ thực tế theo 8 chủ đề.
   - **Flashcard 3D + SM-2 SRS:** Tự động lên lịch ôn tập, có nút chuyển `‹ Trước` / `Sau ›` hai bên thẻ và tự phát âm.
 - **Luyện đọc hiểu phân cấp (76 bài đọc HSK 3.0):**
-  - 76 bài đọc chuẩn HSK 3.0 (19 bài/cấp × 4 cấp) trải rộng **12 lĩnh vực** (*Đời sống, Ẩm thực, Hội thoại, Công sở, Du lịch, Văn hóa, Công nghệ, Sức khỏe, Giáo dục, Kinh doanh, Môi trường, Thể thao*).
+  - 76 bài đọc chuẩn HSK 3.0 trải rộng **12 lĩnh vực** (*Đời sống, Ẩm thực, Hội thoại, Công sở, Du lịch, Văn hóa, Công nghệ, Sức khỏe, Giáo dục, Kinh doanh, Môi trường, Thể thao*).
   - Bật/tắt Pinyin, dịch nghĩa từng câu, tra từ trực tiếp trong bài, đọc nối tiếp toàn bài và câu hỏi trắc nghiệm hiểu bài.
-- **Bộ thủ & Chiết tự (1.446 chữ Hán — phủ 100%):**
+- **Bộ thủ & Chiết tự (2.978 chữ Hán — phủ 100%):**
   - Tra cứu Hán Việt, bộ thủ, cấu tạo chiết tự, mẹo nhớ tiếng Việt và ghi chú **chữ đa âm / đa nghĩa**.
 - **Ngữ pháp & Luyện viết:**
-  - 48 cấu trúc ngữ pháp HSK 1–4 kèm cảnh báo lỗi hay gặp của người Việt.
-  - Luyện viết **Khải thư chuẩn nét 100% ngoại tuyến** (`hanzi-writer` + dữ liệu nét nhúng sẵn) và **bảng vẽ bút lông Hành thư**.
-- **9 chế độ kiểm tra thông minh:**
+  - **78 cấu trúc ngữ pháp HSK 1–9** kèm cảnh báo lỗi hay gặp của người Việt.
+  - Luyện viết **Khải thư chuẩn nét 100% ngoại tuyến** (`hanzi-writer` + 2.978 bộ nét nhúng sẵn) và **bảng vẽ bút lông Hành thư**.
+- **9 chế độ kiểm tra thông minh + Hiệu ứng Đúng/Sai vui nhộn:**
   - Nghe hiểu, Hán tự ↔ Nghĩa, Gõ Pinyin, Ghép cặp, Nhớ mặt chữ viết lại, Điền từ vào câu, Sắp xếp câu...
-  - Bộ chọn đáp án nhiễu cùng độ dài chữ/âm tiết, ưu tiên âm gần giống và loại trừ từ đồng âm gây nhầm lẫn.
+  - Hiệu ứng trả lời đúng (pháo hoa, mưa sao, tim bay, cúp) & trả lời sai phong phú (**sét đánh, cảnh báo đỏ, bom nổ, đóng băng, chóng mặt**) kèm âm thanh Web Audio ngoại tuyến và **nhân vật biểu cảm theo điểm số**.
 - **Trải nghiệm Desktop Windows mượt mà:**
   - Phát âm tiếng Trung tự nhiên qua Electron TTS proxy (có bộ nhớ đệm & fallback giọng máy).
   - **Chế độ chạy ngầm khay hệ thống (System Tray)** siêu nhẹ (~30 MB RAM), gợi ý **10 từ mỗi ngày** và đánh dấu đã thuộc ngay từ khay hệ thống.

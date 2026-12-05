@@ -24,6 +24,10 @@ export default defineConfig({
           if (id.includes('/src/data/') || id.includes('\\src\\data\\')) {
             if (id.includes('charInfo')) return 'hsk-charinfo';
             if (id.includes('readingHsk30_')) return 'hsk30-reading';
+            if (id.includes('hsk30_5') || id.includes('hsk30_6')) return 'hsk30-data-56';
+            if (id.includes('hsk30_7')) return 'hsk30-data-7';
+            if (id.includes('hsk30_8')) return 'hsk30-data-8';
+            if (id.includes('hsk30_9')) return 'hsk30-data-9';
             if (id.includes('hsk30_')) return 'hsk30-data';
             return 'hsk-common';
           }

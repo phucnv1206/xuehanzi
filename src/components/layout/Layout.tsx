@@ -13,6 +13,7 @@ import {
   Check,
   ClipboardCheck,
   Flame,
+  GraduationCap,
   LayoutDashboard,
   Menu,
   Network,
@@ -48,6 +49,12 @@ const NAV_ITEMS: {
     label: 'Tổng quan',
     shortLabel: 'Tổng quan',
     icon: LayoutDashboard,
+  },
+  {
+    id: 'lessons',
+    label: 'Bài học',
+    shortLabel: 'Bài học',
+    icon: GraduationCap,
   },
   {
     id: 'vocab',
@@ -293,7 +300,7 @@ export default function Layout({
                   </span>
                 </div>
                 <p className="text-[11px] text-stone-500 leading-none hidden xl:block">
-                  HSK 1–4 · Đời sống · Luyện đọc · Thư pháp
+                  HSK 3.0 (1–9) · Bài học · Đời sống · Thư pháp
                 </p>
               </div>
             </button>
@@ -331,7 +338,7 @@ export default function Layout({
                   type="button"
                   data-tour={`nav-${item.id}`}
                   onClick={() => onNavigate(item.id)}
-                  className={`relative z-10 flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`relative z-10 flex items-center gap-1 lg:gap-1.5 px-2 lg:px-2.5 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#C83E37]'
                       : 'text-stone-600 hover:text-[#1C1917] hover:bg-white/50'
@@ -426,7 +433,7 @@ export default function Layout({
         aria-label="Điều hướng di động"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E7E2DA] px-1 py-1.5"
       >
-        <div className="grid grid-cols-7 gap-0.5">
+        <div className="grid grid-cols-8 gap-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;

@@ -21,6 +21,8 @@ import type {
   ClickEffectId,
   ClickSoundId,
   FontScaleId,
+  QuizCorrectFxStyle,
+  QuizWrongFxStyle,
 } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
@@ -125,6 +127,25 @@ const CLICK_SOUND_OPTIONS: { id: ClickSoundId; label: string }[] = [
   { id: 'chime', label: 'Chuông gió' },
   { id: 'mechanical', label: 'Phím cơ' },
   { id: 'off', label: 'Tắt' },
+];
+
+const QUIZ_CORRECT_FX_OPTIONS: { id: QuizCorrectFxStyle; label: string }[] = [
+  { id: 'random', label: 'Ngẫu nhiên' },
+  { id: 'confetti', label: 'Pháo giấy' },
+  { id: 'stars', label: 'Sao vàng' },
+  { id: 'hearts', label: 'Trái tim' },
+  { id: 'trophy', label: 'Cúp vàng' },
+  { id: 'none', label: 'Tắt' },
+];
+
+const QUIZ_WRONG_FX_OPTIONS: { id: QuizWrongFxStyle; label: string }[] = [
+  { id: 'random', label: 'Ngẫu nhiên' },
+  { id: 'lightning', label: 'Sét đánh ⚡' },
+  { id: 'warning', label: 'Cảnh báo ⚠️' },
+  { id: 'explosion', label: 'Nổ tung 💥' },
+  { id: 'freeze', label: 'Đóng băng ❄️' },
+  { id: 'shake', label: 'Rung lắc' },
+  { id: 'none', label: 'Tắt' },
 ];
 
 const FONT_SCALE_OPTIONS: { id: FontScaleId; label: string }[] = [
@@ -559,6 +580,92 @@ export default function SettingsDrawer({
                       </button>
                     );
                   })}
+                </div>
+              </div>
+              {/* Quiz Answer Feedback FX */}
+              <div className="pt-3 border-t border-[#E7E2DA] space-y-3">
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-semibold text-[#1C1917]">
+                    Hiệu ứng trả lời đúng (Quiz)
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUIZ_CORRECT_FX_OPTIONS.map((opt) => {
+                      const active = settings.quizCorrectFx === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            updateSettings({ quizCorrectFx: opt.id })
+                          }
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#15803D] text-white border-[#15803D] shadow-xs'
+                              : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-[#15803D]/40'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-semibold text-[#1C1917]">
+                    Hiệu ứng trả lời sai (Quiz)
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUIZ_WRONG_FX_OPTIONS.map((opt) => {
+                      const active = settings.quizWrongFx === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            updateSettings({ quizWrongFx: opt.id })
+                          }
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                              : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-[#C83E37]/40'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#1C1917]">
+                      Âm thanh hiệu ứng Quiz
+                    </p>
+                    <p className="text-[11px] text-stone-500 mt-0.5">
+                      Phát tiếng sấm sét, còi báo, nổ vui nhộn &amp; chiến thắng
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.quizFxSound}
+                    onClick={() =>
+                      updateSettings({ quizFxSound: !settings.quizFxSound })
+                    }
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                      settings.quizFxSound ? 'bg-[#C83E37]' : 'bg-stone-300'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                        settings.quizFxSound
+                          ? 'translate-x-6'
+                          : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
                 </div>
               </div>
             </div>

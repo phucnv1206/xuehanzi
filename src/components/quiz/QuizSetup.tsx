@@ -39,7 +39,7 @@ interface QuizSetupProps {
   onStartSentenceOrderQuiz: (eligibleItems: SentenceOrderItem[]) => void;
 }
 
-const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4];
+const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const QUESTION_COUNTS = [5, 10, 20, 30] as const;
 
 const STATUS_OPTIONS: { value: StatusFilter; label: string; desc: string }[] = [
@@ -92,7 +92,17 @@ export default function QuizSetup({
   }, [config.vocabSource, hsk30Words, dailyLifeWords, allCombinedWords]);
 
   const levelWordCounts = useMemo(() => {
-    const counts: Record<HskLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const counts: Record<HskLevel, number> = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0,
+      7: 0,
+      8: 0,
+      9: 0,
+    };
     for (const w of activeSourceWords) {
       counts[w.level] = (counts[w.level] ?? 0) + 1;
     }
@@ -100,7 +110,17 @@ export default function QuizSetup({
   }, [activeSourceWords]);
 
   const levelSentenceCounts = useMemo(() => {
-    const counts: Record<HskLevel, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    const counts: Record<HskLevel, number> = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0,
+      7: 0,
+      8: 0,
+      9: 0,
+    };
     for (const item of sentenceOrderItems) {
       counts[item.level] = (counts[item.level] ?? 0) + 1;
     }
@@ -196,7 +216,7 @@ export default function QuizSetup({
             Kiểm tra &amp; Đánh giá từ vựng
           </h1>
           <p className="mt-1 text-sm text-[#57534E]">
-            Chọn từ 9 dạng bài kiểm tra (gồm 2 dạng chuẩn đề thi HSK thật) và phạm vi HSK 1–4.
+            Chọn từ 9 dạng bài kiểm tra (gồm 2 dạng chuẩn đề thi HSK thật) và phạm vi HSK 1–9.
           </p>
         </div>
       </div>
@@ -401,32 +421,67 @@ export default function QuizSetup({
           {/* Left column: HSK Levels + Lesson */}
           <div className="space-y-5">
             <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[#78716C]">
-                Cấp độ HSK (chọn một hoặc nhiều)
-              </label>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-semibold uppercase tracking-wide text-[#78716C]">
+                  Cấp độ HSK 1–9 (chọn một hoặc nhiều)
+                </label>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeConfig({ ...config, levels: [1, 2, 3, 4], lesson: 'all' })
+                    }
+                    className="cursor-pointer rounded-md border border-[#E7E5E4] bg-[#FAF8F5] px-2 py-0.5 text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
+                  >
+                    1–4
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeConfig({ ...config, levels: [5, 6, 7, 8, 9], lesson: 'all' })
+                    }
+                    className="cursor-pointer rounded-md border border-[#E7E5E4] bg-[#FAF8F5] px-2 py-0.5 text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
+                  >
+                    5–9
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeConfig({ ...config, levels: [...HSK_LEVELS], lesson: 'all' })
+                    }
+                    className="cursor-pointer rounded-md border border-[#E7E5E4] bg-[#FAF8F5] px-2 py-0.5 text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
+                  >
+                    Tất cả
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {HSK_LEVELS.map((lvl) => {
                   const active = config.levels.includes(lvl);
+                  const count = isSentenceOrderMode
+                    ? levelSentenceCounts[lvl]
+                    : levelWordCounts[lvl];
+                  const isEmpty = count === 0;
                   return (
                     <button
                       key={lvl}
                       type="button"
                       onClick={() => toggleLevel(lvl)}
-                      className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-3 py-2.5 transition-all ${
+                      className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-2 py-2 transition-all ${
                         active
                           ? 'border-[#C83E37] bg-[#C83E37] text-white shadow-xs'
-                          : 'border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] hover:border-[#C83E37]/40'
+                          : isEmpty
+                            ? 'border-[#E7E5E4] bg-[#FAF8F5]/50 text-[#A8A29E] hover:border-[#D6D3D1]'
+                            : 'border-[#E7E5E4] bg-[#FAF8F5] text-[#1C1917] hover:border-[#C83E37]/40'
                       }`}
                     >
-                      <span className="text-sm font-bold">HSK {lvl}</span>
+                      <span className="text-xs font-bold sm:text-sm">HSK {lvl}</span>
                       <span
-                        className={`text-[11px] ${
-                          active ? 'text-white/85' : 'text-[#78716C]'
+                        className={`text-[10px] sm:text-[11px] ${
+                          active ? 'text-white/85' : isEmpty ? 'text-[#A8A29E]' : 'text-[#78716C]'
                         }`}
                       >
-                        {isSentenceOrderMode
-                          ? `${levelSentenceCounts[lvl]} câu`
-                          : `${levelWordCounts[lvl]} từ`}
+                        {isSentenceOrderMode ? `${count} câu` : `${count} từ`}
                       </span>
                     </button>
                   );

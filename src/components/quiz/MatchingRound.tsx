@@ -7,6 +7,7 @@ import { shuffleArray, type QuestionResult } from './quizHelpers';
 interface MatchingRoundProps {
   words: VocabWord[];
   onPairResult: (word: VocabWord, isCorrect: boolean) => void;
+  onMismatch?: () => void;
   onCompleteAll: (results: QuestionResult[]) => void;
   onRoundChange?: (roundIndex: number, totalRounds: number) => void;
 }
@@ -32,6 +33,7 @@ function splitIntoRounds(words: VocabWord[]): VocabWord[][] {
 export default function MatchingRound({
   words,
   onPairResult,
+  onMismatch,
   onCompleteAll,
   onRoundChange,
 }: MatchingRoundProps) {
@@ -105,6 +107,7 @@ export default function MatchingRound({
         hadMistakeIdsRef.current.add(leftId);
         setRoundWrongAttempts((c) => c + 1);
         setWrongPair({ leftId, rightId });
+        onMismatch?.();
 
         if (wrongTimerRef.current !== null) {
           window.clearTimeout(wrongTimerRef.current);
@@ -116,7 +119,7 @@ export default function MatchingRound({
         }, 480);
       }
     },
-    [currentRoundWords, onPairResult]
+    [currentRoundWords, onPairResult, onMismatch]
   );
 
   const handleClickLeft = (id: string) => {
