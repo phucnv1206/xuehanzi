@@ -2921,147 +2921,10 @@ html[data-theme="lunar-new-year"] .border-\[\#C83E37\] {
 }
 
 /* =========================================================
-   4-Second Cinematic Intro Keyframes
-   (Christmas Winter, Spring New Year, Monochrome Ink Rain)
+   Seasonal Ambient & Cinematic Intro Keyframes
    ========================================================= */
 
-/* --- Christmas 4s Cinematic Intro --- */
-@keyframes xhz-xmas-snow-fall {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -12vh, 0) rotate(0deg);
-  }
-  12% {
-    opacity: var(--snow-opacity, 0.85);
-  }
-  52% {
-    transform: translate3d(var(--snow-drift, 24px), 50vh, 0) rotate(170deg);
-  }
-  88% {
-    opacity: var(--snow-opacity, 0.8);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(calc(var(--snow-drift, 24px) * -0.45), 108vh, 0) rotate(340deg);
-  }
-}
-
-@keyframes xhz-xmas-hero-flake {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -46vh, 0) scale(0.24) rotate(0deg);
-  }
-  8% {
-    opacity: 1;
-  }
-  30% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(0.24) rotate(24deg);
-  }
-  50% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(0.26) rotate(420deg);
-  }
-  56% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(0.56) rotate(540deg);
-  }
-  70% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.06) rotate(540deg);
-  }
-  86% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(0.99) rotate(540deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1) rotate(540deg);
-  }
-}
-
-@keyframes xhz-xmas-frozen-char {
-  0% {
-    opacity: 0;
-    transform: scale(0.84);
-    filter: blur(5px) brightness(1.35);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.03);
-    filter: blur(0px) brightness(1.08);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0px) brightness(1);
-  }
-}
-
-@keyframes xhz-xmas-ice-glint {
-  0% {
-    opacity: 0;
-    transform: translate3d(-140%, 0, 0) skewX(-22deg);
-  }
-  20% {
-    opacity: 0.9;
-  }
-  80% {
-    opacity: 0.75;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(180%, 0, 0) skewX(-22deg);
-  }
-}
-
-@keyframes xhz-xmas-title {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.xhz-xmas-snow-fall {
-  will-change: transform, opacity;
-  animation: xhz-xmas-snow-fall var(--snow-dur, 5.5s) linear var(--snow-delay, 0s) infinite;
-}
-
-.xhz-xmas-hero-flake {
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: xhz-xmas-hero-flake 2700ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
-}
-
-.xhz-xmas-frozen-char {
-  will-change: transform, opacity, filter;
-  animation: xhz-xmas-frozen-char 750ms ease-out 2250ms both;
-}
-
-.xhz-xmas-ice-glint {
-  will-change: transform, opacity;
-  animation: xhz-xmas-ice-glint 1300ms ease-in-out 2450ms both;
-}
-
-.xhz-xmas-title {
-  will-change: transform, opacity;
-  animation: xhz-xmas-title 650ms cubic-bezier(0.22, 1, 0.36, 1) 2650ms both;
-}
-
-/* --- Spring New Year 4s Cinematic Intro (new-year & lunar-new-year) --- */
-@keyframes xhz-spring-branch-sway {
-  0%, 100% {
-    transform: rotate(-2.2deg);
-  }
-  50% {
-    transform: rotate(2.2deg);
-  }
-}
-
+/* --- Spring New Year Ambient Decorations (used by SeasonalDecorations) --- */
 @keyframes xhz-spring-lantern-swing {
   0%, 100% {
     transform: rotate(-4.8deg);
@@ -3091,82 +2954,6 @@ html[data-theme="lunar-new-year"] .border-\[\#C83E37\] {
   }
 }
 
-@keyframes xhz-spring-hero-flower {
-  0% {
-    opacity: 0;
-    transform: translate3d(36vw, -28vh, 0) scale(0.24) rotate(-52deg);
-  }
-  10% {
-    opacity: 1;
-  }
-  44% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(0.24) rotate(-14deg);
-  }
-  66% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.08) rotate(8deg);
-  }
-  76% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.02) rotate(0deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-  }
-}
-
-@keyframes xhz-spring-petal-unfurl {
-  0% {
-    opacity: 0.65;
-    transform: scale(0.45);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes xhz-spring-char-bloom {
-  0% {
-    opacity: 0;
-    transform: scale(0.76);
-    filter: blur(3px);
-  }
-  68% {
-    opacity: 1;
-    transform: scale(1.04);
-    filter: blur(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
-  }
-}
-
-@keyframes xhz-spring-title {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.xhz-spring-branch-sway {
-  transform-origin: top right;
-  will-change: transform;
-  animation: xhz-spring-branch-sway 3.2s ease-in-out infinite;
-}
-
 .xhz-spring-lantern-swing {
   transform-origin: top center;
   will-change: transform;
@@ -3178,82 +2965,11 @@ html[data-theme="lunar-new-year"] .border-\[\#C83E37\] {
   animation: xhz-spring-petal-diagonal var(--petal-dur, 4.4s) linear var(--petal-delay, 0s) infinite;
 }
 
-.xhz-spring-hero-flower {
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: xhz-spring-hero-flower 2750ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
-}
-
-.xhz-spring-petal-unfurl {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: xhz-spring-petal-unfurl 950ms cubic-bezier(0.22, 1, 0.36, 1) var(--unfurl-delay, 1350ms) both;
-}
-
-.xhz-spring-char-bloom {
-  will-change: transform, opacity, filter;
-  animation: xhz-spring-char-bloom 750ms cubic-bezier(0.22, 1, 0.36, 1) 2250ms both;
-}
-
-.xhz-spring-title {
-  will-change: transform, opacity;
-  animation: xhz-spring-title 650ms cubic-bezier(0.22, 1, 0.36, 1) 2650ms both;
-}
-
-/* --- Monochrome Ink Rain 4s Cinematic Intro (ink-rain) --- */
-@keyframes xhz-ink-raindrop {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -14vh, 0) rotate(12deg);
-  }
-  12% {
-    opacity: var(--rain-opacity, 0.65);
-  }
-  86% {
-    opacity: var(--rain-opacity, 0.55);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--rain-dx, -9vw), 112vh, 0) rotate(12deg);
-  }
-}
-
-@keyframes xhz-ink-rain-blot {
-  0% {
-    opacity: 0;
-    transform: scale(0.08);
-  }
-  28% {
-    opacity: 0.5;
-    transform: scale(0.95);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.4);
-  }
-}
-
-@keyframes xhz-ink-rain-reveal {
-  0% {
-    clip-path: circle(0% at 50% 50%);
-    transform: scale(1.04);
-    opacity: 0.85;
-  }
-  18% {
-    opacity: 1;
-  }
-  100% {
-    clip-path: circle(135% at 50% 50%);
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
+/* --- Organic Ink Diffusion Reveal Intro Emblem (ink-rain) --- */
 @keyframes xhz-ink-mono-emerge {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.9);
+    transform: translate3d(0, 12px, 0) scale(0.92);
   }
   100% {
     opacity: 1;
@@ -3261,43 +2977,18 @@ html[data-theme="lunar-new-year"] .border-\[\#C83E37\] {
   }
 }
 
-.xhz-ink-raindrop {
-  will-change: transform, opacity;
-  animation: xhz-ink-raindrop var(--rain-dur, 1.3s) linear var(--rain-delay, 0s) infinite;
-}
-
-.xhz-ink-rain-blot {
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: xhz-ink-rain-blot 1400ms cubic-bezier(0.16, 1, 0.3, 1) var(--blot-delay, 0ms) both;
-}
-
-.xhz-ink-rain-reveal {
-  will-change: clip-path, transform, opacity;
-  animation: xhz-ink-rain-reveal 2050ms cubic-bezier(0.22, 1, 0.36, 1) 850ms both;
-}
-
 .xhz-ink-mono-emerge {
   will-change: transform, opacity;
-  animation: xhz-ink-mono-emerge 900ms cubic-bezier(0.22, 1, 0.36, 1) 2150ms both;
+  animation: xhz-ink-mono-emerge 950ms cubic-bezier(0.22, 1, 0.36, 1) 2250ms both;
 }
 
 /* --- Disable seasonal & cinematic intro motion cleanly when user selects "none" or prefers-reduced-motion --- */
 html[data-transition="none"] .xhz-bulb-twinkle,
 html[data-transition="none"] .xhz-lantern-sway,
-html[data-transition="none"] .xhz-spring-branch-sway,
 html[data-transition="none"] .xhz-spring-lantern-swing {
   animation: none !important;
 }
 
-html[data-transition="none"] .xhz-xmas-hero-flake,
-html[data-transition="none"] .xhz-xmas-frozen-char,
-html[data-transition="none"] .xhz-xmas-title,
-html[data-transition="none"] .xhz-spring-hero-flower,
-html[data-transition="none"] .xhz-spring-petal-unfurl,
-html[data-transition="none"] .xhz-spring-char-bloom,
-html[data-transition="none"] .xhz-spring-title,
-html[data-transition="none"] .xhz-ink-rain-reveal,
 html[data-transition="none"] .xhz-ink-mono-emerge {
   animation-duration: 1ms !important;
   animation-delay: 0ms !important;
@@ -3307,11 +2998,7 @@ html[data-transition="none"] .xhz-snow-fall,
 html[data-transition="none"] .xhz-fw-burst,
 html[data-transition="none"] .xhz-sparkle-rise,
 html[data-transition="none"] .xhz-blossom-drift,
-html[data-transition="none"] .xhz-xmas-snow-fall,
-html[data-transition="none"] .xhz-xmas-ice-glint,
-html[data-transition="none"] .xhz-spring-petal-diagonal,
-html[data-transition="none"] .xhz-ink-raindrop,
-html[data-transition="none"] .xhz-ink-rain-blot {
+html[data-transition="none"] .xhz-spring-petal-diagonal {
   animation: none !important;
   opacity: 0 !important;
 }
@@ -3319,19 +3006,10 @@ html[data-transition="none"] .xhz-ink-rain-blot {
 @media (prefers-reduced-motion: reduce) {
   .xhz-bulb-twinkle,
   .xhz-lantern-sway,
-  .xhz-spring-branch-sway,
   .xhz-spring-lantern-swing {
     animation: none !important;
   }
 
-  .xhz-xmas-hero-flake,
-  .xhz-xmas-frozen-char,
-  .xhz-xmas-title,
-  .xhz-spring-hero-flower,
-  .xhz-spring-petal-unfurl,
-  .xhz-spring-char-bloom,
-  .xhz-spring-title,
-  .xhz-ink-rain-reveal,
   .xhz-ink-mono-emerge {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
@@ -3341,11 +3019,7 @@ html[data-transition="none"] .xhz-ink-rain-blot {
   .xhz-fw-burst,
   .xhz-sparkle-rise,
   .xhz-blossom-drift,
-  .xhz-xmas-snow-fall,
-  .xhz-xmas-ice-glint,
-  .xhz-spring-petal-diagonal,
-  .xhz-ink-raindrop,
-  .xhz-ink-rain-blot {
+  .xhz-spring-petal-diagonal {
     animation: none !important;
     opacity: 0 !important;
   }

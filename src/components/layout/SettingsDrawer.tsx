@@ -253,7 +253,7 @@ const ALL_INTRO_ANIMATION_OPTIONS: {
 }[] = [
   { id: 'calligraphy', label: 'Á Đông thư pháp' },
   { id: 'ink-wash', label: 'Thủy Mặc loang' },
-  { id: 'ink-rain', label: 'Thủy Mặc · Mưa mực' },
+  { id: 'ink-rain', label: 'Thủy Mặc · Mực loang giấy dó' },
   { id: 'modern', label: 'Hiện đại' },
   { id: 'scroll', label: 'Cuộn thư pháp' },
   { id: 'christmas', label: 'Giáng sinh ❄️', seasonId: 'christmas' },
@@ -694,7 +694,7 @@ export default function SettingsDrawer({
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1B1917]/8 hover:bg-[#1B1917]/15 text-[10px] font-semibold text-[#1B1917] border border-[#1B1917]/15 transition-colors cursor-pointer"
                             >
                               <Play className="w-2.5 h-2.5 fill-current" />
-                              <span>Mưa mực</span>
+                              <span>Mực loang</span>
                             </button>
                           </div>
                         )}

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { IntroAnimationId } from '../../types';
+import CinematicChristmasIntro from './CinematicChristmasIntro';
+import CinematicSpringNewYearIntro from './CinematicSpringNewYearIntro';
+import OrganicInkDiffusionCanvas from './OrganicInkDiffusionCanvas';
 import SeasonalLogo from './SeasonalLogo';
 
 interface AppIntroOverlayProps {
@@ -24,421 +27,16 @@ const CALLIGRAPHY_PETALS: {
   { x: '48px', y: '-106px', rot: '185deg', delay: '460ms', left: '51%', top: '46%', size: 9 },
 ];
 
-const INTRO_XMAS_SNOWFLAKES = [
-  { left: '4%', size: 17, dur: '5.2s', delay: '-0.6s', drift: '22px', opacity: 0.88, glyph: '❄' },
-  { left: '11%', size: 12, dur: '6.4s', delay: '-2.3s', drift: '-18px', opacity: 0.72, glyph: '❅' },
-  { left: '19%', size: 19, dur: '4.9s', delay: '-3.8s', drift: '26px', opacity: 0.9, glyph: '✻' },
-  { left: '26%', size: 13, dur: '6.1s', delay: '-1.2s', drift: '-20px', opacity: 0.78, glyph: '❄' },
-  { left: '34%', size: 16, dur: '5.6s', delay: '-3.1s', drift: '20px', opacity: 0.82, glyph: '❅' },
-  { left: '42%', size: 11, dur: '6.7s', delay: '-0.4s', drift: '-16px', opacity: 0.7, glyph: '✻' },
-  { left: '49%', size: 18, dur: '5.1s', delay: '-2.7s', drift: '24px', opacity: 0.86, glyph: '❄' },
-  { left: '57%', size: 13, dur: '6.3s', delay: '-4.2s', drift: '-22px', opacity: 0.76, glyph: '❅' },
-  { left: '64%', size: 16, dur: '5.4s', delay: '-1.8s', drift: '18px', opacity: 0.84, glyph: '✻' },
-  { left: '72%', size: 12, dur: '6.5s', delay: '-3.4s', drift: '-18px', opacity: 0.74, glyph: '❄' },
-  { left: '79%', size: 18, dur: '5.0s', delay: '-0.9s', drift: '22px', opacity: 0.88, glyph: '❅' },
-  { left: '86%', size: 14, dur: '6.0s', delay: '-2.5s', drift: '-20px', opacity: 0.8, glyph: '✻' },
-  { left: '92%', size: 17, dur: '5.3s', delay: '-1.5s', drift: '16px', opacity: 0.86, glyph: '❄' },
-  { left: '97%', size: 12, dur: '6.2s', delay: '-3.9s', drift: '-14px', opacity: 0.72, glyph: '❅' },
-] as const;
-
-const INTRO_SPRING_PETALS = [
-  { left: '16%', size: 16, dur: '4.4s', delay: '-0.5s', opacity: 0.88 },
-  { left: '25%', size: 13, dur: '5.1s', delay: '-2.1s', opacity: 0.8 },
-  { left: '34%', size: 17, dur: '4.2s', delay: '-1.4s', opacity: 0.9 },
-  { left: '43%', size: 14, dur: '4.9s', delay: '-3.2s', opacity: 0.82 },
-  { left: '52%', size: 16, dur: '4.5s', delay: '-0.9s', opacity: 0.86 },
-  { left: '61%', size: 13, dur: '5.2s', delay: '-2.7s', opacity: 0.8 },
-  { left: '69%', size: 18, dur: '4.3s', delay: '-1.8s', opacity: 0.92 },
-  { left: '77%', size: 14, dur: '4.8s', delay: '-3.6s', opacity: 0.84 },
-  { left: '84%', size: 16, dur: '4.6s', delay: '-1.1s', opacity: 0.88 },
-  { left: '92%', size: 15, dur: '5.0s', delay: '-2.4s', opacity: 0.84 },
-  { left: '99%', size: 17, dur: '4.4s', delay: '-0.3s', opacity: 0.9 },
-  { left: '106%', size: 14, dur: '4.7s', delay: '-2.9s', opacity: 0.82 },
-] as const;
-
-const INTRO_INK_RAINDROPS = [
-  { left: '6%', height: 42, dur: '1.15s', delay: '0.00s', opacity: 0.56, dx: '-8vw' },
-  { left: '12%', height: 54, dur: '1.35s', delay: '0.18s', opacity: 0.64, dx: '-9vw' },
-  { left: '19%', height: 38, dur: '1.08s', delay: '0.42s', opacity: 0.52, dx: '-7vw' },
-  { left: '25%', height: 58, dur: '1.28s', delay: '0.08s', opacity: 0.68, dx: '-10vw' },
-  { left: '32%', height: 46, dur: '1.22s', delay: '0.31s', opacity: 0.58, dx: '-8vw' },
-  { left: '38%', height: 52, dur: '1.40s', delay: '0.55s', opacity: 0.62, dx: '-9vw' },
-  { left: '44%', height: 40, dur: '1.12s', delay: '0.14s', opacity: 0.54, dx: '-8vw' },
-  { left: '50%', height: 60, dur: '1.26s', delay: '0.04s', opacity: 0.72, dx: '-9vw' },
-  { left: '56%', height: 44, dur: '1.32s', delay: '0.36s', opacity: 0.6, dx: '-8vw' },
-  { left: '62%', height: 50, dur: '1.18s', delay: '0.22s', opacity: 0.64, dx: '-9vw' },
-  { left: '68%', height: 38, dur: '1.38s', delay: '0.48s', opacity: 0.5, dx: '-7vw' },
-  { left: '74%', height: 56, dur: '1.20s', delay: '0.11s', opacity: 0.66, dx: '-10vw' },
-  { left: '80%', height: 46, dur: '1.30s', delay: '0.27s', opacity: 0.58, dx: '-8vw' },
-  { left: '86%', height: 52, dur: '1.16s', delay: '0.40s', opacity: 0.62, dx: '-9vw' },
-  { left: '92%', height: 42, dur: '1.24s', delay: '0.19s', opacity: 0.56, dx: '-8vw' },
-  { left: '98%', height: 54, dur: '1.34s', delay: '0.33s', opacity: 0.64, dx: '-9vw' },
-] as const;
-
-const INTRO_INK_RAIN_BLOTS = [
-  { left: '24%', top: '34%', size: 112, delay: '220ms' },
-  { left: '72%', top: '30%', size: 124, delay: '380ms' },
-  { left: '50%', top: '50%', size: 156, delay: '520ms' },
-  { left: '34%', top: '66%', size: 118, delay: '680ms' },
-  { left: '68%', top: '64%', size: 128, delay: '840ms' },
-  { left: '52%', top: '38%', size: 108, delay: '1020ms' },
-] as const;
-
-const SNOWFLAKE_ARMS = [0, 60, 120, 180, 240, 300] as const;
-const SPRING_HERO_PETALS = [
-  { angle: 0, delay: '1280ms' },
-  { angle: 72, delay: '1340ms' },
-  { angle: 144, delay: '1400ms' },
-  { angle: 216, delay: '1460ms' },
-  { angle: 288, delay: '1520ms' },
-] as const;
-const SPRING_STAMEN_ANGLES = [
-  15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345,
-] as const;
-
 const HOLD_MS: Record<Exclude<IntroAnimationId, 'off'>, number> = {
   calligraphy: 1480,
   modern: 1150,
   scroll: 1450,
   'ink-wash': 4000,
-  'ink-rain': 4000,
-  christmas: 4000,
-  'new-year': 4000,
-  'lunar-new-year': 4000,
+  'ink-rain': 4600,
+  christmas: 5800,
+  'new-year': 6800,
+  'lunar-new-year': 6800,
 };
-
-function IntroChristmasStarSnowflakeSvg() {
-  return (
-    <svg
-      viewBox="0 0 160 160"
-      aria-hidden="true"
-      className="w-36 h-36 overflow-visible drop-shadow-[0_10px_24px_rgba(14,116,144,0.34)]"
-    >
-      <defs>
-        <linearGradient id="xhz-intro-xmas-arm" x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="45%" stopColor="#E0F2FE" />
-          <stop offset="100%" stopColor="#7DD3FC" />
-        </linearGradient>
-        <radialGradient id="xhz-intro-xmas-core" cx="44%" cy="36%" r="68%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="48%" stopColor="#E0F2FE" />
-          <stop offset="84%" stopColor="#BAE6FD" />
-          <stop offset="100%" stopColor="#38BDF8" />
-        </radialGradient>
-        <linearGradient id="xhz-intro-xmas-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#38BDF8" />
-          <stop offset="50%" stopColor="#0284C7" />
-          <stop offset="100%" stopColor="#0369A1" />
-        </linearGradient>
-      </defs>
-
-      {/* 6 detailed crystalline star branches */}
-      {SNOWFLAKE_ARMS.map((angle) => (
-        <g key={angle} transform={`rotate(${angle} 80 80)`}>
-          {/* Main crystal spear */}
-          <polygon
-            points="80,6 87,22 83.6,50 80,58 76.4,50 73,22"
-            fill="url(#xhz-intro-xmas-arm)"
-            stroke="#0284C7"
-            strokeWidth="1.4"
-            strokeLinejoin="round"
-          />
-          {/* Left facet highlight */}
-          <polygon
-            points="80,9 75.5,22.5 78,49 80,55"
-            fill="#FFFFFF"
-            opacity="0.86"
-          />
-          {/* Outer frost V-branches */}
-          <path
-            d="M80,23 L66,15 M80,23 L94,15"
-            fill="none"
-            stroke="#0284C7"
-            strokeWidth="3.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M80,23 L66,15 M80,23 L94,15"
-            fill="none"
-            stroke="#F0F9FF"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {/* Mid frost V-branches */}
-          <path
-            d="M80,36 L61,27 M80,36 L99,27"
-            fill="none"
-            stroke="#0284C7"
-            strokeWidth="3.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M80,36 L61,27 M80,36 L99,27"
-            fill="none"
-            stroke="#E0F2FE"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-          {/* Inner frost chevrons */}
-          <path
-            d="M80,47 L69,41 M80,47 L91,41"
-            fill="none"
-            stroke="#38BDF8"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          {/* Sparkling crystal diamond tip */}
-          <polygon
-            points="80,2 82.8,6.5 80,11 77.2,6.5"
-            fill="#FFFFFF"
-            stroke="#38BDF8"
-            strokeWidth="0.7"
-          />
-        </g>
-      ))}
-
-      {/* Inter-arm icy starburst webbing */}
-      <polygon
-        points="80,38 92,58 115,59 103,80 115,101 92,102 80,122 68,102 45,101 57,80 45,59 68,58"
-        fill="#E0F2FE"
-        fillOpacity="0.76"
-        stroke="#38BDF8"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Central frosted hexagonal crystal chamber */}
-      <polygon
-        points="80,41 113.8,60.5 113.8,99.5 80,119 46.2,99.5 46.2,60.5"
-        fill="url(#xhz-intro-xmas-core)"
-        stroke="url(#xhz-intro-xmas-rim)"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      {/* Crisp inner ice bevel */}
-      <polygon
-        points="80,47 108.6,63.5 108.6,96.5 80,113 51.4,96.5 51.4,63.5"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="1.8"
-        strokeOpacity="0.92"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function IntroSpringMaiBranchSvg({ isLunar }: { isLunar: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 340 240"
-      aria-hidden="true"
-      className="w-64 h-44 sm:w-80 sm:h-56 overflow-visible drop-shadow-[0_6px_14px_rgba(92,58,28,0.18)]"
-    >
-      {/* Graceful arching ink-brown mai branch from top-right */}
-      <path
-        d="M342,10 C286,28 232,54 176,82 C132,104 94,116 56,122"
-        fill="none"
-        stroke="#5C3A21"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M254,44 C228,68 208,96 186,126"
-        fill="none"
-        stroke="#6B4426"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M192,74 C162,62 134,58 106,62"
-        fill="none"
-        stroke="#6B4426"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-
-      {/* Clustered blooming golden mai flowers along branch */}
-      {[
-        { cx: 286, cy: 32, s: 1.05 },
-        { cx: 224, cy: 58, s: 0.96 },
-        { cx: 158, cy: 86, s: 1.0 },
-        { cx: 108, cy: 62, s: 0.85 },
-        { cx: 194, cy: 116, s: 0.88 },
-        { cx: 74, cy: 118, s: 0.92 },
-      ].map((b, i) => (
-        <g key={i} transform={`translate(${b.cx} ${b.cy}) scale(${b.s})`}>
-          <circle cx="0" cy="-7" r="6" fill="#FEF08A" stroke="#D97706" strokeWidth="0.8" />
-          <circle cx="6.7" cy="-2.2" r="6" fill="#FACC15" stroke="#D97706" strokeWidth="0.8" />
-          <circle cx="4.1" cy="5.7" r="6" fill="#FEF08A" stroke="#D97706" strokeWidth="0.8" />
-          <circle cx="-4.1" cy="5.7" r="6" fill="#FACC15" stroke="#D97706" strokeWidth="0.8" />
-          <circle cx="-6.7" cy="-2.2" r="6" fill="#FEF08A" stroke="#D97706" strokeWidth="0.8" />
-          <circle cx="0" cy="0" r="3" fill={isLunar ? '#DC2626' : '#EA580C'} />
-        </g>
-      ))}
-
-      {/* Small unopened golden buds */}
-      <circle cx="246" cy="28" r="4" fill="#F59E0B" />
-      <circle cx="132" cy="108" r="3.6" fill="#FACC15" />
-
-      {/* Hanging Red Silk Lantern swinging gently from branch */}
-      <g
-        className="xhz-spring-lantern-swing"
-        style={{ transformOrigin: '252px 48px' }}
-      >
-        <line x1="252" y1="48" x2="252" y2="70" stroke="#D97706" strokeWidth="2.2" />
-        <rect x="240" y="69" width="24" height="6" rx="2" fill="#D97706" stroke="#FEF08A" strokeWidth="1" />
-        <ellipse
-          cx="252"
-          cy="97"
-          rx="21"
-          ry="24"
-          fill={isLunar ? '#DC2626' : '#C83E37'}
-          stroke="#991B1B"
-          strokeWidth="1.4"
-        />
-        <ellipse cx="252" cy="97" rx="12" ry="23" fill="none" stroke="#991B1B" strokeWidth="1.1" />
-        <polygon points="252,83 265,97 252,111 239,97" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.2" />
-        <text
-          x="252"
-          y="102"
-          textAnchor="middle"
-          fontSize="14"
-          fontWeight="700"
-          fill="#B91C1C"
-          fontFamily="'KaiTi', 'STKaiti', serif"
-        >
-          福
-        </text>
-        <rect x="241" y="120" width="22" height="5.5" rx="2" fill="#D97706" stroke="#FEF08A" strokeWidth="1" />
-        <circle cx="252" cy="129.5" r="3.2" fill="#DC2626" stroke="#FACC15" strokeWidth="1" />
-        <line x1="248" y1="133" x2="246" y2="162" stroke="#D97706" strokeWidth="1.6" strokeLinecap="round" />
-        <line x1="252" y1="133" x2="252" y2="167" stroke="#DC2626" strokeWidth="2" strokeLinecap="round" />
-        <line x1="256" y1="133" x2="258" y2="162" stroke="#D97706" strokeWidth="1.6" strokeLinecap="round" />
-      </g>
-
-      {/* Hanging Lucky Golden Coin swinging gently beside the lantern */}
-      <g
-        className="xhz-spring-lantern-swing"
-        style={
-          {
-            transformOrigin: '198px 74px',
-            '--swing-delay': '-1.15s',
-          } as CSSProperties
-        }
-      >
-        <line x1="198" y1="74" x2="198" y2="96" stroke="#D97706" strokeWidth="1.8" />
-        <circle cx="198" cy="111" r="15" fill="#FACC15" stroke="#B45309" strokeWidth="1.8" />
-        <circle cx="198" cy="111" r="11" fill="none" stroke="#FEF08A" strokeWidth="1.1" />
-        <rect
-          x="193.6"
-          y="106.6"
-          width="8.8"
-          height="8.8"
-          rx="1"
-          fill="#FFFBF0"
-          stroke="#B45309"
-          strokeWidth="1.2"
-        />
-        <circle cx="198" cy="129" r="2.8" fill="#DC2626" stroke="#FDE047" strokeWidth="0.9" />
-        <line x1="195" y1="132" x2="193.5" y2="154" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" />
-        <line x1="198" y1="132" x2="198" y2="158" stroke="#B91C1C" strokeWidth="1.8" strokeLinecap="round" />
-        <line x1="201" y1="132" x2="202.5" y2="154" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-function IntroSpringBloomingMaiSvg({ isLunar }: { isLunar: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 160 160"
-      aria-hidden="true"
-      className="w-36 h-36 overflow-visible drop-shadow-[0_10px_26px_rgba(180,83,9,0.3)]"
-    >
-      <defs>
-        <radialGradient id="xhz-intro-mai-petal" cx="50%" cy="62%" r="60%">
-          <stop offset="0%" stopColor="#FFFDF5" />
-          <stop offset="46%" stopColor={isLunar ? '#FEF08A' : '#FEF3C7'} />
-          <stop offset="82%" stopColor={isLunar ? '#F59E0B' : '#FACC15'} />
-          <stop offset="100%" stopColor={isLunar ? '#DC2626' : '#EAB308'} />
-        </radialGradient>
-        <radialGradient id="xhz-intro-mai-core" cx="46%" cy="40%" r="62%">
-          <stop offset="0%" stopColor="#FFFDF5" />
-          <stop offset="64%" stopColor={isLunar ? '#FDE68A' : '#FEF3C7'} />
-          <stop offset="100%" stopColor={isLunar ? '#F59E0B' : '#FACC15'} />
-        </radialGradient>
-      </defs>
-
-      {/* 5 layered unfurling golden mai petals */}
-      {SPRING_HERO_PETALS.map(({ angle, delay }) => (
-        <g key={angle} transform={`rotate(${angle} 80 80)`}>
-          <g
-            className="xhz-spring-petal-unfurl"
-            style={{ '--unfurl-delay': delay } as CSSProperties}
-          >
-            <path
-              d="M80,75 C57,65 44,36 56,19 C65,7 95,7 104,19 C116,36 103,65 80,75 Z"
-              fill="url(#xhz-intro-mai-petal)"
-              stroke={isLunar ? '#B91C1C' : '#D97706'}
-              strokeWidth="1.9"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M80,62 C68,51 64,33 71,23 C76,17 84,17 89,23 C96,33 92,51 80,62 Z"
-              fill="#FFFFFF"
-              opacity="0.34"
-            />
-            <path
-              d="M80,68 L80,31"
-              fill="none"
-              stroke={isLunar ? '#DC2626' : '#D97706'}
-              strokeWidth="1.1"
-              strokeLinecap="round"
-              opacity="0.28"
-            />
-          </g>
-        </g>
-      ))}
-
-      {/* Warm golden stamen halo & core cushion */}
-      <circle
-        cx="80"
-        cy="80"
-        r="37"
-        fill="url(#xhz-intro-mai-core)"
-        stroke={isLunar ? '#DC2626' : '#D97706'}
-        strokeWidth="1.8"
-        strokeOpacity="0.72"
-      />
-
-      {/* Radiating golden stamens */}
-      {SPRING_STAMEN_ANGLES.map((angle) => (
-        <g key={angle} transform={`rotate(${angle} 80 80)`}>
-          <line
-            x1="80"
-            y1="47"
-            x2="80"
-            y2="38.5"
-            stroke={isLunar ? '#B91C1C' : '#D97706'}
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            opacity="0.78"
-          />
-          <circle
-            cx="80"
-            cy="36.6"
-            r="2.6"
-            fill={isLunar ? '#EF4444' : '#F59E0B'}
-            stroke="#FFFBEB"
-            strokeWidth="0.7"
-          />
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 const EXIT_MS = 380;
 
@@ -498,7 +96,7 @@ export default function AppIntroOverlay({
             }
           : style === 'ink-rain'
             ? {
-                background: '#F9F8F5',
+                background: '#F4F0E6',
               }
             : undefined;
 
@@ -861,105 +459,27 @@ export default function AppIntroOverlay({
         </>
       )}
 
-      {/* 5. NEW Thủy Mặc · Mưa mực đen trắng (4s Pure Monochrome Ink-Rain Intro) */}
+      {/* 5. Redesigned Organic Ink Diffusion Reveal (FBM + Domain Warping + Unified Mask on Giấy Dó) */}
       {style === 'ink-rain' && (
         <>
-          {/* Expanding radial ink-wash reveal of pure black-and-white monochrome Shan-Shui painting */}
-          <div
-            aria-hidden="true"
-            className="xhz-ink-rain-reveal pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <img
-              src="./assets/ink-wash-bg.jpg"
-              alt=""
-              decoding="async"
-              draggable={false}
-              className="w-full h-full object-cover object-center grayscale contrast-110 select-none"
-            />
-            {/* Luminous white-mist radial cushion so monochrome center calligraphy floats crisply */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse 62% 58% at 50% 50%, rgba(249, 248, 245, 0.80) 0%, rgba(249, 248, 245, 0.36) 54%, rgba(249, 248, 245, 0) 100%)',
-              }}
-            />
-          </div>
+          <OrganicInkDiffusionCanvas
+            imageSrc="./assets/ink-wash-bg.jpg"
+            durationMs={3900}
+          />
 
-          {/* 16 fine slanted monochrome raindrops */}
-          {INTRO_INK_RAINDROPS.map((drop, idx) => (
-            <span
-              key={idx}
-              aria-hidden="true"
-              className="xhz-ink-raindrop pointer-events-none absolute top-0 w-[1.5px] rounded-full"
-              style={
-                {
-                  left: drop.left,
-                  height: `${drop.height}px`,
-                  background:
-                    'linear-gradient(180deg, rgba(17,17,17,0) 0%, rgba(30,30,30,0.48) 55%, rgba(12,12,12,0.88) 100%)',
-                  '--rain-dur': drop.dur,
-                  '--rain-delay': drop.delay,
-                  '--rain-opacity': drop.opacity,
-                  '--rain-dx': drop.dx,
-                } as CSSProperties
-              }
-            />
-          ))}
-
-          {/* 6 staggered monochrome ink-impact ripples & organic blotches on Xuan paper */}
-          {INTRO_INK_RAIN_BLOTS.map((blot, idx) => (
-            <div
-              key={idx}
-              aria-hidden="true"
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
-              style={{ left: blot.left, top: blot.top }}
-            >
-              <svg
-                width={blot.size}
-                height={blot.size}
-                viewBox="0 0 120 120"
-                className="xhz-ink-rain-blot"
-                style={{ '--blot-delay': blot.delay } as CSSProperties}
-              >
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="48"
-                  fill="none"
-                  stroke="#1A1A1A"
-                  strokeWidth="1.2"
-                  strokeOpacity="0.42"
-                />
-                <circle
-                  cx="60"
-                  cy="60"
-                  r="30"
-                  fill="none"
-                  stroke="#2B2B2B"
-                  strokeWidth="1.4"
-                  strokeOpacity="0.34"
-                />
-                <path
-                  d="M60,36 C73,35 84,45 86,58 C88,72 78,84 64,86 C49,88 36,78 35,63 C34,48 47,37 60,36 Z"
-                  fill="#171717"
-                  fillOpacity="0.22"
-                />
-                <circle cx="60" cy="60" r="8" fill="#111111" fillOpacity="0.45" />
-              </svg>
-            </div>
-          ))}
-
-          {/* Center Pure Black-and-White Calligraphic 学 inside Black-Ink Enso Brush Circle (ZERO RED!) */}
+          {/* Center Pure Black-and-White Calligraphic 学 emerging calmly as ink settles */}
           <div className="relative z-10 flex flex-col items-center px-6">
-            <div className="xhz-ink-mono-emerge relative w-36 h-36 flex items-center justify-center mb-4">
-              {/* Luminous white Xuan mist halo */}
+            <div
+              className="xhz-ink-mono-emerge relative w-36 h-36 flex items-center justify-center mb-4"
+              style={{ animationDelay: '2250ms' }}
+            >
+              {/* Soft Xuan paper breath halo */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-1 rounded-full"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(255, 255, 255, 0.94) 0%, rgba(249, 248, 245, 0.72) 56%, rgba(249, 248, 245, 0) 78%)',
+                    'radial-gradient(circle, rgba(246, 242, 234, 0.90) 0%, rgba(245, 241, 232, 0.58) 54%, rgba(245, 241, 232, 0) 78%)',
                 }}
               />
 
@@ -972,287 +492,60 @@ export default function AppIntroOverlay({
                 <path
                   d="M36 31 C58 12 96 14 115 37 C133 58 132 94 110 114 C88 134 52 133 32 112 C12 91 12 55 32 36"
                   fill="none"
-                  stroke="#111111"
+                  stroke="#181817"
                   strokeWidth="9"
                   strokeLinecap="round"
                   opacity="0.09"
                 />
                 <path
                   d="M35 34 C53 16 90 13 112 33 C130 49 133 83 116 106 C99 130 62 135 37 118 C15 103 10 71 22 47 C25 41 29 37 34 35 C31 41 28 48 27 55 C22 75 29 99 46 110 C66 124 95 120 109 100 C122 82 120 53 104 39 C86 23 56 25 40 39 C37 41 32 37 35 34 Z"
-                  fill="#111111"
-                  opacity="0.92"
+                  fill="#181817"
+                  opacity="0.90"
                 />
                 <path
                   d="M42 28 C64 16 93 18 111 35"
                   fill="none"
-                  stroke="#1F1F1F"
+                  stroke="#262624"
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeDasharray="24 7 10 5"
-                  opacity="0.46"
+                  opacity="0.44"
                 />
               </svg>
 
-              {/* Pure deep black-ink calligraphy 学 (ZERO red) */}
-              <span className="relative z-10 font-kai text-[64px] font-bold leading-none text-[#111111] -translate-y-[1px]">
+              {/* Pure deep black-ink calligraphy 学 */}
+              <span className="relative z-10 font-kai text-[64px] font-bold leading-none text-[#181817] -translate-y-[1px]">
                 学
               </span>
             </div>
 
             <div
               className="xhz-ink-mono-emerge flex items-baseline gap-2.5"
-              style={{ animationDelay: '2450ms' }}
+              style={{ animationDelay: '2550ms' }}
             >
-              <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111]">
+              <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#181817]">
                 XueHanzi
               </span>
-              <span className="font-kai text-2xl sm:text-3xl font-bold text-[#222222]">
+              <span className="font-kai text-2xl sm:text-3xl font-bold text-[#272725]">
                 学汉字
               </span>
             </div>
 
             <p
-              className="xhz-ink-mono-emerge mt-2.5 text-sm sm:text-[15px] font-medium text-[#3F3F3F] tracking-wider text-center"
-              style={{ animationDelay: '2720ms' }}
+              className="xhz-ink-mono-emerge mt-2.5 text-sm sm:text-[15px] font-medium text-[#4A4843] tracking-wider text-center"
+              style={{ animationDelay: '2820ms' }}
             >
-              XueHanzi 学汉字 · 烟雨泼墨
+              Thủy Mặc · 笔墨浸纸
             </p>
           </div>
         </>
       )}
 
-      {/* 6. Remade Christmas 4s Frosted Winter Wonderland + 6-Pointed Frozen Snowflake Intro */}
-      {style === 'christmas' && (
-        <>
-          {/* Full-bleed winter wonderland painting backdrop + soft snowy center mist */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <img
-              src="./assets/christmas-bg.jpg"
-              alt=""
-              decoding="async"
-              draggable={false}
-              className="w-full h-full object-cover object-center select-none"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse 62% 58% at 50% 48%, rgba(244, 250, 255, 0.78) 0%, rgba(235, 246, 254, 0.36) 56%, rgba(235, 246, 254, 0.08) 100%)',
-              }}
-            />
-          </div>
+      {/* 6. Cinematic 4-Stage Christmas Intro (Multi-Layer Snowstorm -> Bezier Crystal -> Icicle 学) */}
+      {style === 'christmas' && <CinematicChristmasIntro />}
 
-          {/* 14 gentle falling snowflakes */}
-          {INTRO_XMAS_SNOWFLAKES.map((flake, idx) => (
-            <span
-              key={idx}
-              aria-hidden="true"
-              className="xhz-xmas-snow-fall pointer-events-none absolute leading-none"
-              style={
-                {
-                  left: flake.left,
-                  top: '-24px',
-                  fontSize: `${flake.size}px`,
-                  color: idx % 2 === 0 ? '#FFFFFF' : '#BAE6FD',
-                  textShadow: '0 1px 4px rgba(14, 116, 144, 0.35)',
-                  '--snow-dur': flake.dur,
-                  '--snow-delay': flake.delay,
-                  '--snow-drift': flake.drift,
-                  '--snow-opacity': flake.opacity,
-                } as CSSProperties
-              }
-            >
-              {flake.glyph}
-            </span>
-          ))}
-
-          {/* Center Hero: Pure 6-pointed star snowflake (NO square frame!) + frozen icy 学 */}
-          <div className="relative z-10 flex flex-col items-center px-6">
-            <div className="relative w-36 h-36 flex items-center justify-center mb-5">
-              {/* Soft icy crystal halo behind enlarged snowflake */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-full"
-                style={{
-                  background:
-                    'radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(186, 230, 253, 0.38) 46%, transparent 74%)',
-                }}
-              />
-
-              {/* Spinning & enlarging 6-pointed star snowflake SVG */}
-              <div className="xhz-xmas-hero-flake relative w-36 h-36 flex items-center justify-center">
-                <IntroChristmasStarSnowflakeSvg />
-              </div>
-
-              {/* Icy glint sweep clipped cleanly across the snowflake crystal */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-2 overflow-hidden rounded-full"
-              >
-                <span className="xhz-xmas-ice-glint block w-14 h-full bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-              </div>
-
-              {/* Upright frozen icy calligraphy 学 materializing inside the enlarged snowflake */}
-              <svg
-                viewBox="0 0 120 120"
-                aria-hidden="true"
-                className="xhz-xmas-frozen-char pointer-events-none absolute inset-0 w-36 h-36 overflow-visible"
-              >
-                <defs>
-                  <linearGradient id="xhz-frozen-char-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="42%" stopColor="#E0F2FE" />
-                    <stop offset="78%" stopColor="#7DD3FC" />
-                    <stop offset="100%" stopColor="#0284C7" />
-                  </linearGradient>
-                </defs>
-                <text
-                  x="60"
-                  y="78"
-                  textAnchor="middle"
-                  fontSize="54"
-                  fontWeight="700"
-                  fontFamily="'KaiTi', 'STKaiti', 'BiauKai', serif"
-                  fill="url(#xhz-frozen-char-fill)"
-                  stroke="#0369A1"
-                  strokeWidth="2.1"
-                  paintOrder="stroke fill"
-                  style={{
-                    filter: 'drop-shadow(0 0 6px rgba(255, 255, 255, 0.95))',
-                  }}
-                >
-                  学
-                </text>
-              </svg>
-            </div>
-
-            <div className="xhz-xmas-title flex flex-col items-center">
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F2942] drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)]">
-                  XueHanzi
-                </span>
-                <span className="font-kai text-2xl sm:text-3xl font-bold text-[#0369A1] drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)]">
-                  学汉字
-                </span>
-              </div>
-
-              <p className="mt-2.5 text-sm sm:text-base font-semibold text-[#1E3A5F] tracking-wide bg-white/65 px-4 py-1 rounded-full border border-[#BAE6FD]/80 shadow-2xs">
-                Giáng sinh an lành · 圣诞快乐 ❄️
-              </p>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* 7. Remade Spring New Year & Lunar New Year 4s Blooming Golden Mai Intro */}
-      {isSpringIntro && (
-        <>
-          {/* Full-bleed sunlit spring golden-mai painting backdrop + warm sunlit center mist */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <img
-              src="./assets/spring-new-year-bg.jpg"
-              alt=""
-              decoding="async"
-              draggable={false}
-              className="w-full h-full object-cover object-center select-none"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse 62% 58% at 50% 48%, rgba(255, 251, 240, 0.78) 0%, rgba(255, 249, 232, 0.36) 56%, rgba(255, 249, 232, 0.06) 100%)',
-              }}
-            />
-          </div>
-
-          {/* Animated swaying foreground golden mai branch at top-right with swinging lantern & coin */}
-          <div
-            aria-hidden="true"
-            className="xhz-spring-branch-sway pointer-events-none absolute -top-2 -right-2 z-10"
-          >
-            <IntroSpringMaiBranchSvg isLunar={isLunarIntro} />
-          </div>
-
-          {/* 12 golden mai petals drifting diagonally in the spring breeze */}
-          {INTRO_SPRING_PETALS.map((petal, idx) => (
-            <svg
-              key={idx}
-              width={petal.size}
-              height={petal.size}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              className="xhz-spring-petal-diagonal pointer-events-none absolute"
-              style={
-                {
-                  left: petal.left,
-                  top: '-24px',
-                  '--petal-dur': petal.dur,
-                  '--petal-delay': petal.delay,
-                  '--petal-opacity': petal.opacity,
-                } as CSSProperties
-              }
-            >
-              <path
-                d="M12,3 C16.5,4.2 19.2,9.2 17.6,14.5 C16.2,19 12.6,21.2 11.4,21.2 C8.2,21.2 5.4,17.2 6.2,12.2 C6.9,7.6 9.2,3.6 12,3 Z"
-                fill={idx % 3 === 0 && isLunarIntro ? '#FCA5A5' : idx % 2 === 0 ? '#FACC15' : '#FDE047'}
-                stroke={idx % 3 === 0 && isLunarIntro ? '#DC2626' : '#D97706'}
-                strokeWidth="0.9"
-                strokeOpacity="0.6"
-              />
-            </svg>
-          ))}
-
-          {/* Center Hero: Pure blooming 5-petal golden mai flower (NO square frame!) + calligraphy 学 */}
-          <div className="relative z-10 flex flex-col items-center px-6">
-            <div className="relative w-36 h-36 flex items-center justify-center mb-5">
-              {/* Soft warm sunlit aura behind the blooming flower */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-full"
-                style={{
-                  background:
-                    'radial-gradient(circle, rgba(255, 253, 240, 0.86) 0%, rgba(254, 240, 138, 0.36) 46%, transparent 74%)',
-                }}
-              />
-
-              {/* Gliding & blooming 5-petal golden mai flower SVG */}
-              <div className="xhz-spring-hero-flower relative w-36 h-36 flex items-center justify-center">
-                <IntroSpringBloomingMaiSvg isLunar={isLunarIntro} />
-              </div>
-
-              {/* Warm crimson-gold calligraphy 学 blooming at the heart of the flower */}
-              <span
-                className={`xhz-spring-char-bloom pointer-events-none absolute font-kai text-[56px] font-bold leading-none -translate-y-[1px] ${
-                  isLunarIntro ? 'text-[#991B1B]' : 'text-[#A62B1F]'
-                }`}
-                style={{
-                  textShadow:
-                    '0 0 10px rgba(255, 251, 235, 0.98), 0 2px 4px rgba(217, 119, 6, 0.35)',
-                }}
-              >
-                学
-              </span>
-            </div>
-
-            <div className="xhz-spring-title flex flex-col items-center">
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#2B1F14] drop-shadow-[0_1px_8px_rgba(255,251,240,0.92)]">
-                  XueHanzi
-                </span>
-                <span className="font-kai text-2xl sm:text-3xl font-bold text-[#B91C1C] drop-shadow-[0_1px_8px_rgba(255,251,240,0.92)]">
-                  学汉字
-                </span>
-              </div>
-
-              <p className="mt-2.5 text-sm sm:text-base font-semibold text-[#5C3D1E] tracking-wide text-center bg-[#FFFDF7]/72 px-4 py-1 rounded-full border border-[#EAD4A6]/90 shadow-2xs">
-                {isLunarIntro
-                  ? 'Tết Nguyên Đán · 春节快乐 · 恭喜发财 🏮'
-                  : 'Chúc Mừng Năm Mới · 新年快乐 🌸'}
-              </p>
-            </div>
-          </div>
-        </>
-      )}
+      {/* 7. Cinematic 5-Stage Spring New Year & Lunar New Year Intro (Breeze -> Gust -> Stem Detachment -> Staggered Bloom -> Spring Calligraphy 学) */}
+      {isSpringIntro && <CinematicSpringNewYearIntro isLunar={isLunarIntro} />}
 
       {/* Subtle Skip Hint */}
       <span
