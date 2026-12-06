@@ -212,6 +212,7 @@ export default function Layout({
   );
 
   const handleStartUpdate = (info: UpdateCheckResult) => {
+    setIntroState(null);
     setShowSettingsDrawer(false);
     setShowAboutModal(false);
     setActiveTourScope(null);
@@ -278,13 +279,10 @@ export default function Layout({
 
   const handlePreviewIntro = useCallback(
     (style: Exclude<IntroAnimationId, 'off'>) => {
-      setShowSettingsDrawer(false);
       setShowAboutModal(false);
       setActiveTourScope(null);
       setStreakCelebration(null);
-      window.setTimeout(() => {
-        setIntroState({ key: Date.now(), style });
-      }, 140);
+      setIntroState({ key: Date.now(), style });
     },
     [],
   );
@@ -670,6 +668,7 @@ export default function Layout({
 
       <SettingsDrawer
         isOpen={showSettingsDrawer}
+        suspendEscape={Boolean(introState)}
         onClose={() => setShowSettingsDrawer(false)}
         onOpenAbout={() => setShowAboutModal(true)}
         onStartUpdate={handleStartUpdate}

@@ -119,7 +119,15 @@ export function SubViewTransition({
   const combinedClass = [animClass, className].filter(Boolean).join(' ');
 
   return (
-    <div key={String(transitionKey)} className={combinedClass || undefined}>
+    <div
+      key={String(transitionKey)}
+      className={combinedClass || undefined}
+      onAnimationEnd={(e) => {
+        if (animClass && e.target === e.currentTarget) {
+          e.currentTarget.classList.remove(animClass);
+        }
+      }}
+    >
       {children}
     </div>
   );
@@ -151,7 +159,15 @@ export default function PageTransition({ page, children }: PageTransitionProps) 
 
   return (
     <div className="relative overflow-x-clip">
-      <div key={page} className={animClass}>
+      <div
+        key={page}
+        className={animClass || undefined}
+        onAnimationEnd={(e) => {
+          if (animClass && e.target === e.currentTarget) {
+            e.currentTarget.classList.remove(animClass);
+          }
+        }}
+      >
         {children}
       </div>
 

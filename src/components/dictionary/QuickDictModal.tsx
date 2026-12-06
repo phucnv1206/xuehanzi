@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   BookA,
@@ -107,9 +108,11 @@ export default function QuickDictModal({
     inputRef.current?.focus();
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-6 pt-6 sm:pt-12 overflow-y-auto ${
+      className={`fixed inset-0 z-[75] h-screen w-screen flex items-start justify-center bg-stone-950/45 backdrop-blur-xs p-3 sm:p-6 pt-6 sm:pt-12 overflow-y-auto ${
         isClosing ? 'xhz-backdrop-out pointer-events-none' : 'xhz-backdrop-in'
       }`}
       onClick={onClose}
@@ -328,6 +331,7 @@ export default function QuickDictModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

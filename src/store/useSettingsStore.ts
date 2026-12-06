@@ -114,18 +114,18 @@ export const DEFAULT_CUSTOM_COLORS: CustomThemeColors = {
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   speechRate: 0.9,
-  theme: 'paper',
+  theme: 'ink-wash',
   customColors: { ...DEFAULT_CUSTOM_COLORS },
   fontScale: 'normal',
   autoPlayAudio: false,
   runInBackground: false,
-  clickEffect: 'ripple',
+  clickEffect: 'ink-drop',
   clickSound: 'soft-pop',
   quizCorrectFx: 'random',
   quizWrongFx: 'random',
   quizFxSound: true,
-  pageTransition: 'smart-slide',
-  introAnimation: 'calligraphy',
+  pageTransition: 'ink-brush',
+  introAnimation: 'ink-rain',
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;

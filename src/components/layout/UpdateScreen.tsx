@@ -136,7 +136,7 @@ export default function UpdateScreen({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#FAF8F5]/95 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[110] bg-[#FAF8F5]/95 backdrop-blur-sm flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="update-screen-title"
@@ -164,7 +164,11 @@ export default function UpdateScreen({
                 {progress.mode === 'asar' ? (
                   <>
                     <Zap className="w-3 h-3 text-[#C83E37]" />
-                    <span>Cập nhật nhanh (~6 MB)</span>
+                    <span>
+                      {updateInfo.asarSize && updateInfo.asarSize > 0
+                        ? `Cập nhật nhanh (~${formatMbVi(updateInfo.asarSize)} MB)`
+                        : 'Cập nhật nhanh'}
+                    </span>
                   </>
                 ) : (
                   <span>Cập nhật bộ cài</span>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import {
   playCorrectFxSound,
@@ -121,60 +122,66 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
 
     const timer = window.setTimeout(() => {
       setActive((curr) => (curr && curr.eventId === event.id ? null : curr));
-    }, 1150);
+    }, 1200);
 
     return () => window.clearTimeout(timer);
   }, [event, settings.quizCorrectFx, settings.quizWrongFx, settings.quizFxSound]);
 
-  // Deterministic particle layout per eventId so renders stay pure & smooth
+  // Deterministic full-screen particle layout per eventId
   const particles = useMemo(() => {
     if (!active) return [];
     const seed = active.eventId * 97 + 13;
-    return Array.from({ length: 26 }, (_, i) => {
+    return Array.from({ length: 36 }, (_, i) => {
       const pseudo = ((seed + i * 37) % 100) / 100;
       const pseudo2 = ((seed + i * 53) % 100) / 100;
-      const left = 6 + ((i * 3.7 + pseudo * 7) % 88);
-      const dx = Math.round((pseudo - 0.5) * 160);
-      const dy = Math.round(240 + pseudo2 * 260);
-      const rot = Math.round((pseudo - 0.5) * 900);
-      const delayMs = Math.round((i % 7) * 35);
-      const size = 8 + (i % 5) * 2;
+      const left = 2 + ((i * 2.75 + pseudo * 5.5) % 96);
+      const dx = Math.round((pseudo - 0.5) * 220);
+      const dyVh = Math.round(68 + pseudo2 * 40);
+      const rot = Math.round((pseudo - 0.5) * 960);
+      const delayMs = Math.round((i % 8) * 32);
+      const size = 9 + (i % 5) * 2.5;
       const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-      return { i, left, dx, dy, rot, delayMs, size, color };
+      return { i, left, dx, dyVh, rot, delayMs, size, color };
     });
   }, [active]);
 
-  if (!active) return null;
+  if (!active || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       key={active.eventId}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 overflow-hidden select-none"
+      className="pointer-events-none fixed inset-0 z-[95] h-screen w-screen overflow-hidden select-none"
     >
       {/* ===================== CORRECT EFFECTS ===================== */}
       {active.isCorrect && active.style === 'confetti' && (
         <>
+          <div
+            className="animate-quiz-screen-fade absolute inset-0"
+            style={{
+              boxShadow: 'inset 0 0 90px 18px rgba(21, 128, 61, 0.22)',
+            }}
+          />
           {particles.map((p) => (
             <span
               key={p.i}
-              className="animate-quiz-confetti-fall absolute top-0 rounded-xs"
+              className="animate-quiz-confetti-fall absolute -top-2 rounded-xs"
               style={
                 {
                   left: `${p.left}%`,
                   width: `${p.size}px`,
-                  height: `${Math.round(p.size * 0.55)}px`,
+                  height: `${Math.round(p.size * 0.58)}px`,
                   backgroundColor: p.color,
                   animationDelay: `${p.delayMs}ms`,
                   '--confetti-dx': `${p.dx}px`,
-                  '--confetti-dy': `${p.dy}px`,
+                  '--confetti-dy': `${p.dyVh}vh`,
                   '--confetti-rot': `${p.rot}deg`,
                 } as CSSProperties
               }
             />
           ))}
           <div className="flex h-full items-start justify-center pt-20">
-            <div className="animate-quiz-pop-in flex items-center gap-2.5 rounded-2xl border-2 border-[#15803D]/30 bg-white/95 px-5 py-3 shadow-xl backdrop-blur-xs">
+            <div className="animate-quiz-pop-in flex items-center gap-2.5 rounded-2xl border-2 border-[#15803D]/35 bg-white/95 px-6 py-3.5 shadow-2xl backdrop-blur-xs">
               <span className="text-2xl">🎉</span>
               <span className="text-base font-extrabold text-[#15803D]">{active.label}</span>
             </div>
@@ -184,17 +191,25 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
 
       {active.isCorrect && active.style === 'stars' && (
         <>
-          {particles.slice(0, 18).map((p) => (
+          <div
+            className="animate-quiz-screen-fade absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.24) 0%, rgba(251, 191, 36, 0.08) 45%, transparent 78%)',
+              boxShadow: 'inset 0 0 85px 16px rgba(217, 119, 6, 0.22)',
+            }}
+          />
+          {particles.slice(0, 26).map((p) => (
             <span
               key={p.i}
-              className="animate-quiz-confetti-fall absolute top-4 text-amber-400 drop-shadow-xs"
+              className="animate-quiz-confetti-fall absolute -top-2 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]"
               style={
                 {
                   left: `${p.left}%`,
-                  fontSize: `${p.size + 10}px`,
+                  fontSize: `${p.size + 12}px`,
                   animationDelay: `${p.delayMs}ms`,
                   '--confetti-dx': `${p.dx}px`,
-                  '--confetti-dy': `${p.dy}px`,
+                  '--confetti-dy': `${p.dyVh}vh`,
                   '--confetti-rot': `${p.rot}deg`,
                 } as CSSProperties
               }
@@ -203,7 +218,7 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
             </span>
           ))}
           <div className="flex h-full items-start justify-center pt-20">
-            <div className="animate-quiz-pop-in flex items-center gap-2.5 rounded-2xl border-2 border-[#D97706]/40 bg-gradient-to-r from-amber-50 to-yellow-50 px-5 py-3 shadow-xl">
+            <div className="animate-quiz-pop-in flex items-center gap-2.5 rounded-2xl border-2 border-[#D97706]/45 bg-gradient-to-r from-amber-50 to-yellow-50 px-6 py-3.5 shadow-2xl">
               <span className="text-2xl">⭐</span>
               <span className="text-base font-extrabold text-[#B45309]">{active.label}</span>
             </div>
@@ -213,17 +228,23 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
 
       {active.isCorrect && active.style === 'hearts' && (
         <>
-          {particles.slice(0, 16).map((p) => (
+          <div
+            className="animate-quiz-screen-fade absolute inset-0"
+            style={{
+              boxShadow: 'inset 0 0 95px 18px rgba(244, 63, 94, 0.22)',
+            }}
+          />
+          {particles.slice(0, 24).map((p) => (
             <span
               key={p.i}
-              className="animate-quiz-confetti-fall absolute top-6 drop-shadow-xs"
+              className="animate-quiz-confetti-fall absolute -top-2 drop-shadow-xs"
               style={
                 {
                   left: `${p.left}%`,
-                  fontSize: `${p.size + 10}px`,
+                  fontSize: `${p.size + 12}px`,
                   animationDelay: `${p.delayMs}ms`,
                   '--confetti-dx': `${p.dx}px`,
-                  '--confetti-dy': `${p.dy}px`,
+                  '--confetti-dy': `${p.dyVh}vh`,
                   '--confetti-rot': `${Math.round(p.rot * 0.25)}deg`,
                 } as CSSProperties
               }
@@ -232,7 +253,7 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
             </span>
           ))}
           <div className="flex h-full items-start justify-center pt-20">
-            <div className="animate-quiz-pop-in flex items-center gap-2.5 rounded-2xl border-2 border-rose-300 bg-rose-50/95 px-5 py-3 shadow-xl">
+            <div className="animate-quiz-pop-in flex items-center gap-2.5 rounded-2xl border-2 border-rose-300 bg-rose-50/95 px-6 py-3.5 shadow-2xl">
               <span className="text-2xl">💖</span>
               <span className="text-base font-extrabold text-rose-700">{active.label}</span>
             </div>
@@ -241,31 +262,59 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
       )}
 
       {active.isCorrect && active.style === 'trophy' && (
-        <div className="flex h-full items-start justify-center pt-16">
-          <div className="animate-quiz-pop-in flex items-center gap-3 rounded-2xl border-2 border-[#D97706]/50 bg-gradient-to-r from-amber-50 via-white to-emerald-50 px-6 py-3.5 shadow-2xl">
-            <span className="animate-quiz-mascot-bounce inline-block text-3xl">🏆</span>
-            <div>
-              <p className="text-base font-extrabold text-[#15803D]">{active.label}</p>
-              {active.combo >= 2 && (
-                <p className="text-xs font-bold text-[#B45309]">
-                  Chuỗi {active.combo} câu đúng liên tiếp!
-                </p>
-              )}
+        <>
+          <div
+            className="animate-quiz-screen-fade absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 22%, rgba(250, 204, 21, 0.28) 0%, rgba(16, 185, 129, 0.12) 48%, transparent 80%)',
+              boxShadow: 'inset 0 0 95px 20px rgba(217, 119, 6, 0.26)',
+            }}
+          />
+          {particles.slice(0, 24).map((p) => (
+            <span
+              key={p.i}
+              className="animate-quiz-confetti-fall absolute -top-2 drop-shadow-xs"
+              style={
+                {
+                  left: `${p.left}%`,
+                  fontSize: `${p.size + 10}px`,
+                  animationDelay: `${p.delayMs}ms`,
+                  '--confetti-dx': `${p.dx}px`,
+                  '--confetti-dy': `${p.dyVh}vh`,
+                  '--confetti-rot': `${p.rot}deg`,
+                } as CSSProperties
+              }
+            >
+              {p.i % 4 === 0 ? '🏆' : '✨'}
+            </span>
+          ))}
+          <div className="flex h-full items-start justify-center pt-16">
+            <div className="animate-quiz-pop-in flex items-center gap-3 rounded-2xl border-2 border-[#D97706]/55 bg-gradient-to-r from-amber-50 via-white to-emerald-50 px-6 py-3.5 shadow-2xl">
+              <span className="animate-quiz-mascot-bounce inline-block text-3xl">🏆</span>
+              <div>
+                <p className="text-base font-extrabold text-[#15803D]">{active.label}</p>
+                {active.combo >= 2 && (
+                  <p className="text-xs font-bold text-[#B45309]">
+                    Chuỗi {active.combo} câu đúng liên tiếp!
+                  </p>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* ===================== WRONG EFFECTS ===================== */}
       {!active.isCorrect && active.style === 'lightning' && (
         <>
-          {/* White-violet flash */}
-          <div className="animate-quiz-lightning-flash absolute inset-0 bg-gradient-to-b from-indigo-100/85 via-violet-200/45 to-slate-900/35" />
+          {/* Full-screen storm flash */}
+          <div className="animate-quiz-lightning-flash absolute inset-0 bg-gradient-to-b from-indigo-100/85 via-violet-300/45 to-slate-950/45" />
 
-          {/* Jagged animated SVG lightning bolt */}
+          {/* Main full-height jagged SVG lightning bolt */}
           <svg
             viewBox="0 0 220 380"
-            className="animate-quiz-lightning-flash absolute top-0 left-1/2 h-[65vh] w-auto -translate-x-1/2 drop-shadow-[0_0_24px_rgba(167,139,250,0.95)]"
+            className="animate-quiz-lightning-flash absolute top-0 left-1/2 h-[92vh] w-auto -translate-x-1/2 drop-shadow-[0_0_28px_rgba(167,139,250,0.95)]"
             fill="none"
           >
             <path
@@ -277,8 +326,36 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
             />
           </svg>
 
+          {/* Secondary left & right electric streaks */}
+          <svg
+            viewBox="0 0 120 260"
+            className="animate-quiz-lightning-flash absolute top-0 left-[18%] h-[62vh] w-auto opacity-65 drop-shadow-[0_0_18px_rgba(167,139,250,0.85)]"
+            fill="none"
+          >
+            <path
+              d="M72 0 L34 96 L64 96 L22 198 L58 198 L38 260 L98 148 L64 148 L96 64 L66 64 Z"
+              fill="#FEF08A"
+              stroke="#8B5CF6"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 120 260"
+            className="animate-quiz-lightning-flash absolute top-0 right-[18%] h-[58vh] w-auto opacity-65 drop-shadow-[0_0_18px_rgba(167,139,250,0.85)]"
+            fill="none"
+          >
+            <path
+              d="M48 0 L86 96 L56 96 L98 198 L62 198 L82 260 L22 148 L56 148 L24 64 L54 64 Z"
+              fill="#FEF08A"
+              stroke="#8B5CF6"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+          </svg>
+
           <div className="flex h-full items-start justify-center pt-20">
-            <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-violet-500 bg-slate-900/92 px-5 py-3 text-white shadow-2xl">
+            <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-violet-500 bg-slate-900/92 px-6 py-3.5 text-white shadow-2xl">
               <span className="text-2xl">⚡</span>
               <span className="text-base font-extrabold tracking-wide text-amber-300">
                 {active.label}
@@ -290,8 +367,8 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
 
       {!active.isCorrect && active.style === 'warning' && (
         <>
-          {/* Emergency red strobe frame */}
-          <div className="animate-quiz-warning-strobe absolute inset-0 border-8 border-red-600/70" />
+          {/* Full-screen edge-to-edge emergency red strobe frame */}
+          <div className="animate-quiz-warning-strobe absolute inset-0 border-[10px] border-red-600/75 bg-red-600/10" />
           <div className="flex h-full items-start justify-center pt-20">
             <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-red-600 bg-red-600 px-6 py-3.5 text-white shadow-2xl">
               <span className="text-2xl">⚠️</span>
@@ -303,11 +380,30 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
 
       {!active.isCorrect && active.style === 'explosion' && (
         <>
-          {/* Warm shockwave radial flash */}
-          <div className="animate-quiz-lightning-flash absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.45)_0%,rgba(220,38,38,0.22)_45%,transparent_75%)]" />
+          {/* Full-screen shockwave radial flash + expanding ring */}
+          <div className="animate-quiz-lightning-flash absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(251,146,60,0.52)_0%,rgba(220,38,38,0.28)_48%,rgba(153,27,27,0.16)_100%)]" />
+          <div className="animate-quiz-shockwave absolute top-1/2 left-1/2 h-[65vmin] w-[65vmin] rounded-full border-[10px] border-orange-400/75 shadow-[0_0_60px_rgba(249,115,22,0.75)]" />
+          {particles.slice(0, 22).map((p) => (
+            <span
+              key={p.i}
+              className="animate-quiz-confetti-fall absolute top-8 drop-shadow-xs"
+              style={
+                {
+                  left: `${p.left}%`,
+                  fontSize: `${p.size + 10}px`,
+                  animationDelay: `${Math.round(p.delayMs * 0.5)}ms`,
+                  '--confetti-dx': `${p.dx}px`,
+                  '--confetti-dy': `${p.dyVh}vh`,
+                  '--confetti-rot': `${p.rot}deg`,
+                } as CSSProperties
+              }
+            >
+              {p.i % 3 === 0 ? '🔥' : '💥'}
+            </span>
+          ))}
           <div className="flex h-full items-start justify-center pt-16">
             <div className="animate-quiz-shake relative flex items-center justify-center">
-              <svg viewBox="0 0 260 150" className="h-36 w-64 drop-shadow-xl">
+              <svg viewBox="0 0 260 150" className="h-40 w-72 drop-shadow-2xl">
                 <polygon
                   points="130,6 154,36 196,18 188,56 244,62 204,92 232,130 176,118 156,146 130,122 104,146 84,118 28,130 56,92 16,62 72,56 64,18 106,36"
                   fill="#F97316"
@@ -333,25 +429,25 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
 
       {!active.isCorrect && active.style === 'freeze' && (
         <>
-          {/* Icy blue frost vignette */}
+          {/* Full-screen icy blue frost vignette locked edge-to-edge */}
           <div
-            className="animate-quiz-pop-in absolute inset-0"
+            className="animate-quiz-screen-fade absolute inset-0 bg-sky-200/18"
             style={{
               boxShadow:
-                'inset 0 0 70px 18px rgba(56, 189, 248, 0.55), inset 0 0 18px 4px rgba(186, 230, 253, 0.85)',
+                'inset 0 0 120px 30px rgba(56, 189, 248, 0.62), inset 0 0 26px 6px rgba(186, 230, 253, 0.9)',
             }}
           />
-          {particles.slice(0, 14).map((p) => (
+          {particles.slice(0, 24).map((p) => (
             <span
               key={p.i}
-              className="animate-quiz-confetti-fall absolute top-4 text-sky-400 drop-shadow-xs"
+              className="animate-quiz-confetti-fall absolute -top-2 text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.75)]"
               style={
                 {
                   left: `${p.left}%`,
-                  fontSize: `${p.size + 10}px`,
+                  fontSize: `${p.size + 12}px`,
                   animationDelay: `${p.delayMs}ms`,
-                  '--confetti-dx': `${Math.round(p.dx * 0.5)}px`,
-                  '--confetti-dy': `${p.dy}px`,
+                  '--confetti-dx': `${Math.round(p.dx * 0.55)}px`,
+                  '--confetti-dy': `${p.dyVh}vh`,
                   '--confetti-rot': `${p.rot}deg`,
                 } as CSSProperties
               }
@@ -360,7 +456,7 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
             </span>
           ))}
           <div className="flex h-full items-start justify-center pt-20">
-            <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-sky-400 bg-sky-50/95 px-5 py-3 shadow-xl">
+            <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-sky-400 bg-sky-50/95 px-6 py-3.5 shadow-2xl">
               <span className="text-2xl">🥶</span>
               <span className="text-base font-extrabold text-sky-800">{active.label}</span>
             </div>
@@ -369,14 +465,24 @@ export default function QuizFeedbackFx({ event }: QuizFeedbackFxProps) {
       )}
 
       {!active.isCorrect && active.style === 'shake' && (
-        <div className="flex h-full items-start justify-center pt-20">
-          <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-[#C83E37] bg-white/95 px-5 py-3 shadow-2xl">
-            <span className="text-2xl">😵‍💫</span>
-            <span className="text-base font-extrabold text-[#C83E37]">{active.label}</span>
-            <span className="text-xl">💫</span>
+        <>
+          <div
+            className="animate-quiz-screen-fade absolute inset-0"
+            style={{
+              boxShadow: 'inset 0 0 100px 22px rgba(200, 62, 55, 0.34)',
+            }}
+          />
+          <div className="animate-quiz-shockwave absolute top-1/2 left-1/2 h-[55vmin] w-[55vmin] rounded-full border-8 border-[#C83E37]/45" />
+          <div className="flex h-full items-start justify-center pt-20">
+            <div className="animate-quiz-shake flex items-center gap-2.5 rounded-2xl border-2 border-[#C83E37] bg-white/95 px-6 py-3.5 shadow-2xl">
+              <span className="text-2xl">😵‍💫</span>
+              <span className="text-base font-extrabold text-[#C83E37]">{active.label}</span>
+              <span className="text-xl">💫</span>
+            </div>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -148,10 +148,11 @@ function AppShell() {
   }, []);
 
   return (
-    <Layout
-      currentPage={currentPage}
-      onNavigate={handleNavigate}
-      onOpenQuickDict={handleOpenQuickDict}
+    <>
+      <Layout
+        currentPage={currentPage}
+        onNavigate={handleNavigate}
+        onOpenQuickDict={handleOpenQuickDict}
       showLevelSetup={showLevelSetup}
       onOpenLevelSetup={handleOpenLevelSetup}
       onCloseLevelSetup={handleCloseLevelSetup}
@@ -260,6 +261,7 @@ function AppShell() {
           <QuizPage onNavigate={handleNavigate} />
         </Suspense>
       )}
+      </Layout>
       {(isQuickDictOpen || quickDictMounted) && (
         <Suspense fallback={null}>
           <QuickDictModal
@@ -270,7 +272,7 @@ function AppShell() {
           />
         </Suspense>
       )}
-    </Layout>
+    </>
   );
 }
 
