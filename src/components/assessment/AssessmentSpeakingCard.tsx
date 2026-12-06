@@ -284,8 +284,8 @@ export default function AssessmentSpeakingCard({
       setSpeechStatus(st);
       if (st.engineInstalled && st.installedModels.length > 0) {
         if (!st.installedModels.includes(activeModelRef.current)) {
-          const preferred: SpeechModelId = st.installedModels.includes('small')
-            ? 'small'
+          const preferred: SpeechModelId = st.installedModels.includes('sense-voice')
+            ? 'sense-voice'
             : st.installedModels[0];
           setActiveModel(preferred);
           activeModelRef.current = preferred;
@@ -399,7 +399,7 @@ export default function AssessmentSpeakingCard({
   }, []);
 
   const handleInstallModel = async (
-    modelId: SpeechModelId = 'small',
+    modelId: SpeechModelId = 'sense-voice',
     upgradeEngine = false,
   ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
@@ -411,8 +411,8 @@ export default function AssessmentSpeakingCard({
       transferred: 0,
       total: 0,
       message: upgradeEngine
-        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
-        : `Đang chuẩn bị tải gói nhận diện ${modelId === 'large-v3-turbo' ? 'Large-v3 Turbo' : 'Small'}...`,
+        ? 'Đang cập nhật bộ xử lý Sherpa-ONNX...'
+        : `Đang chuẩn bị tải gói nhận diện ${modelId === 'paraformer-zh' ? 'Paraformer-zh' : 'SenseVoice'}...`,
     });
 
     try {
@@ -535,7 +535,7 @@ export default function AssessmentSpeakingCard({
   const handleStartRecording = async () => {
     if (answered || isRecording || isTranscribing || isSettingUp) return;
     if (!isEngineReady) {
-      setErrorMsg('Vui lòng tải gói Whisper Small trước khi ghi âm, hoặc bấm bỏ qua câu này.');
+      setErrorMsg('Vui lòng tải bộ nhận diện giọng nói trước khi ghi âm, hoặc bấm bỏ qua câu này.');
       return;
     }
 

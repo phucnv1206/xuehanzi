@@ -44,7 +44,7 @@ export default function VocabSpeakingModal({
     null,
   );
   const [engineReady, setEngineReady] = useState<boolean | null>(null);
-  const [activeModel, setActiveModel] = useState<SpeechModelId>('small');
+  const [activeModel, setActiveModel] = useState<SpeechModelId>('sense-voice');
   const [isSettingUp, setIsSettingUp] = useState(false);
   const [setupPct, setSetupPct] = useState(0);
   const [setupMsg, setSetupMsg] = useState('');
@@ -173,7 +173,7 @@ export default function VocabSpeakingModal({
   }, [cleanupMedia, onClose, refreshSpeechStatus]);
 
   const handleQuickInstall = async (
-    modelId: SpeechModelId = 'small',
+    modelId: SpeechModelId = 'sense-voice',
     upgradeEngine = false,
   ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
@@ -182,7 +182,7 @@ export default function VocabSpeakingModal({
     setSetupPct(0);
     setSetupMsg(
       upgradeEngine
-        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
+        ? 'Đang cập nhật bộ xử lý Sherpa-ONNX...'
         : 'Đang tải bộ nhận diện giọng nói...',
     );
     try {

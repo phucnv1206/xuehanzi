@@ -58,6 +58,7 @@ import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
   getSavedMicDeviceId,
+  getSpeechModelShortLabel,
   isDspFilterEnabled,
   listAudioInputDevices,
   loadSavedSpeechModelId,
@@ -418,32 +419,6 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     saveMicDeviceId(deviceId);
   };
 
-  const handleUpgradeOpenBlas = async () => {
-    if (!window.xuehanziSpeech || isSettingUp) return;
-    setErrorMsg(null);
-    setIsSettingUp(true);
-    setSetupProgress({
-      stage: 'downloading-engine',
-      percent: 0,
-      transferred: 0,
-      total: 22 * 1024 * 1024,
-      message: 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...',
-    });
-    try {
-      const res = await window.xuehanziSpeech.setup(undefined, {
-        upgradeEngine: true,
-      });
-      if (!mountedRef.current) return;
-      if (!res.ok) {
-        setErrorMsg(res.error || 'Nâng cấp bộ tăng tốc thất bại.');
-      } else {
-        await refreshStatus();
-      }
-    } finally {
-      if (mountedRef.current) setIsSettingUp(false);
-    }
-  };
-
   const handleSetupModel = async (modelId: SpeechModelId) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
     setErrorMsg(null);
@@ -797,8 +772,8 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-[#C83E37] border border-red-200/70 mb-2">
-            <Mic className="w-3 h-3" />
-            <span>Whisper Offline · Hỗ trợ đoạn nói dài</span>
+            <Zap className="w-3 h-3" />
+            <span>AI Tiếng Trung Offline · Phản hồi siêu tốc ~0.2s</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
             Phòng Luyện nói & Chấm phát âm
@@ -821,7 +796,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             <Cpu className="w-3.5 h-3.5" />
             <span>
               {isSelectedModelReady
-                ? `Whisper ${selectedModel.toUpperCase()} · Sẵn sàng`
+                ? `${getSpeechModelShortLabel(selectedModel)} · Sẵn sàng`
                 : 'Cài bộ nhận diện'}
             </span>
             <Settings2 className="w-3.5 h-3.5 opacity-70" />
@@ -829,17 +804,17 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         </div>
       </div>
 
-      {/* Offline Whisper Engine & Model Manager */}
+      {/* Offline Chinese ASR Engine & Model Manager */}
       {showModelPanel && (
         <div className="bg-white rounded-2xl border border-[#E7E2DA] p-5 shadow-xs space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-[#1C1917] flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-[#C83E37]" />
-                Bộ nhận diện giọng nói tiếng Trung Offline (Whisper)
+                Bộ nhận diện giọng nói chuyên tiếng Trung Offline (Sherpa-ONNX)
               </h2>
               <p className="text-xs text-stone-500 mt-1">
-                Tải <strong>1 lần duy nhất</strong> vào bộ nhớ máy, dùng mãi mãi không cần mạng hay API key.
+                Tải <strong>1 lần duy nhất</strong> vào máy, phản hồi chỉ <strong>~0.2 giây</strong> trên CPU thường, dùng mãi mãi không cần mạng.
               </p>
             </div>
             {isSelectedModelReady && (
@@ -856,35 +831,10 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
 
           {!isElectronSpeechAvailable ? (
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-              Tính năng Whisper offline cần chạy trên ứng dụng <strong>XueHanzi Desktop</strong>.
+              Tính năng nhận diện giọng nói offline cần chạy trên ứng dụng <strong>XueHanzi Desktop</strong>.
             </div>
           ) : (
             <>
-              {/* Upgrade banner for existing non-OpenBLAS users */}
-              {speechStatus?.engineInstalled &&
-                speechStatus?.engineAccelerated === false && (
-                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="text-xs text-amber-900 leading-relaxed">
-                      <div className="font-bold flex items-center gap-1.5">
-                        <Zap className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Có bản tăng tốc OpenBLAS & Giữ nóng phiên nói</span>
-                      </div>
-                      <p className="mt-0.5 text-amber-800">
-                        Giúp mô hình <strong>Small</strong> và <strong>Large-v3 Turbo</strong> nhận diện nhanh hơn gấp nhiều lần mà vẫn giữ nguyên các mô hình bạn đã tải.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isSettingUp}
-                      onClick={handleUpgradeOpenBlas}
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
-                    >
-                      <Zap className="w-3.5 h-3.5" />
-                      <span>Nâng cấp ngay (~21 MB)</span>
-                    </button>
-                  </div>
-                )}
-
               {/* Audio DSP Filter & Microphone Selector Bar */}
               <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EDE8E0] flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
@@ -957,12 +907,6 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                         <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
                           {m.description}
                         </p>
-                        {m.id === 'large-v3-turbo' && (
-                          <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800">
-                            <Clock className="w-3 h-3 shrink-0 text-amber-600" />
-                            <span>Lưu ý: bản chuẩn bản xứ xử lý khá lâu hơn so với bản Small</span>
-                          </div>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -1003,9 +947,9 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                             <Download className="w-3.5 h-3.5" />
                             <span>
                               Tải & Cài (~
-                              {speechStatus?.engineAccelerated
+                              {speechStatus?.engineInstalled
                                 ? m.sizeMB
-                                : m.sizeMB + 21}{' '}
+                                : m.sizeMB + 29}{' '}
                               MB)
                             </span>
                           </button>
@@ -1812,7 +1756,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                         return (
                           <span
                             key={idx}
-                            title={`Đồng âm chuẩn (Whisper ghi: ${tok.heard})`}
+                            title={`Đồng âm chuẩn (hệ thống ghi: ${tok.heard})`}
                             className="text-teal-700 font-semibold px-0.5 underline decoration-dotted decoration-teal-400"
                           >
                             {tok.expected}
@@ -1892,7 +1836,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                 <div className="pt-3 border-t border-[#F0ECE6] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-stone-500">
-                      Whisper nghe được ({scoreResult.totalSpokenChars} chữ):
+                      Hệ thống nghe được ({scoreResult.totalSpokenChars} chữ):
                     </span>
                     {lastSegments.length > 1 && (
                       <button

@@ -46,7 +46,11 @@ export function setDspFilterEnabled(enabled: boolean): void {
 }
 
 export function isValidSpeechModelId(raw: unknown): raw is SpeechModelId {
-  return raw === 'small' || raw === 'large-v3-turbo';
+  return raw === 'sense-voice' || raw === 'paraformer-zh';
+}
+
+export function getSpeechModelShortLabel(modelId: SpeechModelId): string {
+  return modelId === 'paraformer-zh' ? 'Paraformer-zh' : 'SenseVoice';
 }
 
 export function loadSavedSpeechModelId(): SpeechModelId {
@@ -56,7 +60,7 @@ export function loadSavedSpeechModelId(): SpeechModelId {
   } catch {
     // ignore
   }
-  return 'small';
+  return 'sense-voice';
 }
 
 export function saveSpeechModelId(modelId: SpeechModelId): void {
@@ -72,9 +76,9 @@ export function pickPreferredInstalledModel(
 ): SpeechModelId {
   const saved = loadSavedSpeechModelId();
   if (installed.includes(saved)) return saved;
-  if (installed.includes('small')) return 'small';
-  if (installed.includes('large-v3-turbo')) return 'large-v3-turbo';
-  return 'small';
+  if (installed.includes('sense-voice')) return 'sense-voice';
+  if (installed.includes('paraformer-zh')) return 'paraformer-zh';
+  return 'sense-voice';
 }
 
 export async function listAudioInputDevices(): Promise<MicDeviceOption[]> {

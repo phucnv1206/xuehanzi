@@ -937,7 +937,7 @@ export default function HskPromotionExamModal({
                     hoặc bỏ qua nếu gặp chữ khó.
                   </p>
                   <p>
-                    • Phần Nói chấm phát âm hoàn toàn offline bằng Whisper. Nếu bạn đang không có
+                    • Phần Nói chấm phát âm hoàn toàn offline siêu tốc. Nếu bạn đang không có
                     micro hoặc chưa cài đặt, có thể chọn <strong>Bỏ qua câu nói</strong> mà không
                     bị tính điểm trừ.
                   </p>

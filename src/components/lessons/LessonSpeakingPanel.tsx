@@ -83,12 +83,12 @@ export default function LessonSpeakingPanel({
   const [showPinyin, setShowPinyin] = useState(true);
   const [showVi, setShowVi] = useState(true);
 
-  // Whisper speech engine state
+  // Offline Chinese ASR speech engine state
   const [speechStatus, setSpeechStatus] = useState<SpeechStatusResult | null>(
     null,
   );
   const [engineReady, setEngineReady] = useState<boolean | null>(null);
-  const [activeModel, setActiveModel] = useState<SpeechModelId>('small');
+  const [activeModel, setActiveModel] = useState<SpeechModelId>('sense-voice');
   const [isSettingUp, setIsSettingUp] = useState(false);
   const [setupPct, setSetupPct] = useState(0);
   const [setupMsg, setSetupMsg] = useState('');
@@ -326,7 +326,7 @@ export default function LessonSpeakingPanel({
   };
 
   const handleQuickInstall = async (
-    modelId: SpeechModelId = 'small',
+    modelId: SpeechModelId = 'sense-voice',
     upgradeEngine = false,
   ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
@@ -335,7 +335,7 @@ export default function LessonSpeakingPanel({
     setSetupPct(0);
     setSetupMsg(
       upgradeEngine
-        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
+        ? 'Đang cập nhật bộ xử lý Sherpa-ONNX...'
         : 'Đang chuẩn bị tải bộ nhận diện giọng nói...',
     );
     try {

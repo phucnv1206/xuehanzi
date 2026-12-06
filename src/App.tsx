@@ -289,7 +289,7 @@ function AppShell() {
       {currentPage === 'speaking' && (
         <Suspense
           fallback={
-            <PageLoadingFallback label="Đang tải phòng Luyện nói Whisper..." />
+            <PageLoadingFallback label="Đang tải phòng Luyện nói..." />
           }
         >
           <SpeakingPage onNavigate={handleNavigate} />

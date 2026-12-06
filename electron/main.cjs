@@ -1597,43 +1597,49 @@ function registerTrayIpc() {
 // ============================================================================
 // Offline Speech Recognition (Whisper.cpp OpenBLAS + Ephemeral Warm Server)
 // ============================================================================
-const SPEECH_ENGINE_RELEASE = 'b5907';
-const SPEECH_ENGINE_VERSION = 'b5907-blas';
-const SPEECH_ENGINE_ZIP_URL = `https://github.com/ggml-org/whisper.cpp/releases/download/${SPEECH_ENGINE_RELEASE}/whisper-blas-bin-x64.zip`;
+const SPEECH_ENGINE_RELEASE = 'v2.0.3';
+const SPEECH_ENGINE_VERSION = 'sherpa-onnx-v2.0.3';
+const SPEECH_ENGINE_ARCHIVE_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/${SPEECH_ENGINE_RELEASE}/sherpa-onnx-${SPEECH_ENGINE_RELEASE}-win-x64-shared-MT-Release-no-tts.tar.bz2`;
+const SPEECH_ENGINE_REQUIRED_FILES = [
+  'sherpa-onnx-offline-websocket-server.exe',
+  'sherpa-onnx-offline.exe',
+  'onnxruntime.dll',
+  'onnxruntime_providers_shared.dll',
+];
 const SPEECH_MAX_WAV_BYTES = 26 * 1024 * 1024; // ~13.5 minutes at 16 kHz mono 16-bit PCM
 const SPEECH_WARM_IDLE_MS = 90 * 1000;
-const SPEECH_SIMPLIFIED_PROMPT =
-  '以下是普通话简体中文朗读内容，请准确输出简体中文。';
 
 const SPEECH_MODELS = {
-  small: {
-    id: 'small',
-    name: 'Khuyên dùng · Nhanh & Chuẩn (Small)',
-    fileName: 'ggml-small-q5_1.bin',
-    sizeMB: 181,
-    minBytes: 140 * 1024 * 1024,
-    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin',
-    description: 'Tăng tốc OpenBLAS + giữ nóng phiên nói, chuẩn xác cao cho cả từ ngắn lẫn đoạn dài.',
+  'sense-voice': {
+    id: 'sense-voice',
+    name: 'Khuyên dùng · Siêu tốc (SenseVoice)',
+    dirName: 'sense-voice',
+    sizeMB: 156,
+    minBytes: 180 * 1024 * 1024,
+    url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2',
+    description:
+      'Nhận diện tiếng Trung siêu tốc (~0.2 giây), chuẩn xác cao cho từ ngắn 1–2 chữ, câu giao tiếp lẫn môi trường có tạp âm nền.',
   },
-  'large-v3-turbo': {
-    id: 'large-v3-turbo',
-    name: 'Chuẩn bản xứ (Large-v3 Turbo)',
-    fileName: 'ggml-large-v3-turbo-q5_0.bin',
-    sizeMB: 547,
-    minBytes: 480 * 1024 * 1024,
-    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin',
-    description: 'Độ chính xác tiếng Trung cao nhất (dòng Large v3 Turbo). Lưu ý: thời gian xử lý khá lâu, nên dùng khi cần chấm kỹ hoặc máy cấu hình mạnh.',
+  'paraformer-zh': {
+    id: 'paraformer-zh',
+    name: 'Chuyên sâu Phổ thông (Paraformer-zh)',
+    dirName: 'paraformer-zh',
+    sizeMB: 218,
+    minBytes: 180 * 1024 * 1024,
+    url: 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-paraformer-zh-int8-2025-10-07.tar.bz2',
+    description:
+      'Mô hình thuần 100% tiếng Phổ thông Trung Quốc (FunASR), phản hồi ~0.2 giây, sắc bén nhất cho câu dài, thành ngữ và đoạn văn HSK 5–9.',
   },
 };
 
 let activeSpeechProc = null;
-let activeSpeechHttpReq = null;
+let activeSpeechWsCancel = null;
 let activeSpeechDownloadAbort = null;
 let speechSetupInFlight = false;
 let speechTranscribeInFlight = false;
 let lastMemoryTrimAt = 0;
 
-// Ephemeral warm whisper-server.exe state (auto-killed after idle or tab leave -> 0 MB idle RAM)
+// Ephemeral warm sherpa-onnx-offline-websocket-server.exe state (auto-killed after idle or tab leave -> 0 MB idle RAM)
 let warmServerProc = null;
 let warmServerPort = 0;
 let warmServerModelId = null;
@@ -1645,25 +1651,21 @@ function getSpeechBaseDir() {
 }
 
 function getSpeechBinDir() {
-  return path.join(getSpeechBaseDir(), 'bin');
+  return path.join(getSpeechBaseDir(), 'sherpa-bin');
 }
 
 function getSpeechModelsDir() {
-  return path.join(getSpeechBaseDir(), 'models');
+  return path.join(getSpeechBaseDir(), 'sherpa-models');
 }
 
-function findWhisperBinary(rootDir, candidateNames) {
+function getSpeechModelDir(modelId) {
+  const spec = SPEECH_MODELS[modelId];
+  return path.join(getSpeechModelsDir(), spec ? spec.dirName : modelId);
+}
+
+function findFileRecursive(rootDir, targetFileName) {
   if (!fs.existsSync(rootDir)) return null;
-  for (const name of candidateNames) {
-    const direct = [
-      path.join(rootDir, name),
-      path.join(rootDir, 'Release', name),
-    ];
-    for (const c of direct) {
-      if (fs.existsSync(c)) return c;
-    }
-  }
-  const lowerSet = new Set(candidateNames.map((n) => n.toLowerCase()));
+  const targetLower = targetFileName.toLowerCase();
   const stack = [rootDir];
   while (stack.length > 0) {
     const dir = stack.pop();
@@ -1677,7 +1679,7 @@ function findWhisperBinary(rootDir, candidateNames) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         stack.push(full);
-      } else if (lowerSet.has(entry.name.toLowerCase())) {
+      } else if (entry.name.toLowerCase() === targetLower) {
         return full;
       }
     }
@@ -1685,73 +1687,59 @@ function findWhisperBinary(rootDir, candidateNames) {
   return null;
 }
 
-function findWhisperCliExe(rootDir) {
-  return findWhisperBinary(rootDir, ['whisper-cli.exe', 'main.exe']);
+function findSherpaServerExe(binDir) {
+  const direct = path.join(binDir, 'sherpa-onnx-offline-websocket-server.exe');
+  if (fs.existsSync(direct)) return direct;
+  return findFileRecursive(binDir, 'sherpa-onnx-offline-websocket-server.exe');
 }
 
-function findWhisperServerExe(rootDir) {
-  return findWhisperBinary(rootDir, ['whisper-server.exe']);
+function findSherpaCliExe(binDir) {
+  const direct = path.join(binDir, 'sherpa-onnx-offline.exe');
+  if (fs.existsSync(direct)) return direct;
+  return findFileRecursive(binDir, 'sherpa-onnx-offline.exe');
 }
 
-function isEngineBlasAccelerated(binDir) {
-  const cli = findWhisperCliExe(binDir);
-  if (!cli) return false;
-  const dir = path.dirname(cli);
-  return (
-    fs.existsSync(path.join(dir, 'ggml-blas.dll')) &&
-    fs.existsSync(path.join(dir, 'libopenblas.dll')) &&
-    fs.existsSync(path.join(dir, 'whisper-server.exe'))
-  );
+function isSherpaEngineReady(binDir) {
+  const serverExe = findSherpaServerExe(binDir);
+  const cliExe = findSherpaCliExe(binDir);
+  if (!serverExe || !cliExe) return false;
+  const dir = path.dirname(serverExe);
+  return fs.existsSync(path.join(dir, 'onnxruntime.dll'));
 }
 
-function pruneUnusedWhisperBinaries(binDir) {
-  const removeExact = new Set([
-    'bench.exe',
-    'command.exe',
-    'main.exe',
-    'stream.exe',
-    'wchess.exe',
-    'llama.dll',
-    'sdl2.dll',
-    'parakeet-cli.exe',
-    'parakeet-quantize.exe',
-    'parakeet.dll',
-    'whisper-bench.exe',
-    'whisper-command.exe',
-    'whisper-lsp.exe',
-    'whisper-quantize.exe',
-    'whisper-stream.exe',
-    'whisper-talk-llama.exe',
-    'whisper-vad-speech-segments.exe',
-  ]);
-  const stack = [binDir];
-  while (stack.length > 0) {
-    const dir = stack.pop();
-    let entries;
+function isSherpaModelInstalled(modelId) {
+  const spec = SPEECH_MODELS[modelId];
+  if (!spec) return false;
+  const dir = getSpeechModelDir(modelId);
+  const modelFile = path.join(dir, 'model.int8.onnx');
+  const tokensFile = path.join(dir, 'tokens.txt');
+  try {
+    return (
+      fs.existsSync(modelFile) &&
+      fs.existsSync(tokensFile) &&
+      fs.statSync(modelFile).size >= spec.minBytes &&
+      fs.statSync(tokensFile).size > 1024
+    );
+  } catch {
+    return false;
+  }
+}
+
+function cleanupLegacyWhisperDirs() {
+  const base = getSpeechBaseDir();
+  for (const legacyName of ['bin', 'models']) {
+    const p = path.join(base, legacyName);
     try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      continue;
-    }
-    for (const entry of entries) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        stack.push(full);
-      } else {
-        const lower = entry.name.toLowerCase();
-        if (removeExact.has(lower) || lower.startsWith('test-')) {
-          try {
-            fs.unlinkSync(full);
-          } catch {
-            // ignore
-          }
-        }
+      if (fs.existsSync(p)) {
+        fs.rmSync(p, { recursive: true, force: true });
       }
+    } catch {
+      // ignore cleanup failure
     }
   }
 }
 
-function stopWarmWhisperServer() {
+function stopWarmSpeechServer() {
   if (warmServerIdleTimer) {
     clearTimeout(warmServerIdleTimer);
     warmServerIdleTimer = null;
@@ -1778,7 +1766,7 @@ function scheduleWarmServerIdleShutdown() {
   if (warmServerIdleTimer) clearTimeout(warmServerIdleTimer);
   warmServerIdleTimer = setTimeout(() => {
     if (!speechTranscribeInFlight) {
-      stopWarmWhisperServer();
+      stopWarmSpeechServer();
     }
   }, SPEECH_WARM_IDLE_MS);
 }
@@ -1796,7 +1784,7 @@ function getFreeLocalPort() {
   });
 }
 
-function waitForWhisperServerReady(port, proc, timeoutMs = 15000) {
+function waitForTcpPortReady(port, proc, timeoutMs = 15000) {
   return new Promise((resolve, reject) => {
     const deadline = Date.now() + timeoutMs;
     let settled = false;
@@ -1804,7 +1792,7 @@ function waitForWhisperServerReady(port, proc, timeoutMs = 15000) {
     const onExit = (code) => {
       if (!settled) {
         settled = true;
-        reject(new Error(`whisper-server thoát sớm (mã ${code})`));
+        reject(new Error(`Bộ nhận diện giọng nói thoát sớm (mã ${code})`));
       }
     };
     proc.once('exit', onExit);
@@ -1814,35 +1802,142 @@ function waitForWhisperServerReady(port, proc, timeoutMs = 15000) {
       if (Date.now() > deadline) {
         settled = true;
         proc.removeListener('exit', onExit);
-        reject(new Error('Khởi động whisper-server quá thời gian chờ.'));
+        reject(new Error('Khởi động bộ nhận diện giọng nói quá thời gian chờ.'));
         return;
       }
-      const req = http.get(
-        { host: '127.0.0.1', port, path: '/', timeout: 1000 },
-        (res) => {
-          res.resume();
-          if (!settled) {
-            settled = true;
-            proc.removeListener('exit', onExit);
-            resolve();
-          }
-        },
-      );
-      req.on('error', () => {
-        if (!settled) setTimeout(probe, 90);
+      const sock = nodeNet.createConnection({ host: '127.0.0.1', port }, () => {
+        sock.destroy();
+        if (!settled) {
+          settled = true;
+          proc.removeListener('exit', onExit);
+          resolve();
+        }
       });
-      req.on('timeout', () => {
-        req.destroy();
-        if (!settled) setTimeout(probe, 90);
+      sock.on('error', () => {
+        sock.destroy();
+        if (!settled) setTimeout(probe, 80);
       });
     };
 
-    setTimeout(probe, 100);
+    setTimeout(probe, 80);
   });
 }
 
-async function ensureWarmWhisperServer(modelId, modelPath) {
-  const serverExe = findWhisperServerExe(getSpeechBinDir());
+function buildSherpaModelArgs(modelId, modelDir) {
+  const modelFile = path.join(modelDir, 'model.int8.onnx');
+  const tokensFile = path.join(modelDir, 'tokens.txt');
+  if (modelId === 'paraformer-zh') {
+    return [`--paraformer=${modelFile}`, `--tokens=${tokensFile}`];
+  }
+  return [
+    `--sense-voice-model=${modelFile}`,
+    '--sense-voice-language=zh',
+    '--sense-voice-use-itn=false',
+    `--tokens=${tokensFile}`,
+  ];
+}
+
+function cleanSherpaText(raw) {
+  return String(raw || '')
+    .replace(/<\|[^|]*\|>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseWavToFloat32(wavBuf) {
+  let sampleRate = 16000;
+  let bitsPerSample = 16;
+  let dataOffset = 44;
+  let dataSize = Math.max(0, wavBuf.byteLength - 44);
+  let offset = 12;
+
+  while (offset + 8 <= wavBuf.byteLength) {
+    const id = wavBuf.toString('ascii', offset, offset + 4);
+    const size = wavBuf.readUInt32LE(offset + 4);
+    if (id === 'fmt ' && offset + 24 <= wavBuf.byteLength) {
+      sampleRate = wavBuf.readUInt32LE(offset + 12) || 16000;
+      bitsPerSample = wavBuf.readUInt16LE(offset + 22) || 16;
+    } else if (id === 'data') {
+      dataOffset = offset + 8;
+      dataSize = Math.min(size, wavBuf.byteLength - dataOffset);
+      break;
+    }
+    offset += 8 + size + (size % 2);
+  }
+
+  if (bitsPerSample !== 16) {
+    throw new Error('Chỉ hỗ trợ tệp WAV PCM 16-bit.');
+  }
+
+  const numSamples = Math.floor(dataSize / 2);
+  const samples = new Float32Array(numSamples);
+  for (let i = 0; i < numSamples; i += 1) {
+    samples[i] = wavBuf.readInt16LE(dataOffset + i * 2) / 32768.0;
+  }
+  return { sampleRate, samples };
+}
+
+function splitAudioForSherpa(samples, sampleRate) {
+  const maxSingleSamples = Math.floor(22 * sampleRate);
+  if (samples.length <= maxSingleSamples) {
+    return [
+      {
+        samples,
+        startSec: 0,
+        endSec: samples.length / sampleRate,
+      },
+    ];
+  }
+
+  // Silence-aware chunking for long multi-sentence passages (16-22s per chunk)
+  const chunks = [];
+  const minChunkSamples = Math.floor(13 * sampleRate);
+  const targetChunkSamples = Math.floor(18 * sampleRate);
+  const maxChunkSamples = Math.floor(22 * sampleRate);
+  const winSamples = Math.floor(0.16 * sampleRate);
+  const padSamples = Math.floor(0.12 * sampleRate);
+
+  let pos = 0;
+  while (pos < samples.length) {
+    const remaining = samples.length - pos;
+    let cutEnd = samples.length;
+
+    if (remaining > maxChunkSamples) {
+      const searchStart = pos + minChunkSamples;
+      const searchEnd = Math.min(samples.length - winSamples, pos + maxChunkSamples);
+      let bestPos = Math.min(samples.length, pos + targetChunkSamples);
+      let bestEnergy = Infinity;
+
+      for (let p = searchStart; p <= searchEnd; p += Math.floor(winSamples / 2)) {
+        let sumSq = 0;
+        for (let k = 0; k < winSamples; k += 4) {
+          const v = samples[p + k];
+          sumSq += v * v;
+        }
+        if (sumSq < bestEnergy) {
+          bestEnergy = sumSq;
+          bestPos = p + Math.floor(winSamples / 2);
+        }
+      }
+      cutEnd = bestPos;
+    }
+
+    const slice = samples.subarray(pos, cutEnd);
+    const padded = new Float32Array(padSamples + slice.length + padSamples);
+    padded.set(slice, padSamples);
+    chunks.push({
+      samples: padded,
+      startSec: pos / sampleRate,
+      endSec: cutEnd / sampleRate,
+    });
+    pos = cutEnd;
+  }
+
+  return chunks;
+}
+
+async function ensureWarmSherpaServer(modelId, modelDir) {
+  const serverExe = findSherpaServerExe(getSpeechBinDir());
   if (!serverExe) return null;
 
   if (
@@ -1859,68 +1954,31 @@ async function ensureWarmWhisperServer(modelId, modelPath) {
     return warmServerStartingPromise;
   }
 
-  stopWarmWhisperServer();
+  stopWarmSpeechServer();
   warmServerModelId = modelId;
 
   const startPromise = (async () => {
     const port = await getFreeLocalPort();
     const cpuCount = Math.max(2, os.cpus().length || 4);
-    const threads = Math.max(2, Math.min(8, Math.floor(cpuCount * 0.75)));
+    const threads = Math.max(2, Math.min(6, Math.floor(cpuCount * 0.75)));
 
     const args = [
-      '-m',
-      modelPath,
-      '-l',
-      'zh',
-      '-t',
-      String(threads),
-      '-mc',
-      '64',
-      '-et',
-      '2.4',
-      '-lpt',
-      '-1.0',
-      '-nth',
-      '0.6',
-      '-bs',
-      '3',
-      '-bo',
-      '3',
-      '-sns',
-      '-fa',
-      '-pp',
-      '--prompt',
-      SPEECH_SIMPLIFIED_PROMPT,
-      '--host',
-      '127.0.0.1',
-      '--port',
-      String(port),
+      `--port=${port}`,
+      '--num-io-threads=1',
+      '--num-work-threads=2',
+      `--num-threads=${threads}`,
+      ...buildSherpaModelArgs(modelId, modelDir),
     ];
 
     const proc = spawn(serverExe, args, {
       cwd: path.dirname(serverExe),
       windowsHide: true,
+      stdio: ['ignore', 'ignore', 'pipe'],
     });
     warmServerProc = proc;
     warmServerPort = port;
 
-    proc.stderr.on('data', (chunk) => {
-      if (!speechTranscribeInFlight) return;
-      const text = chunk.toString('utf8');
-      const matches = text.match(/progress\s*=\s*(\d+)%/gi);
-      if (matches && matches.length > 0) {
-        const last = matches[matches.length - 1];
-        const numMatch = last.match(/(\d+)/);
-        if (numMatch) {
-          const pct = Math.max(10, Math.min(99, Number(numMatch[1])));
-          emitSpeechProgress('speech:transcribe-progress', {
-            percent: pct,
-            message: `Đang nhận diện giọng nói (${pct}%)...`,
-          });
-        }
-      }
-    });
-
+    proc.stderr.resume();
     proc.on('exit', () => {
       if (warmServerProc === proc) {
         warmServerProc = null;
@@ -1929,7 +1987,7 @@ async function ensureWarmWhisperServer(modelId, modelPath) {
       }
     });
 
-    await waitForWhisperServerReady(port, proc);
+    await waitForTcpPortReady(port, proc);
     scheduleWarmServerIdleShutdown();
     return { port };
   })();
@@ -1938,7 +1996,7 @@ async function ensureWarmWhisperServer(modelId, modelPath) {
   try {
     return await startPromise;
   } catch {
-    stopWarmWhisperServer();
+    stopWarmSpeechServer();
     return null;
   } finally {
     if (warmServerStartingPromise === startPromise) {
@@ -1956,89 +2014,76 @@ function formatSecondsToTimestamp(sec) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
 }
 
-function transcribeViaWarmServer(port, wavBuffer) {
+function transcribeChunkViaSherpaWs(port, sampleRate, samples) {
   return new Promise((resolve, reject) => {
-    const boundary = `----XueHanziWhisper${Date.now().toString(16)}`;
-    const fields = [
-      ['response_format', 'verbose_json'],
-      ['language', 'zh'],
-      ['temperature', '0.0'],
-      ['temperature_inc', '0.2'],
-      ['prompt', SPEECH_SIMPLIFIED_PROMPT],
-    ];
+    let settled = false;
+    const ws = new WebSocket(`ws://127.0.0.1:${port}`);
+    ws.binaryType = 'arraybuffer';
 
-    const parts = [];
-    for (const [k, v] of fields) {
-      parts.push(
-        Buffer.from(
-          `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`,
-          'utf8',
-        ),
-      );
-    }
-    parts.push(
-      Buffer.from(
-        `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="speech.wav"\r\nContent-Type: audio/wav\r\n\r\n`,
-        'utf8',
-      ),
-    );
-    parts.push(wavBuffer);
-    parts.push(Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8'));
-    const body = Buffer.concat(parts);
+    const finish = (err, val) => {
+      if (settled) return;
+      settled = true;
+      activeSpeechWsCancel = null;
+      clearTimeout(timeoutId);
+      try {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send('Done');
+        }
+        ws.close();
+      } catch {
+        // ignore close errors
+      }
+      if (err) reject(err);
+      else resolve(val);
+    };
 
-    const req = http.request(
-      {
-        host: '127.0.0.1',
-        port,
-        path: '/inference',
-        method: 'POST',
-        headers: {
-          'Content-Type': `multipart/form-data; boundary=${boundary}`,
-          'Content-Length': body.byteLength,
-        },
-      },
-      (res) => {
-        const chunks = [];
-        res.on('data', (c) => chunks.push(c));
-        res.on('end', () => {
-          activeSpeechHttpReq = null;
-          const raw = Buffer.concat(chunks).toString('utf8');
-          if (res.statusCode !== 200) {
-            reject(new Error(`Server trả lỗi HTTP ${res.statusCode}`));
-            return;
-          }
-          try {
-            const parsed = JSON.parse(raw);
-            const rawSegs = Array.isArray(parsed?.segments)
-              ? parsed.segments
-              : [];
-            const segments = rawSegs
-              .map((seg) => ({
-                from: formatSecondsToTimestamp(Number(seg?.start ?? 0)),
-                to: formatSecondsToTimestamp(Number(seg?.end ?? 0)),
-                text: String(seg?.text || '').trim(),
-              }))
-              .filter((s) => s.text.length > 0);
-            const fullText = (
-              segments.length > 0
-                ? segments.map((s) => s.text).join('')
-                : String(parsed?.text || '')
-            ).trim();
-            resolve({ text: fullText, segments });
-          } catch (err) {
-            reject(err);
-          }
-        });
-      },
-    );
+    const timeoutId = setTimeout(() => {
+      finish(new Error('Nhận diện giọng nói quá thời gian chờ.'));
+    }, 30000);
 
-    activeSpeechHttpReq = req;
-    req.on('error', (err) => {
-      activeSpeechHttpReq = null;
-      reject(err);
-    });
-    req.write(body);
-    req.end();
+    activeSpeechWsCancel = () => {
+      finish(new Error('CANCELLED'));
+    };
+
+    ws.onopen = () => {
+      try {
+        const sampleBytes = Buffer.from(
+          samples.buffer,
+          samples.byteOffset,
+          samples.byteLength,
+        );
+        const header = Buffer.alloc(8);
+        header.writeInt32LE(sampleRate, 0);
+        header.writeInt32LE(sampleBytes.byteLength, 4);
+        const payload = Buffer.concat([header, sampleBytes]);
+        const CHUNK = 10240;
+        for (let off = 0; off < payload.byteLength; off += CHUNK) {
+          ws.send(payload.subarray(off, Math.min(off + CHUNK, payload.byteLength)));
+        }
+      } catch (sendErr) {
+        finish(sendErr instanceof Error ? sendErr : new Error(String(sendErr)));
+      }
+    };
+
+    ws.onmessage = (ev) => {
+      try {
+        const raw = typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString('utf8');
+        const parsed = JSON.parse(raw);
+        finish(null, cleanSherpaText(parsed?.text || ''));
+      } catch (parseErr) {
+        finish(parseErr instanceof Error ? parseErr : new Error('Lỗi đọc kết quả nhận diện.'));
+      }
+    };
+
+    ws.onerror = () => {
+      finish(new Error('Lỗi kết nối bộ nhận diện giọng nói.'));
+    };
+
+    ws.onclose = () => {
+      if (!settled) {
+        finish(new Error('Kết nối bộ nhận diện đã đóng đột ngột.'));
+      }
+    };
   });
 }
 
@@ -2051,6 +2096,7 @@ function isAllowedSpeechHost(rawUrl) {
       h === 'github.com' ||
       h === 'objects.githubusercontent.com' ||
       h === 'release-assets.githubusercontent.com' ||
+      h === 'github-releases.githubusercontent.com' ||
       h === 'huggingface.co' ||
       h.endsWith('.huggingface.co') ||
       h.endsWith('.hf.co')
@@ -2061,17 +2107,10 @@ function isAllowedSpeechHost(rawUrl) {
 }
 
 function getInstalledSpeechModels() {
-  const dir = getSpeechModelsDir();
   const result = [];
   for (const key of Object.keys(SPEECH_MODELS)) {
-    const spec = SPEECH_MODELS[key];
-    const p = path.join(dir, spec.fileName);
-    try {
-      if (fs.existsSync(p) && fs.statSync(p).size >= spec.minBytes) {
-        result.push(key);
-      }
-    } catch {
-      // ignore stat errors
+    if (isSherpaModelInstalled(key)) {
+      result.push(key);
     }
   }
   return result;
@@ -2092,13 +2131,13 @@ function killActiveSpeechWork(keepWarmServer = false) {
     }
     activeSpeechDownloadAbort = null;
   }
-  if (activeSpeechHttpReq) {
+  if (activeSpeechWsCancel) {
     try {
-      activeSpeechHttpReq.destroy(new Error('CANCELLED'));
+      activeSpeechWsCancel();
     } catch {
       // ignore
     }
-    activeSpeechHttpReq = null;
+    activeSpeechWsCancel = null;
   }
   if (activeSpeechProc) {
     try {
@@ -2113,7 +2152,7 @@ function killActiveSpeechWork(keepWarmServer = false) {
     activeSpeechProc = null;
   }
   if (!keepWarmServer) {
-    stopWarmWhisperServer();
+    stopWarmSpeechServer();
   }
 }
 
@@ -2194,29 +2233,47 @@ async function downloadFileWithProgress(url, destPath, signal, onProgress) {
   }
 }
 
-function extractZipWithPowerShell(zipPath, destDir) {
+function moveFileSafe(srcPath, destPath) {
+  if (fs.existsSync(destPath)) {
+    fs.unlinkSync(destPath);
+  }
+  try {
+    fs.renameSync(srcPath, destPath);
+  } catch {
+    fs.copyFileSync(srcPath, destPath);
+    try {
+      fs.unlinkSync(srcPath);
+    } catch {
+      // ignore source cleanup error
+    }
+  }
+}
+
+function extractTarBz2(archivePath, destDir) {
   return new Promise((resolve, reject) => {
     fs.mkdirSync(destDir, { recursive: true });
-    const escapedZip = zipPath.replace(/'/g, "''");
-    const escapedDest = destDir.replace(/'/g, "''");
-    const ps = spawn(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-Command',
-        `Expand-Archive -LiteralPath '${escapedZip}' -DestinationPath '${escapedDest}' -Force`,
-      ],
-      { windowsHide: true },
-    );
+    const systemRoot = process.env.SystemRoot || 'C:\\Windows';
+    const tarExe = path.join(systemRoot, 'System32', 'tar.exe');
+    const proc = spawn(tarExe, ['-xjf', archivePath, '-C', destDir], {
+      windowsHide: true,
+    });
+    activeSpeechProc = proc;
     let stderr = '';
-    ps.stderr.on('data', (d) => {
+    proc.stderr.on('data', (d) => {
       stderr += d.toString();
     });
-    ps.on('error', reject);
-    ps.on('close', (code) => {
+    proc.on('error', (err) => {
+      if (activeSpeechProc === proc) activeSpeechProc = null;
+      reject(err);
+    });
+    proc.on('close', (code, signal) => {
+      if (activeSpeechProc === proc) activeSpeechProc = null;
+      if (signal === 'SIGKILL' || signal === 'SIGTERM') {
+        const abortErr = new Error('Đã hủy tải xuống.');
+        abortErr.name = 'AbortError';
+        reject(abortErr);
+        return;
+      }
       if (code === 0) resolve();
       else reject(new Error(stderr.trim() || `Giải nén thất bại (mã ${code})`));
     });
@@ -2262,12 +2319,11 @@ function registerMediaPermissions() {
 function registerSpeechIpc() {
   ipcMain.handle('speech:status', async () => {
     const binDir = getSpeechBinDir();
-    const exePath = findWhisperCliExe(binDir);
-    const engineAccelerated = isEngineBlasAccelerated(binDir);
+    const engineInstalled = isSherpaEngineReady(binDir);
     const installedModels = getInstalledSpeechModels();
     return {
-      engineInstalled: Boolean(exePath),
-      engineAccelerated,
+      engineInstalled,
+      engineAccelerated: engineInstalled,
       engineVersion: SPEECH_ENGINE_VERSION,
       installedModels,
       downloading: speechSetupInFlight,
@@ -2288,7 +2344,7 @@ function registerSpeechIpc() {
         ? payload.modelId
         : null;
     const upgradeEngineOnly = Boolean(payload && payload.upgradeEngine && !requestedModel);
-    const modelId = requestedModel || 'small';
+    const modelId = requestedModel || 'sense-voice';
     const modelSpec = SPEECH_MODELS[modelId];
 
     if (speechSetupInFlight) {
@@ -2301,26 +2357,28 @@ function registerSpeechIpc() {
 
     try {
       const binDir = getSpeechBinDir();
-      let exePath = findWhisperCliExe(binDir);
-      const needsBlasEngine =
-        !exePath ||
-        Boolean(payload && payload.upgradeEngine) ||
-        !isEngineBlasAccelerated(binDir);
+      const needsEngine =
+        !isSherpaEngineReady(binDir) || Boolean(payload && payload.upgradeEngine);
 
-      if (needsBlasEngine) {
-        stopWarmWhisperServer();
-        const zipPath = path.join(getSpeechBaseDir(), `whisper-bin-${SPEECH_ENGINE_VERSION}.zip`);
+      if (needsEngine) {
+        stopWarmSpeechServer();
+        const archivePath = path.join(
+          getSpeechBaseDir(),
+          `sherpa-bin-${SPEECH_ENGINE_RELEASE}.tar.bz2`,
+        );
+        const extractTmp = path.join(getSpeechBaseDir(), '_extract_bin');
+
         emitSpeechProgress('speech:setup-progress', {
           stage: 'downloading-engine',
           percent: 0,
           transferred: 0,
-          total: 22 * 1024 * 1024,
-          message: 'Đang tải bộ xử lý tăng tốc OpenBLAS (~21 MB)...',
+          total: 30 * 1024 * 1024,
+          message: 'Đang tải bộ xử lý Sherpa-ONNX siêu tốc (~29 MB)...',
         });
 
         await downloadFileWithProgress(
-          SPEECH_ENGINE_ZIP_URL,
-          zipPath,
+          SPEECH_ENGINE_ARCHIVE_URL,
+          archivePath,
           ac.signal,
           (percent, transferred, total) => {
             emitSpeechProgress('speech:setup-progress', {
@@ -2328,7 +2386,7 @@ function registerSpeechIpc() {
               percent,
               transferred,
               total,
-              message: `Đang tải bộ xử lý tăng tốc OpenBLAS (${percent}%)...`,
+              message: `Đang tải bộ xử lý Sherpa-ONNX (${percent}%)...`,
             });
           },
         );
@@ -2338,61 +2396,116 @@ function registerSpeechIpc() {
           percent: 100,
           transferred: 0,
           total: 0,
-          message: 'Đang giải nén bộ xử lý OpenBLAS...',
+          message: 'Đang giải nén bộ xử lý Sherpa-ONNX...',
         });
 
-        await extractZipWithPowerShell(zipPath, binDir);
-        pruneUnusedWhisperBinaries(binDir);
         try {
-          if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-        } catch {
-          // ignore
+          if (fs.existsSync(extractTmp)) {
+            fs.rmSync(extractTmp, { recursive: true, force: true });
+          }
+          await extractTarBz2(archivePath, extractTmp);
+          fs.mkdirSync(binDir, { recursive: true });
+          for (const fileName of SPEECH_ENGINE_REQUIRED_FILES) {
+            const found = findFileRecursive(extractTmp, fileName);
+            if (found) {
+              fs.copyFileSync(found, path.join(binDir, fileName));
+            }
+          }
+        } finally {
+          try {
+            if (fs.existsSync(extractTmp)) {
+              fs.rmSync(extractTmp, { recursive: true, force: true });
+            }
+            if (fs.existsSync(archivePath)) fs.unlinkSync(archivePath);
+          } catch {
+            // ignore cleanup error
+          }
         }
 
-        exePath = findWhisperCliExe(binDir);
-        if (!exePath) {
-          throw new Error('Không tìm thấy whisper-cli.exe sau khi giải nén.');
+        if (!isSherpaEngineReady(binDir)) {
+          throw new Error('Không tìm thấy tệp thực thi Sherpa-ONNX sau khi giải nén.');
         }
       }
 
-      if (!upgradeEngineOnly) {
-        const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);
-        const hasModel =
-          fs.existsSync(modelPath) && fs.statSync(modelPath).size >= modelSpec.minBytes;
+      if (!upgradeEngineOnly && !isSherpaModelInstalled(modelId)) {
+        const archivePath = path.join(
+          getSpeechBaseDir(),
+          `model-${modelSpec.dirName}.tar.bz2`,
+        );
+        const extractTmp = path.join(
+          getSpeechBaseDir(),
+          `_extract_${modelSpec.dirName}`,
+        );
+        const targetDir = getSpeechModelDir(modelId);
 
-        if (!hasModel) {
-          emitSpeechProgress('speech:setup-progress', {
-            stage: 'downloading-model',
-            percent: 0,
-            transferred: 0,
-            total: modelSpec.sizeMB * 1024 * 1024,
-            message: `Đang tải mô hình ${modelSpec.name} (~${modelSpec.sizeMB} MB)...`,
-          });
+        emitSpeechProgress('speech:setup-progress', {
+          stage: 'downloading-model',
+          percent: 0,
+          transferred: 0,
+          total: modelSpec.sizeMB * 1024 * 1024,
+          message: `Đang tải mô hình ${modelSpec.name} (~${modelSpec.sizeMB} MB)...`,
+        });
 
-          const bytes = await downloadFileWithProgress(
-            modelSpec.url,
-            modelPath,
-            ac.signal,
-            (percent, transferred, total) => {
-              emitSpeechProgress('speech:setup-progress', {
-                stage: 'downloading-model',
-                percent,
-                transferred,
-                total,
-                message: `Đang tải mô hình ${modelSpec.name} (${percent}%)...`,
-              });
-            },
-          );
+        await downloadFileWithProgress(
+          modelSpec.url,
+          archivePath,
+          ac.signal,
+          (percent, transferred, total) => {
+            emitSpeechProgress('speech:setup-progress', {
+              stage: 'downloading-model',
+              percent,
+              transferred,
+              total,
+              message: `Đang tải mô hình ${modelSpec.name} (${percent}%)...`,
+            });
+          },
+        );
 
-          if (bytes < modelSpec.minBytes) {
-            try {
-              fs.unlinkSync(modelPath);
-            } catch {
-              // ignore
+        emitSpeechProgress('speech:setup-progress', {
+          stage: 'extracting-engine',
+          percent: 99,
+          transferred: 0,
+          total: 0,
+          message: `Đang giải nén mô hình ${modelSpec.name}...`,
+        });
+
+        try {
+          if (fs.existsSync(extractTmp)) {
+            fs.rmSync(extractTmp, { recursive: true, force: true });
+          }
+          await extractTarBz2(archivePath, extractTmp);
+          const modelSrc = findFileRecursive(extractTmp, 'model.int8.onnx');
+          const tokensSrc = findFileRecursive(extractTmp, 'tokens.txt');
+          if (!modelSrc || !tokensSrc) {
+            throw new Error('Gói mô hình giải nén thiếu tệp dữ liệu.');
+          }
+          fs.mkdirSync(targetDir, { recursive: true });
+          const modelDest = path.join(targetDir, 'model.int8.onnx');
+          const tokensDest = path.join(targetDir, 'tokens.txt');
+          moveFileSafe(modelSrc, modelDest);
+          moveFileSafe(tokensSrc, tokensDest);
+        } finally {
+          try {
+            if (fs.existsSync(extractTmp)) {
+              fs.rmSync(extractTmp, { recursive: true, force: true });
             }
-            throw new Error('Tệp mô hình tải về không đầy đủ, vui lòng thử lại.');
+            if (fs.existsSync(archivePath)) fs.unlinkSync(archivePath);
+          } catch {
+            // ignore cleanup error
           }
         }
+
+        if (!isSherpaModelInstalled(modelId)) {
+          try {
+            fs.rmSync(targetDir, { recursive: true, force: true });
+          } catch {
+            // ignore
+          }
+          throw new Error('Tệp mô hình tải về không đầy đủ, vui lòng thử lại.');
+        }
+
+        // Reclaim obsolete Whisper folders from pre-v1.9.0 installs
+        cleanupLegacyWhisperDirs();
       }
 
       emitSpeechProgress('speech:setup-progress', {
@@ -2436,11 +2549,13 @@ function registerSpeechIpc() {
         : null;
     if (!modelId) return { ok: false, error: 'invalid_model' };
     if (warmServerModelId === modelId) {
-      stopWarmWhisperServer();
+      stopWarmSpeechServer();
     }
-    const p = path.join(getSpeechModelsDir(), SPEECH_MODELS[modelId].fileName);
+    const dir = getSpeechModelDir(modelId);
     try {
-      if (fs.existsSync(p)) fs.unlinkSync(p);
+      if (fs.existsSync(dir)) {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
       return { ok: true, installedModels: getInstalledSpeechModels() };
     } catch (err) {
       return {
@@ -2463,12 +2578,11 @@ function registerSpeechIpc() {
     const modelId =
       typeof payload.modelId === 'string' && SPEECH_MODELS[payload.modelId]
         ? payload.modelId
-        : 'small';
-    const modelSpec = SPEECH_MODELS[modelId];
-    const exePath = findWhisperCliExe(getSpeechBinDir());
-    const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);
+        : 'sense-voice';
+    const binDir = getSpeechBinDir();
+    const modelDir = getSpeechModelDir(modelId);
 
-    if (!exePath || !fs.existsSync(modelPath)) {
+    if (!isSherpaEngineReady(binDir) || !isSherpaModelInstalled(modelId)) {
       return {
         ok: false,
         text: '',
@@ -2493,42 +2607,66 @@ function registerSpeechIpc() {
       return { ok: false, text: '', segments: [], error: 'Định dạng WAV không hợp lệ.' };
     }
 
-    // Abort any stale previous transcription while keeping warm server alive if same model
-    if (activeSpeechProc || activeSpeechHttpReq) {
+    if (activeSpeechProc || activeSpeechWsCancel) {
       killActiveSpeechWork(true);
     }
 
     speechTranscribeInFlight = true;
     const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const tmpBase = path.join(os.tmpdir(), `xuehanzi-speech-${stamp}`);
-    const wavPath = `${tmpBase}.wav`;
-    const jsonPath = `${tmpBase}.json`;
+    const wavPath = path.join(os.tmpdir(), `xuehanzi-speech-${stamp}.wav`);
     const startedAt = Date.now();
 
     try {
       emitSpeechProgress('speech:transcribe-progress', {
-        percent: 8,
+        percent: 12,
         message: 'Đang phân tích giọng nói...',
       });
 
-      // Fast path: ephemeral warm whisper-server.exe (OpenBLAS + 0ms model reload)
-      const warmSrv = await ensureWarmWhisperServer(modelId, modelPath);
+      const { sampleRate, samples } = parseWavToFloat32(buf);
+      const audioChunks = splitAudioForSherpa(samples, sampleRate);
+
+      // Fast path: ephemeral warm sherpa-onnx-offline-websocket-server.exe (~0.1-0.4s!)
+      const warmSrv = await ensureWarmSherpaServer(modelId, modelDir);
       if (warmSrv && warmSrv.port > 0) {
         try {
-          emitSpeechProgress('speech:transcribe-progress', {
-            percent: 25,
-            message: 'Đang nhận diện giọng nói...',
-          });
-          const srvRes = await transcribeViaWarmServer(warmSrv.port, buf);
+          const segments = [];
+          for (let i = 0; i < audioChunks.length; i += 1) {
+            const ch = audioChunks[i];
+            const pct = Math.min(
+              95,
+              25 + Math.round((i / audioChunks.length) * 68),
+            );
+            emitSpeechProgress('speech:transcribe-progress', {
+              percent: pct,
+              message:
+                audioChunks.length > 1
+                  ? `Đang nhận diện đoạn ${i + 1}/${audioChunks.length}...`
+                  : 'Đang nhận diện giọng nói...',
+            });
+            const chunkText = await transcribeChunkViaSherpaWs(
+              warmSrv.port,
+              sampleRate,
+              ch.samples,
+            );
+            if (chunkText) {
+              segments.push({
+                from: formatSecondsToTimestamp(ch.startSec),
+                to: formatSecondsToTimestamp(ch.endSec),
+                text: chunkText,
+              });
+            }
+          }
+
           scheduleWarmServerIdleShutdown();
+          const fullText = segments.map((s) => s.text).join('').trim();
           emitSpeechProgress('speech:transcribe-progress', {
             percent: 100,
             message: 'Hoàn tất nhận diện!',
           });
           return {
             ok: true,
-            text: srvRes.text,
-            segments: srvRes.segments,
+            text: fullText,
+            segments,
             durationMs: Date.now() - startedAt,
           };
         } catch (srvErr) {
@@ -2536,77 +2674,49 @@ function registerSpeechIpc() {
             throw srvErr;
           }
           // Reset server and fall through cleanly to CLI fallback
-          stopWarmWhisperServer();
+          stopWarmSpeechServer();
         }
       }
 
-      // Fallback path: direct whisper-cli.exe with Beam Search + Flash Attention + Suppress NST
+      // Fallback path: direct sherpa-onnx-offline.exe CLI
+      const cliExe = findSherpaCliExe(binDir);
+      if (!cliExe) {
+        throw new Error('Không tìm thấy bộ nhận diện ngoại tuyến.');
+      }
+
       await fs.promises.writeFile(wavPath, buf);
-
       const cpuCount = Math.max(2, os.cpus().length || 4);
-      const threads = Math.max(2, Math.min(8, Math.floor(cpuCount * 0.75)));
-
+      const threads = Math.max(2, Math.min(6, Math.floor(cpuCount * 0.75)));
       const args = [
-        '-m',
-        modelPath,
-        '-f',
+        `--num-threads=${threads}`,
+        ...buildSherpaModelArgs(modelId, modelDir),
         wavPath,
-        '-l',
-        'zh',
-        '--prompt',
-        SPEECH_SIMPLIFIED_PROMPT,
-        '-t',
-        String(threads),
-        '-mc',
-        '64',
-        '-et',
-        '2.4',
-        '-lpt',
-        '-1.0',
-        '-nth',
-        '0.6',
-        '-bs',
-        '3',
-        '-bo',
-        '3',
-        '-sns',
-        '-fa',
-        '-pp',
-        '-oj',
-        '-of',
-        tmpBase,
       ];
 
-      const exitCode = await new Promise((resolve, reject) => {
-        const proc = spawn(exePath, args, {
-          cwd: path.dirname(exePath),
+      emitSpeechProgress('speech:transcribe-progress', {
+        percent: 45,
+        message: 'Đang nhận diện giọng nói...',
+      });
+
+      const combinedOut = await new Promise((resolve, reject) => {
+        const proc = spawn(cliExe, args, {
+          cwd: path.dirname(cliExe),
           windowsHide: true,
         });
         activeSpeechProc = proc;
-        let stderrBuf = '';
+        let outBuf = '';
+        let errBuf = '';
 
-        proc.stderr.on('data', (chunk) => {
-          const text = chunk.toString('utf8');
-          stderrBuf += text;
-          const matches = text.match(/progress\s*=\s*(\d+)%/gi);
-          if (matches && matches.length > 0) {
-            const last = matches[matches.length - 1];
-            const numMatch = last.match(/(\d+)/);
-            if (numMatch) {
-              const pct = Math.max(5, Math.min(99, Number(numMatch[1])));
-              emitSpeechProgress('speech:transcribe-progress', {
-                percent: pct,
-                message: `Đang nhận diện giọng nói (${pct}%)...`,
-              });
-            }
-          }
+        proc.stdout.on('data', (c) => {
+          outBuf += c.toString('utf8');
         });
-
+        proc.stderr.on('data', (c) => {
+          errBuf += c.toString('utf8');
+        });
         proc.on('error', (err) => {
           activeSpeechProc = null;
           reject(err);
         });
-
         proc.on('close', (code, signal) => {
           activeSpeechProc = null;
           if (signal === 'SIGKILL' || signal === 'SIGTERM') {
@@ -2616,35 +2726,41 @@ function registerSpeechIpc() {
           if (code !== 0) {
             reject(
               new Error(
-                stderrBuf.slice(-300).trim() ||
-                  `Whisper kết thúc với mã lỗi ${code}`,
+                errBuf.slice(-300).trim() ||
+                  `Bộ nhận diện kết thúc với mã lỗi ${code}`,
               ),
             );
             return;
           }
-          resolve(code);
+          resolve(`${outBuf}\n${errBuf}`);
         });
       });
 
-      if (exitCode !== 0 || !fs.existsSync(jsonPath)) {
-        throw new Error('Không đọc được kết quả nhận diện từ Whisper.');
+      // Extract JSON result line emitted by sherpa-onnx-offline.exe
+      let parsedText = '';
+      const lines = combinedOut.split(/\r?\n/);
+      for (let i = lines.length - 1; i >= 0; i -= 1) {
+        const line = lines[i].trim();
+        if (line.startsWith('{') && line.includes('"text"')) {
+          try {
+            const obj = JSON.parse(line);
+            parsedText = cleanSherpaText(obj?.text || '');
+            break;
+          } catch {
+            // keep scanning
+          }
+        }
       }
 
-      const rawJson = await fs.promises.readFile(jsonPath, 'utf8');
-      const parsed = JSON.parse(rawJson);
-      const rawSegments = Array.isArray(parsed?.transcription)
-        ? parsed.transcription
+      const segments = parsedText
+        ? [
+            {
+              from: '00:00:00,000',
+              to: formatSecondsToTimestamp(samples.length / sampleRate),
+              text: parsedText,
+            },
+          ]
         : [];
-
-      const segments = rawSegments
-        .map((seg) => ({
-          from: String(seg?.timestamps?.from || ''),
-          to: String(seg?.timestamps?.to || ''),
-          text: String(seg?.text || '').trim(),
-        }))
-        .filter((seg) => seg.text.length > 0);
-
-      const fullText = segments.map((s) => s.text).join('').trim();
 
       emitSpeechProgress('speech:transcribe-progress', {
         percent: 100,
@@ -2653,7 +2769,7 @@ function registerSpeechIpc() {
 
       return {
         ok: true,
-        text: fullText,
+        text: parsedText,
         segments,
         durationMs: Date.now() - startedAt,
       };
@@ -2673,12 +2789,11 @@ function registerSpeechIpc() {
     } finally {
       speechTranscribeInFlight = false;
       activeSpeechProc = null;
-      for (const f of [wavPath, jsonPath]) {
-        try {
-          if (fs.existsSync(f)) fs.unlinkSync(f);
-        } catch {
-          // ignore
-        }
+      activeSpeechWsCancel = null;
+      try {
+        if (fs.existsSync(wavPath)) fs.unlinkSync(wavPath);
+      } catch {
+        // ignore
       }
     }
   });

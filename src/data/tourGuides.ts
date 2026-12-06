@@ -130,7 +130,7 @@ export const TOUR_GUIDES: Record<TourScope, TourGuideConfig> = {
       {
         id: 'nav-speaking',
         targetSelector: '[data-tour="nav-speaking"]',
-        title: 'Luyện nói & Chấm phát âm Whisper',
+        title: 'Luyện nói & Chấm phát âm Offline',
         description:
           'Ghi âm từ đơn, câu giao tiếp hoặc đọc liền đoạn văn dài nhiều phút; nhận diện tiếng Trung offline và chấm đúng/sai từng chữ Hán.',
         icon: Mic,

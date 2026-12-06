@@ -173,8 +173,8 @@ export default function SpeakingQuestion({
       setSpeechStatus(st);
       if (st.engineInstalled && st.installedModels.length > 0) {
         if (!st.installedModels.includes(activeModelRef.current)) {
-          const preferred: SpeechModelId = st.installedModels.includes('small')
-            ? 'small'
+          const preferred: SpeechModelId = st.installedModels.includes('sense-voice')
+            ? 'sense-voice'
             : st.installedModels[0];
           setActiveModel(preferred);
           activeModelRef.current = preferred;
@@ -267,7 +267,7 @@ export default function SpeakingQuestion({
   }, [submitted, onNext]);
 
   const handleInstallModel = async (
-    modelId: SpeechModelId = 'small',
+    modelId: SpeechModelId = 'sense-voice',
     upgradeEngine = false,
   ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
@@ -279,8 +279,8 @@ export default function SpeakingQuestion({
       transferred: 0,
       total: 0,
       message: upgradeEngine
-        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
-        : `Đang chuẩn bị tải bộ nhận diện ${modelId === 'large-v3-turbo' ? 'Large-v3 Turbo' : 'Small'}...`,
+        ? 'Đang cập nhật bộ xử lý Sherpa-ONNX...'
+        : `Đang chuẩn bị tải bộ nhận diện ${modelId === 'paraformer-zh' ? 'Paraformer-zh' : 'SenseVoice'}...`,
     });
 
     try {

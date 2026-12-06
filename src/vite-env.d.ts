@@ -117,7 +117,7 @@ interface XuehanziTrayBridge {
   ) => () => void;
 }
 
-type SpeechModelId = 'small' | 'large-v3-turbo';
+type SpeechModelId = 'sense-voice' | 'paraformer-zh';
 
 interface SpeechModelInfo {
   id: SpeechModelId;
