@@ -134,6 +134,7 @@ interface SpeechStatusResult {
   installedModels: SpeechModelId[];
   downloading: boolean;
   transcribing: boolean;
+  legacyCleanedMB?: number;
   models: SpeechModelInfo[];
 }
 

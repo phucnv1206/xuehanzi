@@ -26,6 +26,8 @@ import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
   loadSavedSpeechModelId,
+  notifySpeechConfigChanged,
+  onSpeechConfigChanged,
   saveSpeechModelId,
 } from '../../utils/micDevice';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
@@ -206,11 +208,19 @@ export default function SpeakingQuestion({
       if (!mountedRef.current) return;
       setTranscribeProgress(payload);
     });
+    const unsubCfg = onSpeechConfigChanged(() => {
+      if (!mountedRef.current) return;
+      const saved = loadSavedSpeechModelId();
+      setActiveModel(saved);
+      activeModelRef.current = saved;
+      void refreshSpeechStatus();
+    });
 
     return () => {
       mountedRef.current = false;
       unsubSetup?.();
       unsubTranscribe?.();
+      unsubCfg();
     };
   }, [refreshSpeechStatus]);
 
@@ -305,6 +315,7 @@ export default function SpeakingQuestion({
           saveModelId(modelId);
         }
         await refreshSpeechStatus();
+        notifySpeechConfigChanged();
       }
     } catch {
       if (mountedRef.current) {

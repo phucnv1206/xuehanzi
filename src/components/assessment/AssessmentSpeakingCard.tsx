@@ -27,6 +27,8 @@ import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
   loadSavedSpeechModelId,
+  notifySpeechConfigChanged,
+  onSpeechConfigChanged,
   saveSpeechModelId,
 } from '../../utils/micDevice';
 import PronunciationBreakdownPanel from '../speaking/PronunciationBreakdownPanel';
@@ -313,12 +315,20 @@ export default function AssessmentSpeakingCard({
       if (!mountedRef.current) return;
       setTranscribeProgress(payload);
     });
+    const unsubCfg = onSpeechConfigChanged(() => {
+      if (!mountedRef.current) return;
+      const saved = loadSavedSpeechModelId();
+      setActiveModel(saved);
+      activeModelRef.current = saved;
+      void refreshStatus();
+    });
 
     return () => {
       mountedRef.current = false;
       activeRunIdRef.current += 1;
       unsubSetup?.();
       unsubTranscribe?.();
+      unsubCfg();
       stopSamplePlayback();
       releaseRecordingResources(true);
       if (recordedUrlRef.current) {
@@ -434,6 +444,7 @@ export default function AssessmentSpeakingCard({
           saveSpeechModelId(modelId);
         }
         await refreshStatus();
+        notifySpeechConfigChanged();
       }
     } catch {
       if (mountedRef.current) {

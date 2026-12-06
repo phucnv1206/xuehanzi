@@ -42,6 +42,8 @@ import { playClickSound } from '../../utils/soundEffects';
 import { speakChinese } from '../../utils/tts';
 import { SubViewTransition, useTransitionDirection } from './PageTransition';
 import SeasonalLogo from './SeasonalLogo';
+import SpeechSettingsSection from '../speaking/SpeechSettingsSection';
+import { OPEN_SETTINGS_EVENT } from '../../utils/micDevice';
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -93,8 +95,8 @@ const SETTINGS_CATEGORIES: SettingsCategoryItem[] = [
   },
   {
     id: 'audio',
-    label: 'Âm thanh & Đọc',
-    desc: 'Tốc độ phát âm tiếng Trung & tự động đọc',
+    label: 'Âm thanh & Luyện nói',
+    desc: 'Tốc độ đọc, mô hình luyện nói, lọc âm DSP & micro',
     icon: Volume2,
     tourId: 'tour-settings-audio',
   },
@@ -355,6 +357,19 @@ export default function SettingsDrawer({
     (c) => c.id === activeCategory,
   );
   const categoryDir = useTransitionDirection(Math.max(0, categoryIndex));
+
+  useEffect(() => {
+    const handleOpenSettings = (ev: Event) => {
+      const cat = (ev as CustomEvent<{ category?: SettingsCategoryId }>).detail
+        ?.category;
+      if (cat && SETTINGS_CATEGORIES.some((c) => c.id === cat)) {
+        setActiveCategory(cat);
+      }
+    };
+    window.addEventListener(OPEN_SETTINGS_EVENT, handleOpenSettings);
+    return () =>
+      window.removeEventListener(OPEN_SETTINGS_EVENT, handleOpenSettings);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -1168,9 +1183,10 @@ export default function SettingsDrawer({
                 </div>
               )}
 
-              {/* ================= 4. ÂM THANH & PHÁT ÂM ================= */}
+              {/* ================= 4. ÂM THANH & LUYỆN NÓI ================= */}
               {activeCategory === 'audio' && (
-                <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-4 space-y-4 text-sm">
+                <div className="space-y-4">
+                  <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-4 space-y-4 text-sm">
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#1C1917]">
@@ -1247,6 +1263,10 @@ export default function SettingsDrawer({
                       />
                     </button>
                   </div>
+                  </div>
+
+                  {/* Speech Recognition Model Manager, DSP & Mic */}
+                  <SpeechSettingsSection />
                 </div>
               )}
 

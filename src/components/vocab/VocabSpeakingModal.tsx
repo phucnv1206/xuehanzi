@@ -21,7 +21,11 @@ import {
 import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
+  loadSavedSpeechModelId,
+  notifySpeechConfigChanged,
+  onSpeechConfigChanged,
   pickPreferredInstalledModel,
+  saveSpeechModelId,
 } from '../../utils/micDevice';
 import PronunciationBreakdownPanel from '../speaking/PronunciationBreakdownPanel';
 import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
@@ -148,6 +152,13 @@ export default function VocabSpeakingModal({
       setSetupPct(p.percent);
       setSetupMsg(p.message);
     });
+    const unsubCfg = onSpeechConfigChanged(() => {
+      if (!mountedRef.current) return;
+      const saved = loadSavedSpeechModelId();
+      setActiveModel(saved);
+      activeModelRef.current = saved;
+      void refreshSpeechStatus();
+    });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -161,6 +172,7 @@ export default function VocabSpeakingModal({
       mountedRef.current = false;
       window.removeEventListener('keydown', onKeyDown);
       unsubSetup?.();
+      unsubCfg();
       stopSpeaking();
       cleanupMedia();
       if (recordedUrlRef.current) {
@@ -200,8 +212,10 @@ export default function VocabSpeakingModal({
         if (!upgradeEngine) {
           setActiveModel(modelId);
           activeModelRef.current = modelId;
+          saveSpeechModelId(modelId);
         }
         await refreshSpeechStatus();
+        notifySpeechConfigChanged();
       }
     } finally {
       if (mountedRef.current) setIsSettingUp(false);

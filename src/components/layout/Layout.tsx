@@ -44,6 +44,7 @@ import PageTransition from './PageTransition';
 import type { TourScope } from '../../data/tourGuides';
 import SeasonalDecorations from './SeasonalDecorations';
 import SeasonalLogo from './SeasonalLogo';
+import { OPEN_SETTINGS_EVENT } from '../../utils/micDevice';
 import SettingsDrawer from './SettingsDrawer';
 import UpdateBanner from './UpdateBanner';
 import UpdateScreen from './UpdateScreen';
@@ -158,6 +159,13 @@ export default function Layout({
   const isInkWash = settings.theme === 'ink-wash';
   const [showSavedBadge, setShowSavedBadge] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
+
+  useEffect(() => {
+    const onOpenSettings = () => setShowSettingsDrawer(true);
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpenSettings);
+    return () =>
+      window.removeEventListener(OPEN_SETTINGS_EVENT, onOpenSettings);
+  }, []);
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [activeTourScope, setActiveTourScope] = useState<TourScope | null>(null);
   const [levelSetupDismissed, setLevelSetupDismissed] = useState(false);

@@ -8,7 +8,6 @@ import {
 import {
   AlertCircle,
   BookOpen,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -29,9 +28,7 @@ import {
   Shuffle,
   Sparkles,
   Square,
-  Trash2,
   Volume2,
-  X,
   Zap,
 } from 'lucide-react';
 import type { AppPage, HskLevel } from '../types';
@@ -58,16 +55,14 @@ import PronunciationBreakdownPanel from '../components/speaking/PronunciationBre
 import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
-  getSavedMicDeviceId,
   getSpeechModelShortLabel,
   isDspFilterEnabled,
-  listAudioInputDevices,
   loadSavedSpeechModelId,
+  notifySpeechConfigChanged,
+  onSpeechConfigChanged,
+  openSpeechSettingsModal,
   pickPreferredInstalledModel,
-  saveMicDeviceId,
   saveSpeechModelId,
-  setDspFilterEnabled,
-  type MicDeviceOption,
 } from '../utils/micDevice';
 import {
   SubViewTransition,
@@ -111,22 +106,19 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
   const [showPinyin, setShowPinyin] = useState(true);
   const [showMeaning, setShowMeaning] = useState(true);
 
-  // Speech engine status & model management
+  // Speech engine status & model management (2-model picker lives in Settings -> Âm thanh & Luyện nói)
   const [speechStatus, setSpeechStatus] = useState<SpeechStatusResult | null>(
     null,
   );
   const [selectedModel, setSelectedModel] = useState<SpeechModelId>(
     loadSavedSpeechModelId,
   );
-  const [showModelPanel, setShowModelPanel] = useState(false);
   const [setupProgress, setSetupProgress] =
     useState<SpeechSetupProgressPayload | null>(null);
   const [isSettingUp, setIsSettingUp] = useState(false);
 
-  // Audio DSP filter & Microphone device selection
+  // Audio DSP filter state (synced with Settings)
   const [dspEnabled, setDspEnabled] = useState<boolean>(isDspFilterEnabled);
-  const [micDevices, setMicDevices] = useState<MicDeviceOption[]>([]);
-  const [selectedMicId, setSelectedMicId] = useState<string>(getSavedMicDeviceId);
   const [audioQuality, setAudioQuality] = useState<AudioQualityReport | null>(
     null,
   );
@@ -302,13 +294,6 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         setSelectedModel(preferred);
         saveSpeechModelId(preferred);
       }
-      if (
-        !st.engineInstalled ||
-        st.installedModels.length === 0 ||
-        st.engineAccelerated === false
-      ) {
-        setShowModelPanel(true);
-      }
     } catch {
       // ignore
     }
@@ -367,13 +352,10 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     setShowSegments(false);
   }, [revokeRecordedBlob]);
 
-  // Initial status load + mic list + IPC progress subscriptions + strict unmount cleanup
+  // Initial status load + Settings sync + IPC progress subscriptions + strict unmount cleanup
   useEffect(() => {
     mountedRef.current = true;
     refreshStatus();
-    void listAudioInputDevices().then((list) => {
-      if (mountedRef.current) setMicDevices(list);
-    });
 
     const unsubSetup = window.xuehanziSpeech?.onSetupProgress((payload) => {
       if (!mountedRef.current) return;
@@ -385,6 +367,12 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         setTranscribeProgress(payload);
       },
     );
+    const unsubCfg = onSpeechConfigChanged(() => {
+      if (!mountedRef.current) return;
+      setSelectedModel(loadSavedSpeechModelId());
+      setDspEnabled(isDspFilterEnabled());
+      void refreshStatus();
+    });
 
     return () => {
       mountedRef.current = false;
@@ -392,6 +380,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       stopSpeaking();
       unsubSetup?.();
       unsubTranscribe?.();
+      unsubCfg();
       releaseRecordingResources();
       if (recordedUrlRef.current) {
         try {
@@ -401,7 +390,6 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         }
         recordedUrlRef.current = null;
       }
-      // Kill any active Whisper child process immediately when leaving Speaking tab
       window.xuehanziSpeech?.cancel().catch(() => {});
     };
   }, [refreshStatus, releaseRecordingResources]);
@@ -409,20 +397,10 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
   const handleSelectModel = (modelId: SpeechModelId) => {
     setSelectedModel(modelId);
     saveSpeechModelId(modelId);
+    notifySpeechConfigChanged();
   };
 
-  const handleToggleDsp = () => {
-    const next = !dspEnabled;
-    setDspEnabled(next);
-    setDspFilterEnabled(next);
-  };
-
-  const handleChangeMic = (deviceId: string) => {
-    setSelectedMicId(deviceId);
-    saveMicDeviceId(deviceId);
-  };
-
-  const handleSetupModel = async (modelId: SpeechModelId) => {
+  const handleSetupModel = async (modelId: SpeechModelId = 'sense-voice') => {
     if (!window.xuehanziSpeech || isSettingUp) return;
     setErrorMsg(null);
     setIsSettingUp(true);
@@ -431,7 +409,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       percent: 0,
       transferred: 0,
       total: 0,
-      message: 'Đang chuẩn bị tải xuống...',
+      message: 'Đang chuẩn bị tải bộ nhận diện Siêu tốc (SenseVoice)...',
     });
 
     try {
@@ -442,19 +420,14 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       } else {
         handleSelectModel(modelId);
         await refreshStatus();
-        setShowModelPanel(false);
+        notifySpeechConfigChanged();
       }
     } finally {
       if (mountedRef.current) {
         setIsSettingUp(false);
+        setSetupProgress(null);
       }
     }
-  };
-
-  const handleDeleteModel = async (modelId: SpeechModelId) => {
-    if (!window.xuehanziSpeech) return;
-    await window.xuehanziSpeech.deleteModel(modelId);
-    await refreshStatus();
   };
 
   const handleCancelWork = async () => {
@@ -632,8 +605,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
   const handleStartRecording = async () => {
     if (isRecording || isTranscribing) return;
     if (!isSelectedModelReady) {
-      setShowModelPanel(true);
-      setErrorMsg('Vui lòng tải bộ nhận diện giọng nói (1 lần duy nhất) trước khi ghi âm.');
+      setErrorMsg('Vui lòng bấm tải bộ nhận diện Siêu tốc ở phía trên (chỉ 1 lần duy nhất) trước khi ghi âm.');
       return;
     }
 
@@ -648,10 +620,6 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
-      // Refresh device labels now that microphone permission is granted
-      void listAudioInputDevices().then((list) => {
-        if (mountedRef.current && list.length > 0) setMicDevices(list);
-      });
 
       mediaStreamRef.current = stream;
 
@@ -803,7 +771,8 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
-            onClick={() => setShowModelPanel((v) => !v)}
+            onClick={openSpeechSettingsModal}
+            title="Mở Cài đặt -> Âm thanh & Luyện nói để đổi mô hình, lọc âm DSP hoặc chọn Micro"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
               isSelectedModelReady
                 ? 'bg-emerald-50/90 text-[#15803D] border-emerald-200 hover:bg-emerald-100/70'
@@ -814,167 +783,59 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             <span>
               {isSelectedModelReady
                 ? `${getSpeechModelShortLabel(selectedModel)} · Sẵn sàng`
-                : 'Cài bộ nhận diện'}
+                : 'Cài đặt giọng nói'}
             </span>
             <Settings2 className="w-3.5 h-3.5 opacity-70" />
           </button>
         </div>
       </div>
 
-      {/* Offline Chinese ASR Engine & Model Manager */}
-      {showModelPanel && (
-        <div className="bg-white rounded-2xl border border-[#E7E2DA] p-5 shadow-xs space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-[#1C1917] flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-[#C83E37]" />
-                Bộ nhận diện giọng nói chuyên tiếng Trung Offline (Sherpa-ONNX)
-              </h2>
-              <p className="text-xs text-stone-500 mt-1">
-                Tải <strong>1 lần duy nhất</strong> vào máy, phản hồi chỉ <strong>~0.2 giây</strong> trên CPU thường, dùng mãi mãi không cần mạng.
-              </p>
-            </div>
-            {isSelectedModelReady && (
-              <button
-                type="button"
-                onClick={() => setShowModelPanel(false)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
-                aria-label="Đóng bảng mô hình"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
+      {/* Default 1-Click Siêu tốc (SenseVoice) Setup Banner (shown only when not installed yet) */}
+      {!isSelectedModelReady && (
+        <div className="bg-white rounded-2xl border border-amber-200 p-4 shadow-xs space-y-3">
           {!isElectronSpeechAvailable ? (
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
               Tính năng nhận diện giọng nói offline cần chạy trên ứng dụng <strong>XueHanzi Desktop</strong>.
             </div>
           ) : (
             <>
-              {/* Audio DSP Filter & Microphone Selector Bar */}
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EDE8E0] flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={handleToggleDsp}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                      dspEnabled
-                        ? 'bg-emerald-50 text-[#15803D] border-emerald-200'
-                        : 'bg-white text-stone-500 border-[#E7E2DA]'
-                    }`}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>
-                      Bộ lọc âm thanh DSP: {dspEnabled ? 'Đang bật' : 'Tắt'}
-                    </span>
-                  </button>
-                  <span className="text-[11px] text-stone-500">
-                    Cắt tiếng quạt/ù 85 Hz · Làm rõ phụ âm xì · Cắt khoảng lặng · Cân bằng âm lượng
-                  </span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="text-sm font-bold text-[#1C1917] flex items-center gap-2">
+                    <Zap className="w-4 h-4 text-[#C83E37]" />
+                    <span>Cài bộ nhận diện Siêu tốc (SenseVoice) để chấm phát âm</span>
+                  </h2>
+                  <p className="text-xs text-stone-500 leading-relaxed">
+                    Tải <strong>1 lần duy nhất</strong> (~
+                    {speechStatus?.engineInstalled ? 156 : 185} MB), phản hồi chỉ{' '}
+                    <strong>~0.2 giây</strong> hoàn toàn offline. Có thể đổi sang{' '}
+                    <strong>Paraformer-zh</strong> trong <strong>Cài đặt</strong> bất cứ lúc nào.
+                  </p>
                 </div>
 
-                {micDevices.length > 0 && (
-                  <div className="flex items-center gap-2 shrink-0">
-                    <label
-                      htmlFor="xhz-mic-select"
-                      className="text-[11px] font-semibold text-stone-500 whitespace-nowrap"
-                    >
-                      Micro:
-                    </label>
-                    <select
-                      id="xhz-mic-select"
-                      value={selectedMicId}
-                      onChange={(e) => handleChangeMic(e.target.value)}
-                      className="max-w-[230px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white border border-[#E7E2DA] text-[#1C1917] focus:outline-none focus:border-[#C83E37]"
-                    >
-                      <option value="">Mặc định của Windows</option>
-                      {micDevices.map((d) => (
-                        <option key={d.deviceId} value={d.deviceId}>
-                          {d.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {(speechStatus?.models ?? []).map((m) => {
-                  const isActive = selectedModel === m.id;
-                  const canUse = Boolean(speechStatus?.engineInstalled && m.installed);
-                  return (
-                    <div
-                      key={m.id}
-                      className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
-                        isActive
-                          ? 'bg-red-50/40 border-[#C83E37] ring-2 ring-[#C83E37]/15'
-                          : 'bg-[#FAF8F5] border-[#E7E2DA]'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-[#1C1917]">
-                            {m.name}
-                          </span>
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#E7E2DA] text-stone-600 shrink-0">
-                            ~{m.sizeMB} MB
-                          </span>
-                        </div>
-                        <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
-                          {m.description}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {canUse ? (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                handleSelectModel(m.id);
-                                setShowModelPanel(false);
-                              }}
-                              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                                isActive
-                                  ? 'bg-[#15803D] text-white'
-                                  : 'bg-white border border-[#E7E2DA] text-stone-700 hover:border-[#C83E37] hover:text-[#C83E37]'
-                              }`}
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>{isActive ? 'Đang dùng' : 'Chọn dùng'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isSettingUp || isTranscribing}
-                              onClick={() => handleDeleteModel(m.id)}
-                              title="Xóa mô hình này để giải phóng ổ cứng"
-                              className="p-1.5 rounded-lg bg-white border border-[#E7E2DA] text-stone-500 hover:text-red-600 hover:border-red-200 cursor-pointer disabled:opacity-40"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={isSettingUp}
-                            onClick={() => handleSetupModel(m.id)}
-                            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C83E37] hover:bg-[#A9322C] text-white transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>
-                              Tải & Cài (~
-                              {speechStatus?.engineInstalled
-                                ? m.sizeMB
-                                : m.sizeMB + 29}{' '}
-                              MB)
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={isSettingUp}
+                    onClick={() => handleSetupModel('sense-voice')}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#C83E37] hover:bg-[#A9322C] text-white transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>
+                      Tải bản Siêu tốc (~
+                      {speechStatus?.engineInstalled ? 156 : 185} MB)
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSettingUp}
+                    onClick={openSpeechSettingsModal}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#FAF8F5] border border-[#E7E2DA] text-stone-700 hover:border-[#C83E37] hover:text-[#C83E37] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <Settings2 className="w-3.5 h-3.5" />
+                    <span>Tùy chọn trong Cài đặt</span>
+                  </button>
+                </div>
               </div>
 
               {isSettingUp && setupProgress && (
@@ -1137,7 +998,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
           <PronunciationGuidePanel
             selectedModel={selectedModel}
             isModelReady={isSelectedModelReady}
-            onOpenModelPanel={() => setShowModelPanel(true)}
+            onOpenModelPanel={openSpeechSettingsModal}
           />
         ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

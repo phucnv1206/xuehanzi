@@ -46,7 +46,11 @@ interface LessonSpeakingPanelProps {
 import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
+  loadSavedSpeechModelId,
+  notifySpeechConfigChanged,
+  onSpeechConfigChanged,
   pickPreferredInstalledModel,
+  saveSpeechModelId,
 } from '../../utils/micDevice';
 
 const SPEAKER_COLORS = [
@@ -293,6 +297,13 @@ export default function LessonSpeakingPanel({
       setTranscribePct(p.percent);
       setTranscribeMsg(p.message);
     });
+    const unsubCfg = onSpeechConfigChanged(() => {
+      if (!mountedRef.current) return;
+      const saved = loadSavedSpeechModelId();
+      setActiveModel(saved);
+      activeModelRef.current = saved;
+      void refreshSpeechStatus();
+    });
 
     return () => {
       mountedRef.current = false;
@@ -300,6 +311,7 @@ export default function LessonSpeakingPanel({
       sampleRunRef.current += 1;
       unsubSetup?.();
       unsubTranscribe?.();
+      unsubCfg();
       cancelSampleRef.current?.();
       cancelSampleRef.current = null;
       stopSpeaking();
@@ -365,8 +377,10 @@ export default function LessonSpeakingPanel({
         if (!upgradeEngine) {
           setActiveModel(modelId);
           activeModelRef.current = modelId;
+          saveSpeechModelId(modelId);
         }
         await refreshSpeechStatus();
+        notifySpeechConfigChanged();
       }
     } finally {
       if (mountedRef.current) setIsSettingUp(false);

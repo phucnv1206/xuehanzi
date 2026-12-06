@@ -1,6 +1,32 @@
 export const SPEECH_MODEL_STORAGE_KEY = 'xuehanzi_speech_model_v1';
 export const MIC_DEVICE_STORAGE_KEY = 'xuehanzi_mic_device_v1';
 export const DSP_FILTER_STORAGE_KEY = 'xuehanzi_dsp_filter_v1';
+export const SPEECH_CONFIG_CHANGED_EVENT = 'xuehanzi:speech-config-changed';
+export const OPEN_SETTINGS_EVENT = 'xuehanzi:open-settings';
+
+export function notifySpeechConfigChanged(): void {
+  try {
+    window.dispatchEvent(new CustomEvent(SPEECH_CONFIG_CHANGED_EVENT));
+  } catch {
+    // ignore
+  }
+}
+
+export function onSpeechConfigChanged(handler: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(SPEECH_CONFIG_CHANGED_EVENT, handler);
+  return () => window.removeEventListener(SPEECH_CONFIG_CHANGED_EVENT, handler);
+}
+
+export function openSpeechSettingsModal(): void {
+  try {
+    window.dispatchEvent(
+      new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { category: 'audio' } }),
+    );
+  } catch {
+    // ignore
+  }
+}
 
 export interface MicDeviceOption {
   deviceId: string;

@@ -1725,18 +1725,87 @@ function isSherpaModelInstalled(modelId) {
   }
 }
 
+let legacyWhisperCleanedBytes = 0;
+
+function getPathSizeBytes(targetPath) {
+  let total = 0;
+  try {
+    const st = fs.statSync(targetPath);
+    if (st.isFile()) return st.size;
+    if (st.isDirectory()) {
+      for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
+        total += getPathSizeBytes(path.join(targetPath, entry.name));
+      }
+    }
+  } catch {
+    // ignore stat errors
+  }
+  return total;
+}
+
+/**
+ * Automatically detects and removes legacy Whisper v1.8.0 - v1.8.3 engine binaries
+ * and GGML model files (tiny/base/small/large-v3-turbo) from %APPDATA%\XueHanzi\speech
+ * so upgrading users never accumulate orphaned storage on disk.
+ */
 function cleanupLegacyWhisperDirs() {
   const base = getSpeechBaseDir();
+  if (!fs.existsSync(base)) return 0;
+
+  let freedBytes = 0;
+
+  // 1. Legacy Whisper folders from v1.8.0 - v1.8.3 (bin/ and models/)
   for (const legacyName of ['bin', 'models']) {
     const p = path.join(base, legacyName);
     try {
       if (fs.existsSync(p)) {
+        const size = getPathSizeBytes(p);
         fs.rmSync(p, { recursive: true, force: true });
+        if (!fs.existsSync(p)) {
+          freedBytes += size;
+        }
       }
     } catch {
-      // ignore cleanup failure
+      // ignore cleanup failure (e.g. transient antivirus lock)
     }
   }
+
+  // 2. Legacy stray Whisper archives, partial downloads, or orphaned extraction dirs
+  try {
+    const entries = fs.readdirSync(base, { withFileTypes: true });
+    for (const entry of entries) {
+      const lower = entry.name.toLowerCase();
+      const full = path.join(base, entry.name);
+      const isLegacyWhisperFile =
+        lower.startsWith('whisper-bin-') ||
+        lower.startsWith('ggml-') ||
+        lower.endsWith('.ggml') ||
+        (lower.endsWith('.zip') && lower.includes('whisper')) ||
+        (lower.endsWith('.zip.part') && lower.includes('whisper')) ||
+        (lower.endsWith('.bin.part') && lower.includes('ggml'));
+      const isOrphanedExtract =
+        !speechSetupInFlight && entry.isDirectory() && lower.startsWith('_extract_');
+
+      if (isLegacyWhisperFile || isOrphanedExtract) {
+        try {
+          const size = getPathSizeBytes(full);
+          fs.rmSync(full, { recursive: true, force: true });
+          if (!fs.existsSync(full)) {
+            freedBytes += size;
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  if (freedBytes > 0) {
+    legacyWhisperCleanedBytes += freedBytes;
+  }
+  return freedBytes;
 }
 
 function stopWarmSpeechServer() {
@@ -2331,6 +2400,9 @@ function registerMediaPermissions() {
 
 function registerSpeechIpc() {
   ipcMain.handle('speech:status', async () => {
+    if (!speechSetupInFlight) {
+      cleanupLegacyWhisperDirs();
+    }
     const binDir = getSpeechBinDir();
     const engineInstalled = isSherpaEngineReady(binDir);
     const installedModels = getInstalledSpeechModels();
@@ -2341,6 +2413,10 @@ function registerSpeechIpc() {
       installedModels,
       downloading: speechSetupInFlight,
       transcribing: speechTranscribeInFlight,
+      legacyCleanedMB:
+        legacyWhisperCleanedBytes > 0
+          ? Math.max(1, Math.round(legacyWhisperCleanedBytes / (1024 * 1024)))
+          : 0,
       models: Object.values(SPEECH_MODELS).map((m) => ({
         id: m.id,
         name: m.name,
@@ -3145,6 +3221,13 @@ if (!gotSingleInstanceLock) {
     }
     createSplashWindow();
     createMainWindow();
+
+    // Auto-detect & reclaim legacy v1.8.x Whisper model/engine files cleanly after startup
+    setTimeout(() => {
+      if (!speechSetupInFlight) {
+        cleanupLegacyWhisperDirs();
+      }
+    }, 1500);
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
