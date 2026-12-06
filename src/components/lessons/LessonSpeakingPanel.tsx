@@ -24,9 +24,10 @@ import { speakChineseTracked, stopSpeaking } from '../../utils/tts';
 import {
   encodeBlobTo16kMonoWavDetailed,
   normalizeSimplifiedChinese,
-  scoreChineseSpeech,
+  scoreChineseSpeechWithPronunciation,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
+import PronunciationBreakdownPanel from '../speaking/PronunciationBreakdownPanel';
 import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 
 export type LessonSpeakingScope = 'line' | 'full';
@@ -152,8 +153,20 @@ export default function LessonSpeakingPanel({
     return currentLine?.zh.trim() ?? '';
   }, [scope, dialogue, currentLine]);
 
+  const targetPinyin = useMemo(() => {
+    if (scope === 'full') {
+      return dialogue
+        .map((l) => l.pinyin.trim())
+        .filter(Boolean)
+        .join(' ');
+    }
+    return currentLine?.pinyin.trim() ?? '';
+  }, [scope, dialogue, currentLine]);
+
   const targetZhRef = useRef(targetZh);
   targetZhRef.current = targetZh;
+  const targetPinyinRef = useRef(targetPinyin);
+  targetPinyinRef.current = targetPinyin;
 
   const activeModelRef = useRef(activeModel);
   activeModelRef.current = activeModel;
@@ -470,10 +483,11 @@ export default function LessonSpeakingPanel({
 
         try {
           const padMs = scopeRef.current === 'full' ? 240 : 300;
-          const { wav, quality } = await encodeBlobTo16kMonoWavDetailed(
-            blob,
-            padMs,
-          );
+          const { wav, pcm, sampleRate, quality } =
+            await encodeBlobTo16kMonoWavDetailed(
+              blob,
+              padMs,
+            );
           if (!mountedRef.current || sessionGenRef.current !== gen) return;
           if (quality.snrHint === 'silent') {
             setErrorMsg(
@@ -496,11 +510,16 @@ export default function LessonSpeakingPanel({
           }
 
           const spoken = normalizeSimplifiedChinese(res.text || '');
-          const scored = scoreChineseSpeech(
-            targetZhRef.current,
-            spoken,
-            elapsed,
-          );
+          const scored = scoreChineseSpeechWithPronunciation({
+            expectedText: targetZhRef.current,
+            expectedPinyin: targetPinyinRef.current,
+            spokenRawText: spoken,
+            recordingSeconds: elapsed,
+            pcm,
+            sampleRate,
+            asrTokens: res.tokens,
+            asrTimestamps: res.timestamps,
+          });
           setHeardText(spoken);
           setScoreResult(scored);
 
@@ -1167,6 +1186,12 @@ export default function LessonSpeakingPanel({
                 </p>
                 <audio controls src={recordedUrl} className="w-full h-9" />
               </div>
+            )}
+
+            {scoreResult.pronunciation && (
+              <PronunciationBreakdownPanel
+                report={scoreResult.pronunciation}
+              />
             )}
           </div>
         )}

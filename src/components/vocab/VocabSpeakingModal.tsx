@@ -15,7 +15,7 @@ import { speakChinese, stopSpeaking } from '../../utils/tts';
 import {
   encodeBlobTo16kMonoWavDetailed,
   normalizeSimplifiedChinese,
-  scoreChineseSpeech,
+  scoreChineseSpeechWithPronunciation,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
 import {
@@ -23,6 +23,7 @@ import {
   createOptimizedMediaRecorder,
   pickPreferredInstalledModel,
 } from '../../utils/micDevice';
+import PronunciationBreakdownPanel from '../speaking/PronunciationBreakdownPanel';
 import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 import type { VocabDisplayItem } from './VocabListView';
 
@@ -78,6 +79,8 @@ export default function VocabSpeakingModal({
 
   const targetZhRef = useRef(targetZh);
   targetZhRef.current = targetZh;
+  const targetPinyinRef = useRef(targetPinyin);
+  targetPinyinRef.current = targetPinyin;
 
   const activeModelRef = useRef(activeModel);
   activeModelRef.current = activeModel;
@@ -246,10 +249,11 @@ export default function VocabSpeakingModal({
         setIsTranscribing(true);
         setErrorMsg(null);
         try {
-          const { wav, quality } = await encodeBlobTo16kMonoWavDetailed(
-            blob,
-            300,
-          );
+          const { wav, pcm, sampleRate, quality } =
+            await encodeBlobTo16kMonoWavDetailed(
+              blob,
+              300,
+            );
           if (!mountedRef.current) return;
           if (quality.snrHint === 'silent') {
             setErrorMsg(
@@ -270,7 +274,18 @@ export default function VocabSpeakingModal({
           }
           const spoken = normalizeSimplifiedChinese(res.text || '');
           setHeardText(spoken);
-          setScoreResult(scoreChineseSpeech(targetZhRef.current, spoken, elapsed));
+          setScoreResult(
+            scoreChineseSpeechWithPronunciation({
+              expectedText: targetZhRef.current,
+              expectedPinyin: targetPinyinRef.current,
+              spokenRawText: spoken,
+              recordingSeconds: elapsed,
+              pcm,
+              sampleRate,
+              asrTokens: res.tokens,
+              asrTimestamps: res.timestamps,
+            }),
+          );
         } catch (err) {
           if (mountedRef.current) {
             setErrorMsg(
@@ -581,6 +596,13 @@ export default function VocabSpeakingModal({
 
               {recordedUrl && (
                 <audio controls src={recordedUrl} className="w-full h-8" />
+              )}
+
+              {scoreResult.pronunciation && (
+                <PronunciationBreakdownPanel
+                  report={scoreResult.pronunciation}
+                  compact
+                />
               )}
             </div>
           )}

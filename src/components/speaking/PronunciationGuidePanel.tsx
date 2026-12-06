@@ -20,9 +20,10 @@ import { speakChinese, stopSpeaking } from '../../utils/tts';
 import {
   encodeBlobTo16kMonoWavDetailed,
   normalizeSimplifiedChinese,
-  scoreChineseSpeech,
+  scoreChineseSpeechWithPronunciation,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
+import PronunciationBreakdownPanel from './PronunciationBreakdownPanel';
 import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
@@ -1458,7 +1459,12 @@ export default function PronunciationGuidePanel({
     setTranscribeMsg('Đang xử lý âm thanh...');
 
     try {
-      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(
+      const {
+        wav: wavBytes,
+        pcm,
+        sampleRate,
+        quality,
+      } = await encodeBlobTo16kMonoWavDetailed(
         blob,
         260,
       );
@@ -1489,7 +1495,16 @@ export default function PronunciationGuidePanel({
 
       const expected = practiceTargetRef.current.zh.trim();
       if (expected.length > 0) {
-        const scored = scoreChineseSpeech(expected, normalized, elapsedSec);
+        const scored = scoreChineseSpeechWithPronunciation({
+          expectedText: expected,
+          expectedPinyin: practiceTargetRef.current.pinyin,
+          spokenRawText: normalized,
+          recordingSeconds: elapsedSec,
+          pcm,
+          sampleRate,
+          asrTokens: res.tokens,
+          asrTimestamps: res.timestamps,
+        });
         setScoreResult(scored);
       } else {
         setScoreResult(null);
@@ -3158,6 +3173,13 @@ export default function PronunciationGuidePanel({
                     <span>Đọc lại</span>
                   </button>
                 </div>
+
+                {scoreResult.pronunciation && (
+                  <PronunciationBreakdownPanel
+                    report={scoreResult.pronunciation}
+                    compact
+                  />
+                )}
               </div>
             )}
           </div>

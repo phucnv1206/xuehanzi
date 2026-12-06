@@ -19,7 +19,7 @@ import {
   encodeBlobTo16kMonoWavDetailed,
   extractCjkChars,
   normalizeSimplifiedChinese,
-  scoreChineseSpeech,
+  scoreChineseSpeechWithPronunciation,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
 import {
@@ -29,6 +29,7 @@ import {
   saveSpeechModelId,
 } from '../../utils/micDevice';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
+import PronunciationBreakdownPanel from '../speaking/PronunciationBreakdownPanel';
 import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 import FeedbackCard from './FeedbackCard';
 import { formatTimer, formatWordBadge } from './quizHelpers';
@@ -102,6 +103,8 @@ export default function SpeakingQuestion({
   activeModelRef.current = activeModel;
   const targetZhRef = useRef(targetZh);
   targetZhRef.current = targetZh;
+  const targetPinyinRef = useRef(targetPinyin);
+  targetPinyinRef.current = targetPinyin;
   const passThresholdRef = useRef(passThreshold);
   passThresholdRef.current = passThreshold;
 
@@ -339,7 +342,8 @@ export default function SpeakingQuestion({
     });
 
     try {
-      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(blob, 300);
+      const { wav: wavBytes, pcm, sampleRate, quality } =
+        await encodeBlobTo16kMonoWavDetailed(blob, 300);
       if (!mountedRef.current || token !== questionTokenRef.current) return;
 
       if (quality.snrHint === 'silent') {
@@ -360,7 +364,16 @@ export default function SpeakingQuestion({
       }
 
       const normalized = normalizeSimplifiedChinese(res.text || '').trim();
-      const scored = scoreChineseSpeech(targetZhRef.current, normalized, elapsedSec);
+      const scored = scoreChineseSpeechWithPronunciation({
+        expectedText: targetZhRef.current,
+        expectedPinyin: targetPinyinRef.current,
+        spokenRawText: normalized,
+        recordingSeconds: elapsedSec,
+        pcm,
+        sampleRate,
+        asrTokens: res.tokens,
+        asrTimestamps: res.timestamps,
+      });
       const passed = scored.accuracy >= passThresholdRef.current;
       const summaryLabel = normalized
         ? `${scored.accuracy}% · ${normalized}`
@@ -1034,6 +1047,13 @@ export default function SpeakingQuestion({
               </div>
             )}
           </div>
+
+          {scoreResult.pronunciation && (
+            <PronunciationBreakdownPanel
+              report={scoreResult.pronunciation}
+              compact
+            />
+          )}
         </div>
       )}
 

@@ -1885,6 +1885,7 @@ function splitAudioForSherpa(samples, sampleRate) {
         samples,
         startSec: 0,
         endSec: samples.length / sampleRate,
+        leadPadSec: 0,
       },
     ];
   }
@@ -1896,6 +1897,7 @@ function splitAudioForSherpa(samples, sampleRate) {
   const maxChunkSamples = Math.floor(22 * sampleRate);
   const winSamples = Math.floor(0.16 * sampleRate);
   const padSamples = Math.floor(0.12 * sampleRate);
+  const leadPadSec = padSamples / sampleRate;
 
   let pos = 0;
   while (pos < samples.length) {
@@ -1929,6 +1931,7 @@ function splitAudioForSherpa(samples, sampleRate) {
       samples: padded,
       startSec: pos / sampleRate,
       endSec: cutEnd / sampleRate,
+      leadPadSec,
     });
     pos = cutEnd;
   }
@@ -2069,7 +2072,17 @@ function transcribeChunkViaSherpaWs(port, sampleRate, samples) {
       try {
         const raw = typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString('utf8');
         const parsed = JSON.parse(raw);
-        finish(null, cleanSherpaText(parsed?.text || ''));
+        const tokens = Array.isArray(parsed?.tokens)
+          ? parsed.tokens.map((t) => String(t))
+          : [];
+        const timestamps = Array.isArray(parsed?.timestamps)
+          ? parsed.timestamps.map((n) => Number(n) || 0)
+          : [];
+        finish(null, {
+          text: cleanSherpaText(parsed?.text || ''),
+          tokens,
+          timestamps,
+        });
       } catch (parseErr) {
         finish(parseErr instanceof Error ? parseErr : new Error('Lỗi đọc kết quả nhận diện.'));
       }
@@ -2630,6 +2643,8 @@ function registerSpeechIpc() {
       if (warmSrv && warmSrv.port > 0) {
         try {
           const segments = [];
+          const allTokens = [];
+          const allTimestamps = [];
           for (let i = 0; i < audioChunks.length; i += 1) {
             const ch = audioChunks[i];
             const pct = Math.min(
@@ -2643,17 +2658,31 @@ function registerSpeechIpc() {
                   ? `Đang nhận diện đoạn ${i + 1}/${audioChunks.length}...`
                   : 'Đang nhận diện giọng nói...',
             });
-            const chunkText = await transcribeChunkViaSherpaWs(
+            const chunkRes = await transcribeChunkViaSherpaWs(
               warmSrv.port,
               sampleRate,
               ch.samples,
             );
-            if (chunkText) {
+            if (chunkRes.text) {
               segments.push({
                 from: formatSecondsToTimestamp(ch.startSec),
                 to: formatSecondsToTimestamp(ch.endSec),
-                text: chunkText,
+                text: chunkRes.text,
               });
+            }
+            if (
+              Array.isArray(chunkRes.tokens) &&
+              Array.isArray(chunkRes.timestamps) &&
+              chunkRes.tokens.length > 0 &&
+              chunkRes.tokens.length === chunkRes.timestamps.length
+            ) {
+              const offsetSec = ch.startSec - (ch.leadPadSec || 0);
+              for (let k = 0; k < chunkRes.tokens.length; k += 1) {
+                allTokens.push(chunkRes.tokens[k]);
+                allTimestamps.push(
+                  Math.max(0, Math.round((chunkRes.timestamps[k] + offsetSec) * 1000) / 1000),
+                );
+              }
             }
           }
 
@@ -2667,6 +2696,8 @@ function registerSpeechIpc() {
             ok: true,
             text: fullText,
             segments,
+            tokens: allTokens,
+            timestamps: allTimestamps,
             durationMs: Date.now() - startedAt,
           };
         } catch (srvErr) {
@@ -2738,6 +2769,8 @@ function registerSpeechIpc() {
 
       // Extract JSON result line emitted by sherpa-onnx-offline.exe
       let parsedText = '';
+      let cliTokens = [];
+      let cliTimestamps = [];
       const lines = combinedOut.split(/\r?\n/);
       for (let i = lines.length - 1; i >= 0; i -= 1) {
         const line = lines[i].trim();
@@ -2745,6 +2778,14 @@ function registerSpeechIpc() {
           try {
             const obj = JSON.parse(line);
             parsedText = cleanSherpaText(obj?.text || '');
+            if (
+              Array.isArray(obj?.tokens) &&
+              Array.isArray(obj?.timestamps) &&
+              obj.tokens.length === obj.timestamps.length
+            ) {
+              cliTokens = obj.tokens.map((t) => String(t));
+              cliTimestamps = obj.timestamps.map((n) => Number(n) || 0);
+            }
             break;
           } catch {
             // keep scanning
@@ -2771,6 +2812,8 @@ function registerSpeechIpc() {
         ok: true,
         text: parsedText,
         segments,
+        tokens: cliTokens,
+        timestamps: cliTimestamps,
         durationMs: Date.now() - startedAt,
       };
     } catch (err) {

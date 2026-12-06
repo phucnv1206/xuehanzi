@@ -165,6 +165,8 @@ interface SpeechTranscribeResult {
   ok: boolean;
   text: string;
   segments: SpeechSegment[];
+  tokens?: string[];
+  timestamps?: number[];
   durationMs?: number;
   error?: string;
 }

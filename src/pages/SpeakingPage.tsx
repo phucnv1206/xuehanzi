@@ -50,10 +50,11 @@ import {
   encodeBlobTo16kMonoWavDetailed,
   extractCjkChars,
   normalizeSimplifiedChinese,
-  scoreChineseSpeech,
+  scoreChineseSpeechWithPronunciation,
   type AudioQualityReport,
   type SpeechScoreResult,
 } from '../utils/speechScoring';
+import PronunciationBreakdownPanel from '../components/speaking/PronunciationBreakdownPanel';
 import {
   acquireOptimizedMicStream,
   createOptimizedMediaRecorder,
@@ -271,6 +272,8 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
 
   const activeTargetZhRef = useRef(activeTarget.zh);
   activeTargetZhRef.current = activeTarget.zh;
+  const activeTargetPinyinRef = useRef(activeTarget.pinyin);
+  activeTargetPinyinRef.current = activeTarget.pinyin;
 
   const selectedModelRef = useRef(selectedModel);
   selectedModelRef.current = selectedModel;
@@ -558,7 +561,12 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     });
 
     try {
-      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(
+      const {
+        wav: wavBytes,
+        pcm,
+        sampleRate,
+        quality,
+      } = await encodeBlobTo16kMonoWavDetailed(
         blob,
         240,
         dspEnabled,
@@ -593,7 +601,16 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
 
       const expected = activeTargetZhRef.current.trim();
       if (expected.length > 0) {
-        const scored = scoreChineseSpeech(expected, normalized, elapsedSec);
+        const scored = scoreChineseSpeechWithPronunciation({
+          expectedText: expected,
+          expectedPinyin: activeTargetPinyinRef.current,
+          spokenRawText: normalized,
+          recordingSeconds: elapsedSec,
+          pcm,
+          sampleRate,
+          asrTokens: res.tokens,
+          asrTimestamps: res.timestamps,
+        });
         setScoreResult(scored);
       } else {
         setScoreResult(null);
@@ -1870,6 +1887,12 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                     </div>
                   )}
                 </div>
+
+                {scoreResult.pronunciation && (
+                  <PronunciationBreakdownPanel
+                    report={scoreResult.pronunciation}
+                  />
+                )}
               </div>
             )}
 

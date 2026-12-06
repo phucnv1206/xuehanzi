@@ -18,7 +18,7 @@ import {
   encodeBlobTo16kMonoWavDetailed,
   extractCjkChars,
   normalizeSimplifiedChinese,
-  scoreChineseSpeech,
+  scoreChineseSpeechWithPronunciation,
   type SpeechAlignedToken,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
@@ -29,6 +29,7 @@ import {
   loadSavedSpeechModelId,
   saveSpeechModelId,
 } from '../../utils/micDevice';
+import PronunciationBreakdownPanel from '../speaking/PronunciationBreakdownPanel';
 import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 
 export type SpeakingPromptType = 'word' | 'sentence' | 'passage';
@@ -472,7 +473,8 @@ export default function AssessmentSpeakingCard({
     });
 
     try {
-      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(blob, 300);
+      const { wav: wavBytes, pcm, sampleRate, quality } =
+        await encodeBlobTo16kMonoWavDetailed(blob, 300);
       if (!mountedRef.current || activeRunIdRef.current !== runId) return;
 
       if (quality.snrHint === 'silent') {
@@ -493,7 +495,16 @@ export default function AssessmentSpeakingCard({
       }
 
       const normalized = normalizeSimplifiedChinese(res.text || '').trim();
-      const scored = scoreChineseSpeech(zh, normalized, elapsedSec);
+      const scored = scoreChineseSpeechWithPronunciation({
+        expectedText: zh,
+        expectedPinyin: pinyin,
+        spokenRawText: normalized,
+        recordingSeconds: elapsedSec,
+        pcm,
+        sampleRate,
+        asrTokens: res.tokens,
+        asrTimestamps: res.timestamps,
+      });
 
       if (scored.totalSpokenChars === 0) {
         setErrorMsg(
@@ -1040,6 +1051,13 @@ export default function AssessmentSpeakingCard({
                 className="h-9 flex-1 min-w-[200px]"
               />
             </div>
+          )}
+
+          {scoreResult.pronunciation && (
+            <PronunciationBreakdownPanel
+              report={scoreResult.pronunciation}
+              compact
+            />
           )}
         </div>
       )}

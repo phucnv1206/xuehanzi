@@ -1,6 +1,10 @@
 import { lookupWordByHanzi } from '../data';
 import { isDspFilterEnabled } from './micDevice';
 import { stripPinyinTones } from './pinyin';
+import {
+  analyzePronunciation,
+  type PronunciationReport,
+} from './pronunciationAnalysis';
 
 export type SpeechCharStatus =
   | 'correct'
@@ -32,6 +36,7 @@ export interface SpeechScoreResult {
   charsPerMinute: number;
   tokens: SpeechAlignedToken[];
   normalizedSpoken: string;
+  pronunciation?: PronunciationReport;
 }
 
 export interface AudioQualityReport {
@@ -44,6 +49,8 @@ export interface AudioQualityReport {
 
 export interface EncodedWavResult {
   wav: Uint8Array;
+  pcm: Float32Array;
+  sampleRate: number;
   quality: AudioQualityReport;
 }
 
@@ -573,8 +580,54 @@ export async function encodeBlobTo16kMonoWavDetailed(
     targetRate,
     enableFilter,
   );
+  const padSamples = Math.max(0, Math.round((padSilenceMs / 1000) * targetRate));
+  const paddedPcm = new Float32Array(samples.length + padSamples * 2);
+  paddedPcm.set(samples, padSamples);
   const wav = encodeSamplesToWavUint8(samples, targetRate, padSilenceMs);
-  return { wav, quality };
+  return { wav, pcm: paddedPcm, sampleRate: targetRate, quality };
+}
+
+/**
+ * Combined Mandarin Pronunciation Assessment:
+ * Fuses Sherpa-ONNX ASR alignment + Forced Syllable Alignment + pYIN F0 Pitch/Tone
+ * contour analysis + Initial/Aspiration (VOT)/Sibilant FFT & Final acoustic diagnostics.
+ */
+export function scoreChineseSpeechWithPronunciation(params: {
+  expectedText: string;
+  expectedPinyin?: string;
+  spokenRawText: string;
+  recordingSeconds: number;
+  pcm: Float32Array;
+  sampleRate: number;
+  asrTokens?: string[];
+  asrTimestamps?: number[];
+}): SpeechScoreResult {
+  const base = scoreChineseSpeech(
+    params.expectedText,
+    params.spokenRawText,
+    params.recordingSeconds,
+  );
+  const pronunciation = analyzePronunciation({
+    expectedText: params.expectedText,
+    expectedPinyin: params.expectedPinyin,
+    pcm: params.pcm,
+    sampleRate: params.sampleRate,
+    asrScore: base,
+    asrTokens: params.asrTokens,
+    asrTimestamps: params.asrTimestamps,
+  });
+
+  // Fuse ASR character accuracy with F0 tone & phoneme assessment
+  const combinedAccuracy =
+    base.totalExpectedChars > 0
+      ? pronunciation.overallScore
+      : base.accuracy;
+
+  return {
+    ...base,
+    accuracy: combinedAccuracy,
+    pronunciation,
+  };
 }
 
 export async function encodeBlobTo16kMonoWav(
