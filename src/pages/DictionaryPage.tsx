@@ -221,7 +221,7 @@ export default function DictionaryPage({
 
         {/* Collapsible Handwriting Canvas */}
         {showHandwriting && (
-          <div className="pt-1">
+          <div className="pt-1 xhz-panel-fade">
             <HandwritingCanvas
               onSelectChar={handleHandwritingChar}
               onClose={() => setShowHandwriting(false)}
@@ -341,11 +341,13 @@ export default function DictionaryPage({
         {/* Right Column: Detail Panel or Welcome State */}
         <div data-tour="tour-dict-detail" className="lg:col-span-7">
           {selectedEntry ? (
-            <DictionaryDetailPanel
-              entry={selectedEntry}
-              onSelectQuery={(q) => handleApplyQuery(q, true)}
-              onPracticeWriting={onPracticeWriting}
-            />
+            <div key={selectedEntry.id} className="xhz-panel-fade">
+              <DictionaryDetailPanel
+                entry={selectedEntry}
+                onSelectQuery={(q) => handleApplyQuery(q, true)}
+                onPracticeWriting={onPracticeWriting}
+              />
+            </div>
           ) : (
             <div className="rounded-2xl border border-[#E7E2DA] bg-white p-8 shadow-sm text-center space-y-3">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-[#C83E37]/10 text-[#C83E37] flex items-center justify-center">

@@ -12,6 +12,10 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useAnimatedVisibility } from '../../hooks/useAnimatedVisibility';
+import { getActiveSeasonFromTheme } from '../../config/seasonalConfig';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import SeasonalLogo from './SeasonalLogo';
 
 interface AboutLicenseModalProps {
   isOpen: boolean;
@@ -76,11 +80,15 @@ export default function AboutLicenseModal({
   onClose,
   onStartUpdate,
 }: AboutLicenseModalProps) {
+  const { settings } = useSettingsStore();
+  const activeSeason = getActiveSeasonFromTheme(settings.theme);
+  const isInkWash = settings.theme === 'ink-wash';
   const [showFullMit, setShowFullMit] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<UpdateCheckResult | null>(
     null,
   );
+  const { shouldRender, isClosing } = useAnimatedVisibility(isOpen, 200);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -93,7 +101,7 @@ export default function AboutLicenseModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const hasDesktopUpdater = Boolean(window.xuehanziUpdater);
 
@@ -143,24 +151,24 @@ export default function AboutLicenseModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 backdrop-blur-xs p-4"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 backdrop-blur-xs p-4 ${
+        isClosing ? 'xhz-backdrop-out pointer-events-none' : 'xhz-backdrop-in'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="about-license-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl max-h-[88vh] bg-white rounded-3xl border border-[#E7E2DA] shadow-xl flex flex-col overflow-hidden"
+        className={`w-full max-w-xl max-h-[88vh] bg-white rounded-3xl border border-[#E7E2DA] shadow-xl flex flex-col overflow-hidden ${
+          isClosing ? 'xhz-modal-pop-out' : 'xhz-modal-pop-in'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="px-6 py-5 bg-[#FAF8F5] border-b border-[#E7E2DA] flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#C83E37] text-white flex items-center justify-center shadow-xs shrink-0">
-              <span className="font-kai text-2xl font-bold leading-none">
-                学
-              </span>
-            </div>
+            <SeasonalLogo season={activeSeason} inkWash={isInkWash} size="lg" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2

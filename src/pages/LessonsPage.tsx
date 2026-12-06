@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -69,8 +69,23 @@ export default function LessonsPage({
   onNavigate,
   onPracticeWriting,
 }: LessonsPageProps) {
-  const { isLessonCompleted, completedLessonIds } = useProgressStore();
-  const [selectedLevel, setSelectedLevel] = useState<HskLevel>(1);
+  const {
+    isLessonCompleted,
+    completedLessonIds,
+    targetHskLevel,
+    effectiveHskLevel,
+  } = useProgressStore();
+  const [selectedLevel, setSelectedLevel] = useState<HskLevel>(effectiveHskLevel);
+  const prevTargetLevelRef = useRef<HskLevel | null>(targetHskLevel);
+
+  useEffect(() => {
+    if (prevTargetLevelRef.current !== targetHskLevel) {
+      prevTargetLevelRef.current = targetHskLevel;
+      if (targetHskLevel !== null) {
+        setSelectedLevel(targetHskLevel);
+      }
+    }
+  }, [targetHskLevel]);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,20 +172,21 @@ export default function LessonsPage({
         : undefined;
 
     return (
-      <LessonDetailView
-        key={activeLesson.id}
-        lesson={activeLesson}
-        onBack={() => setActiveLessonId(null)}
-        onNextLesson={
-          nextLesson ? () => setActiveLessonId(nextLesson.id) : undefined
-        }
-        onNavigate={handleNavigateAdapter}
-      />
+      <div key={activeLesson.id} className="xhz-view-enter">
+        <LessonDetailView
+          lesson={activeLesson}
+          onBack={() => setActiveLessonId(null)}
+          onNextLesson={
+            nextLesson ? () => setActiveLessonId(nextLesson.id) : undefined
+          }
+          onNavigate={handleNavigateAdapter}
+        />
+      </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="xhz-view-enter space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>

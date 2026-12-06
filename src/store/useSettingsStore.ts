@@ -16,15 +16,23 @@ import type {
   ClickSoundId,
   CustomThemeColors,
   FontScaleId,
+  IntroAnimationId,
+  PageTransitionId,
   QuizCorrectFxStyle,
   QuizWrongFxStyle,
 } from '../types';
 import { setDefaultSpeechRate } from '../utils/tts';
+import {
+  getActiveSeasonFromTheme,
+  isSeasonalEnabled,
+  isSeasonalEventId,
+} from '../config/seasonalConfig';
 
 const SETTINGS_STORAGE_KEY = 'xuehanzi_settings_v1';
 
 const VALID_THEMES = new Set<AppThemeId>([
   'paper',
+  'ink-wash',
   'sepia',
   'sage',
   'sakura',
@@ -32,6 +40,9 @@ const VALID_THEMES = new Set<AppThemeId>([
   'lavender',
   'slate-dark',
   'midnight-ink',
+  'christmas',
+  'new-year',
+  'lunar-new-year',
   'custom',
 ]);
 
@@ -39,6 +50,7 @@ const VALID_FONT_SCALES = new Set<FontScaleId>(['normal', 'large']);
 
 const VALID_CLICK_EFFECTS = new Set<ClickEffectId>([
   'ripple',
+  'ink-drop',
   'spark',
   'petal',
   'bounce',
@@ -72,6 +84,27 @@ const VALID_QUIZ_WRONG_FX = new Set<QuizWrongFxStyle>([
   'none',
 ]);
 
+const VALID_PAGE_TRANSITIONS = new Set<PageTransitionId>([
+  'smart-slide',
+  'ink-brush',
+  'fade-scale',
+  'blur-fade',
+  'slide-up',
+  'flip-3d',
+  'none',
+]);
+
+const VALID_INTRO_ANIMATIONS = new Set<IntroAnimationId>([
+  'calligraphy',
+  'ink-wash',
+  'modern',
+  'scroll',
+  'christmas',
+  'new-year',
+  'lunar-new-year',
+  'off',
+]);
+
 export const DEFAULT_CUSTOM_COLORS: CustomThemeColors = {
   bg: '#FAF8F5',
   surface: '#FFFFFF',
@@ -90,6 +123,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   quizCorrectFx: 'random',
   quizWrongFx: 'random',
   quizFxSound: true,
+  pageTransition: 'smart-slide',
+  introAnimation: 'calligraphy',
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -153,10 +188,14 @@ function sanitizeSettings(
       ? Math.min(2.0, Math.max(0.5, raw.speechRate))
       : DEFAULT_APP_SETTINGS.speechRate;
 
-  const theme: AppThemeId =
+  const rawTheme: AppThemeId =
     typeof raw.theme === 'string' && VALID_THEMES.has(raw.theme as AppThemeId)
       ? (raw.theme as AppThemeId)
       : DEFAULT_APP_SETTINGS.theme;
+  const theme: AppThemeId =
+    isSeasonalEventId(rawTheme) && !isSeasonalEnabled(rawTheme)
+      ? DEFAULT_APP_SETTINGS.theme
+      : rawTheme;
 
   const customColors = sanitizeCustomColors(raw.customColors);
 
@@ -205,6 +244,23 @@ function sanitizeSettings(
       ? raw.quizFxSound
       : DEFAULT_APP_SETTINGS.quizFxSound;
 
+  const pageTransition: PageTransitionId =
+    typeof raw.pageTransition === 'string' &&
+    VALID_PAGE_TRANSITIONS.has(raw.pageTransition as PageTransitionId)
+      ? (raw.pageTransition as PageTransitionId)
+      : DEFAULT_APP_SETTINGS.pageTransition;
+
+  const rawIntroAnimation: IntroAnimationId =
+    typeof raw.introAnimation === 'string' &&
+    VALID_INTRO_ANIMATIONS.has(raw.introAnimation as IntroAnimationId)
+      ? (raw.introAnimation as IntroAnimationId)
+      : DEFAULT_APP_SETTINGS.introAnimation;
+  const introAnimation: IntroAnimationId =
+    isSeasonalEventId(rawIntroAnimation) &&
+    !isSeasonalEnabled(rawIntroAnimation)
+      ? DEFAULT_APP_SETTINGS.introAnimation
+      : rawIntroAnimation;
+
   return {
     speechRate,
     theme,
@@ -217,6 +273,8 @@ function sanitizeSettings(
     quizCorrectFx,
     quizWrongFx,
     quizFxSound,
+    pageTransition,
+    introAnimation,
   };
 }
 
@@ -257,7 +315,9 @@ function applySettingsToEnvironment(settings: AppSettings): void {
   if (typeof document !== 'undefined') {
     const root = document.documentElement;
     root.dataset.theme = settings.theme;
+    root.dataset.season = getActiveSeasonFromTheme(settings.theme) ?? '';
     root.dataset.fontScale = settings.fontScale;
+    root.dataset.transition = settings.pageTransition;
 
     if (settings.theme === 'custom') {
       const { bg, surface, accent } = settings.customColors;
@@ -272,14 +332,16 @@ function applySettingsToEnvironment(settings: AppSettings): void {
     } else {
       delete root.dataset.customDark;
       root.dataset.themeMode =
-        settings.theme === 'slate-dark' || settings.theme === 'midnight-ink'
+        settings.theme === 'slate-dark' ||
+        settings.theme === 'midnight-ink' ||
+        settings.theme === 'new-year'
           ? 'dark'
           : 'light';
       root.style.removeProperty('--custom-bg');
       root.style.removeProperty('--custom-surface');
       root.style.removeProperty('--custom-accent');
       root.style.removeProperty('--custom-accent-dark');
-      root.style.setProperty('--app-accent', '#C83E37');
+      root.style.removeProperty('--app-accent');
     }
   }
   setDefaultSpeechRate(settings.speechRate);

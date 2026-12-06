@@ -15,6 +15,7 @@ import {
   Filter,
   FolderTree,
   GraduationCap,
+  Headphones,
   History,
   Layers,
   LayoutDashboard,
@@ -42,6 +43,7 @@ export type TourScope =
   | 'lessons'
   | 'vocab'
   | 'dictionary'
+  | 'listening'
   | 'reading'
   | 'radicals'
   | 'grammar'
@@ -72,7 +74,7 @@ export const TOUR_GUIDES: Record<TourScope, TourGuideConfig> = {
         id: 'welcome',
         title: 'Chào mừng đến với XueHanzi!',
         description:
-          'Trợ lý học tiếng Trung chuẩn HSK 3.0 cấp 1–9 với 10.969 từ vựng, 122 bài học lộ trình, 480 từ Đời sống, 176 bài đọc phân cấp, Từ điển vẽ tay và Thư pháp ngay trên máy. Hãy điểm qua nhanh các tính năng chính nhé.',
+          'Trợ lý học tiếng Trung chuẩn HSK 3.0 cấp 1–9 với 10 tab học tập toàn diện: 10.969 từ vựng, 122 bài học lộ trình, 36 bài Luyện nghe, 176 bài đọc phân cấp, Từ điển vẽ tay, Thư pháp và Thi lên cấp 4 kỹ năng ngay trên máy.',
         icon: Sparkles,
       },
       {
@@ -114,6 +116,14 @@ export const TOUR_GUIDES: Record<TourScope, TourGuideConfig> = {
         description:
           'Mở cửa sổ tra từ điển & vẽ tay tức thì từ bất kỳ màn hình nào chỉ với nút tìm kiếm này hoặc phím tắt Ctrl + K.',
         icon: Search,
+      },
+      {
+        id: 'nav-listening',
+        targetSelector: '[data-tour="nav-listening"]',
+        title: 'Luyện nghe HSK 1–9',
+        description:
+          'Rèn kỹ năng nghe qua 36 bài hội thoại chuẩn HSK 1–9 cùng 3 chế độ chuyên sâu: Nghe thi thử, Chép chính tả và Podcast Shadowing.',
+        icon: Headphones,
       },
       {
         id: 'nav-reading',
@@ -310,6 +320,37 @@ export const TOUR_GUIDES: Record<TourScope, TourGuideConfig> = {
         description:
           'Xem nghĩa chi tiết, nghe phát âm, tra từ ghép liên quan và xem mô phỏng thứ tự từng nét chữ Khải.',
         icon: FileText,
+      },
+    ],
+  },
+
+  listening: {
+    scope: 'listening',
+    badgeLabel: 'Hướng dẫn: Luyện nghe',
+    steps: [
+      {
+        id: 'listening-modes',
+        targetSelector: '[data-tour="tour-listening-modes"]',
+        title: '3 chế độ Luyện nghe chuyên sâu',
+        description:
+          'Chọn giữa Nghe hội thoại chuẩn HSK (trả lời câu hỏi & chấm điểm), Nghe chép chính tả (ghép mảnh hoặc tự gõ) và Podcast Shadowing (lặp câu A–B & ẩn/hiện phụ đề 4 cấp).',
+        icon: Headphones,
+      },
+      {
+        id: 'listening-levels',
+        targetSelector: '[data-tour="tour-listening-levels"]',
+        title: 'Lọc theo cấp HSK 1–9 & Nguồn bài nghe',
+        description:
+          'Chuyển nhanh giữa 36 bài nghe chuẩn HSK 1–9 hoặc luyện mở rộng từ hội thoại Bài học và Bài đọc theo đúng trình độ mục tiêu của bạn.',
+        icon: Layers,
+      },
+      {
+        id: 'listening-list',
+        targetSelector: '[data-tour="tour-listening-list"]',
+        title: 'Thư viện bài nghe tương tác',
+        description:
+          'Chọn một bài để nghe đọc nối tiếp từng câu, điều chỉnh tốc độ giọng đọc (0.6x–1.25x), xem kịch bản song ngữ và lưu tiến độ hoàn thành.',
+        icon: Play,
       },
     ],
   },

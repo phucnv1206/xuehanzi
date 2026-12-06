@@ -222,10 +222,65 @@ export type AppPage =
   | 'vocab'
   | 'dictionary'
   | 'reading'
+  | 'listening'
   | 'radicals'
   | 'grammar'
   | 'writing'
   | 'quiz';
+
+export type ListeningMode = 'dialogue-quiz' | 'dictation' | 'podcast';
+
+export interface ListeningDialogueLine {
+  speaker: 'A' | 'B' | 'Narrator';
+  speakerLabel: string;
+  zh: string;
+  pinyin: string;
+  vi: string;
+}
+
+export interface ListeningQuestion {
+  id: string;
+  promptZh: string;
+  promptPinyin: string;
+  promptVi: string;
+  options: string[];
+  correctIndex: number;
+  explanationVi: string;
+}
+
+export interface ListeningTrack {
+  id: string;
+  level: HskLevel;
+  category: string;
+  titleZh: string;
+  titlePinyin: string;
+  titleVi: string;
+  summaryVi: string;
+  recommendedSpeed: number;
+  playLimitHint: 1 | 2;
+  lines: ListeningDialogueLine[];
+  questions: ListeningQuestion[];
+}
+
+export interface HskExamSkillBreakdown {
+  listening: { correct: number; total: number };
+  vocab: { correct: number; total: number };
+  grammar: { correct: number; total: number };
+  writing: { correct: number; total: number };
+}
+
+export interface HskExamAttempt {
+  id: string;
+  level: HskLevel;
+  score: number;
+  total: number;
+  accuracy: number;
+  passed: boolean;
+  promotedTo?: HskLevel;
+  skills: HskExamSkillBreakdown;
+  durationSec: number;
+  timestamp: number;
+}
 
 export type QuizCorrectFxStyle =
   | 'random'
@@ -246,6 +301,7 @@ export type QuizWrongFxStyle =
 
 export type AppThemeId =
   | 'paper'
+  | 'ink-wash'
   | 'sepia'
   | 'sage'
   | 'sakura'
@@ -253,11 +309,20 @@ export type AppThemeId =
   | 'lavender'
   | 'slate-dark'
   | 'midnight-ink'
+  | 'christmas'
+  | 'new-year'
+  | 'lunar-new-year'
   | 'custom';
 
 export type FontScaleId = 'normal' | 'large';
 
-export type ClickEffectId = 'ripple' | 'spark' | 'petal' | 'bounce' | 'none';
+export type ClickEffectId =
+  | 'ripple'
+  | 'ink-drop'
+  | 'spark'
+  | 'petal'
+  | 'bounce'
+  | 'none';
 
 export type ClickSoundId =
   | 'off'
@@ -265,6 +330,25 @@ export type ClickSoundId =
   | 'wood-tap'
   | 'chime'
   | 'mechanical';
+
+export type PageTransitionId =
+  | 'smart-slide'
+  | 'ink-brush'
+  | 'fade-scale'
+  | 'blur-fade'
+  | 'slide-up'
+  | 'flip-3d'
+  | 'none';
+
+export type IntroAnimationId =
+  | 'calligraphy'
+  | 'ink-wash'
+  | 'modern'
+  | 'scroll'
+  | 'christmas'
+  | 'new-year'
+  | 'lunar-new-year'
+  | 'off';
 
 export interface CustomThemeColors {
   bg: string;
@@ -284,6 +368,8 @@ export interface AppSettings {
   quizCorrectFx: QuizCorrectFxStyle;
   quizWrongFx: QuizWrongFxStyle;
   quizFxSound: boolean;
+  pageTransition: PageTransitionId;
+  introAnimation: IntroAnimationId;
 }
 
 export interface TrayDailyWord {

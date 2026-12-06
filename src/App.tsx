@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import type { AppPage } from './types';
+import type { AppPage, HskLevel } from './types';
 import { ProgressProvider, useProgressStore } from './store/useProgressStore';
 import { SettingsProvider } from './store/useSettingsStore';
 import { getDailySuggestedWords } from './utils/dailyTrayWords';
@@ -15,6 +15,7 @@ import QuickDictModal from './components/dictionary/QuickDictModal';
 
 const LessonsPage = lazy(() => import('./pages/LessonsPage'));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
+const ListeningPage = lazy(() => import('./pages/ListeningPage'));
 
 function AppShell() {
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
@@ -25,6 +26,25 @@ function AppShell() {
   >(null);
   const [isQuickDictOpen, setIsQuickDictOpen] = useState(false);
   const [dictInitialQuery, setDictInitialQuery] = useState<string>('');
+  const [showLevelSetup, setShowLevelSetup] = useState(false);
+  const [showPlacementTest, setShowPlacementTest] = useState(false);
+  const [examLevel, setExamLevel] = useState<HskLevel | null>(null);
+
+  const handleOpenLevelSetup = useCallback(() => setShowLevelSetup(true), []);
+  const handleCloseLevelSetup = useCallback(() => setShowLevelSetup(false), []);
+  const handleOpenPlacementTest = useCallback(() => {
+    setShowLevelSetup(false);
+    setShowPlacementTest(true);
+  }, []);
+  const handleClosePlacementTest = useCallback(
+    () => setShowPlacementTest(false),
+    [],
+  );
+  const handleOpenPromotionExam = useCallback(
+    (level: HskLevel) => setExamLevel(level),
+    [],
+  );
+  const handleClosePromotionExam = useCallback(() => setExamLevel(null), []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -98,6 +118,14 @@ function AppShell() {
       currentPage={currentPage}
       onNavigate={handleNavigate}
       onOpenQuickDict={() => setIsQuickDictOpen(true)}
+      showLevelSetup={showLevelSetup}
+      onOpenLevelSetup={handleOpenLevelSetup}
+      onCloseLevelSetup={handleCloseLevelSetup}
+      showPlacementTest={showPlacementTest}
+      onOpenPlacementTest={handleOpenPlacementTest}
+      onClosePlacementTest={handleClosePlacementTest}
+      examLevel={examLevel}
+      onClosePromotionExam={handleClosePromotionExam}
     >
       {currentPage === 'dashboard' && (
         <DashboardPage
@@ -105,6 +133,9 @@ function AppShell() {
           onStartSrsReview={handleStartSrsReview}
           onOpenHsk30Vocab={handleOpenHsk30Vocab}
           onOpenDailyLifeVocab={handleOpenDailyLifeVocab}
+          onOpenLevelSetup={handleOpenLevelSetup}
+          onOpenPlacementTest={handleOpenPlacementTest}
+          onOpenPromotionExam={handleOpenPromotionExam}
         />
       )}
       {currentPage === 'lessons' && (
@@ -144,6 +175,17 @@ function AppShell() {
             onConsumeInitialQuery={handleConsumeDictInitialQuery}
             onPracticeWriting={handlePracticeWriting}
           />
+        </Suspense>
+      )}
+      {currentPage === 'listening' && (
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
+              Đang tải phòng Luyện nghe HSK 3.0...
+            </div>
+          }
+        >
+          <ListeningPage onNavigate={handleNavigate} />
         </Suspense>
       )}
       {currentPage === 'reading' && (

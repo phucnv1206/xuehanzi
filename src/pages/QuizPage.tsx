@@ -323,21 +323,23 @@ export default function QuizPage({
       <QuizFeedbackFx event={fxEvent} />
 
       {phase === 'setup' && (
-        <QuizSetup
-          config={config}
-          onChangeConfig={setConfig}
-          hsk30Words={HSK30_ALL_WORDS}
-          dailyLifeWords={dailyLifeVocabWords}
-          allCombinedWords={allCombinedWords}
-          sentenceOrderItems={SENTENCE_ORDER_ITEMS}
-          getWordStatus={getWordStatus}
-          onStartVocabQuiz={handleStartVocabQuiz}
-          onStartSentenceOrderQuiz={handleStartSentenceOrderQuiz}
-        />
+        <div key="quiz-setup" className="xhz-view-enter">
+          <QuizSetup
+            config={config}
+            onChangeConfig={setConfig}
+            hsk30Words={HSK30_ALL_WORDS}
+            dailyLifeWords={dailyLifeVocabWords}
+            allCombinedWords={allCombinedWords}
+            sentenceOrderItems={SENTENCE_ORDER_ITEMS}
+            getWordStatus={getWordStatus}
+            onStartVocabQuiz={handleStartVocabQuiz}
+            onStartSentenceOrderQuiz={handleStartSentenceOrderQuiz}
+          />
+        </div>
       )}
 
       {phase === 'playing' && (
-        <div className="space-y-5">
+        <div key={`quiz-playing-${sessionId}`} className="xhz-view-enter space-y-5">
           {/* Active Quiz Header Bar */}
           <div className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -410,20 +412,20 @@ export default function QuizPage({
               onRoundChange={handleRoundChange}
             />
           ) : activeMode === 'sentence-order' && currentSentenceItem ? (
-            <SentenceOrderQuestion
-              key={`sentence-${sessionId}-${currentSentenceItem.id}`}
-              item={currentSentenceItem}
-              isLast={currentIndex >= sentenceItems.length - 1}
-              onAnswer={handleSentenceOrderAnswer}
-              onNext={handleNextQuestion}
-            />
+            <div key={`sentence-wrap-${sessionId}-${currentSentenceItem.id}`} className="xhz-step-next">
+              <SentenceOrderQuestion
+                item={currentSentenceItem}
+                isLast={currentIndex >= sentenceItems.length - 1}
+                onAnswer={handleSentenceOrderAnswer}
+                onNext={handleNextQuestion}
+              />
+            </div>
           ) : currentQuestion ? (
-            <>
+            <div key={`q-wrap-${sessionId}-${currentQuestion.id}`} className="xhz-step-next">
               {(currentQuestion.mode === 'hanzi-to-vi' ||
                 currentQuestion.mode === 'vi-to-hanzi' ||
                 currentQuestion.mode === 'listening') && (
                 <MultipleChoiceQuestion
-                  key={`${sessionId}-${currentQuestion.id}`}
                   mode={currentQuestion.mode}
                   word={currentQuestion.word}
                   options={currentQuestion.options ?? [currentQuestion.word]}
@@ -436,7 +438,6 @@ export default function QuizPage({
 
               {currentQuestion.mode === 'fill-blank' && (
                 <FillBlankQuestion
-                  key={`${sessionId}-${currentQuestion.id}`}
                   word={currentQuestion.word}
                   options={currentQuestion.options ?? [currentQuestion.word]}
                   showPinyin={config.showPinyin}
@@ -448,7 +449,6 @@ export default function QuizPage({
 
               {currentQuestion.mode === 'pinyin-input' && (
                 <PinyinInputQuestion
-                  key={`${sessionId}-${currentQuestion.id}`}
                   word={currentQuestion.word}
                   strictTones={config.strictTones}
                   isLast={currentIndex >= questions.length - 1}
@@ -459,30 +459,30 @@ export default function QuizPage({
 
               {currentQuestion.mode === 'writing-recall' && (
                 <WritingRecallQuestion
-                  key={`${sessionId}-${currentQuestion.id}`}
                   word={currentQuestion.word}
                   isLast={currentIndex >= questions.length - 1}
                   onAnswer={handleQuestionAnswer}
                   onNext={handleNextQuestion}
                 />
               )}
-            </>
+            </div>
           ) : null}
         </div>
       )}
 
       {phase === 'summary' && (
-        <QuizSummary
-          key={`summary-${sessionId}`}
-          mode={activeMode}
-          levels={config.levels}
-          results={results}
-          durationSec={elapsedSec}
-          onRetryWrongVocab={handleRetryWrongVocab}
-          onRetryWrongSentences={handleRetryWrongSentences}
-          onNewQuiz={handleExitToSetup}
-          onNavigate={onNavigate}
-        />
+        <div key={`summary-${sessionId}`} className="xhz-view-enter">
+          <QuizSummary
+            mode={activeMode}
+            levels={config.levels}
+            results={results}
+            durationSec={elapsedSec}
+            onRetryWrongVocab={handleRetryWrongVocab}
+            onRetryWrongSentences={handleRetryWrongSentences}
+            onNewQuiz={handleExitToSetup}
+            onNavigate={onNavigate}
+          />
+        </div>
       )}
     </div>
   );

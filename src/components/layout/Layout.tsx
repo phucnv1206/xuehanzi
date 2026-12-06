@@ -15,16 +15,24 @@ import {
   ClipboardCheck,
   Flame,
   GraduationCap,
+  Headphones,
   LayoutDashboard,
   Menu,
   Network,
   PenTool,
   Search,
 } from 'lucide-react';
-import type { AppPage } from '../../types';
+import type { AppPage, HskLevel, IntroAnimationId } from '../../types';
+import { getActiveSeasonFromTheme } from '../../config/seasonalConfig';
 import { useProgressStore } from '../../store/useProgressStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import HskLevelSetupModal from '../assessment/HskLevelSetupModal';
+import HskPlacementTestModal from '../assessment/HskPlacementTestModal';
+import HskPromotionExamModal from '../assessment/HskPromotionExamModal';
 import AboutLicenseModal from './AboutLicenseModal';
+import AppIntroOverlay from './AppIntroOverlay';
 import DailyStreakCelebration from './DailyStreakCelebration';
+import InkWashBackdrop from './InkWashBackdrop';
 import InteractionEffects from './InteractionEffects';
 import OnboardingTour, {
   dismissAllTours,
@@ -32,7 +40,10 @@ import OnboardingTour, {
   markTourSeen,
   resetAllTours,
 } from './OnboardingTour';
+import PageTransition from './PageTransition';
 import type { TourScope } from '../../data/tourGuides';
+import SeasonalDecorations from './SeasonalDecorations';
+import SeasonalLogo from './SeasonalLogo';
 import SettingsDrawer from './SettingsDrawer';
 import UpdateBanner from './UpdateBanner';
 import UpdateScreen from './UpdateScreen';
@@ -41,6 +52,14 @@ interface LayoutProps {
   currentPage: AppPage;
   onNavigate: (page: AppPage) => void;
   onOpenQuickDict?: () => void;
+  showLevelSetup?: boolean;
+  onOpenLevelSetup?: () => void;
+  onCloseLevelSetup?: () => void;
+  showPlacementTest?: boolean;
+  onOpenPlacementTest?: () => void;
+  onClosePlacementTest?: () => void;
+  examLevel?: HskLevel | null;
+  onClosePromotionExam?: () => void;
   children: ReactNode;
 }
 
@@ -73,6 +92,12 @@ const NAV_ITEMS: {
     label: 'Từ điển',
     shortLabel: 'Từ điển',
     icon: BookA,
+  },
+  {
+    id: 'listening',
+    label: 'Luyện nghe',
+    shortLabel: 'Nghe',
+    icon: Headphones,
   },
   {
     id: 'reading',
@@ -110,13 +135,51 @@ export default function Layout({
   currentPage,
   onNavigate,
   onOpenQuickDict,
+  showLevelSetup = false,
+  onOpenLevelSetup,
+  onCloseLevelSetup,
+  showPlacementTest = false,
+  onOpenPlacementTest,
+  onClosePlacementTest,
+  examLevel = null,
+  onClosePromotionExam,
   children,
 }: LayoutProps) {
-  const { streakDays, lastSavedAt, recordDailyCheckIn } = useProgressStore();
+  const {
+    streakDays,
+    lastSavedAt,
+    recordDailyCheckIn,
+    targetHskLevel,
+    effectiveHskLevel,
+    setTargetHskLevel,
+  } = useProgressStore();
+  const { settings } = useSettingsStore();
+  const activeSeason = getActiveSeasonFromTheme(settings.theme);
+  const isInkWash = settings.theme === 'ink-wash';
   const [showSavedBadge, setShowSavedBadge] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [activeTourScope, setActiveTourScope] = useState<TourScope | null>(null);
+  const [levelSetupDismissed, setLevelSetupDismissed] = useState(false);
+  const [isInitialLevelSetup, setIsInitialLevelSetup] = useState(false);
+  const lastExamLevelRef = useRef<HskLevel>(effectiveHskLevel);
+  if (examLevel !== null) {
+    lastExamLevelRef.current = examLevel;
+  }
+  const assessmentModalOpen = Boolean(
+    showLevelSetup || showPlacementTest || examLevel !== null,
+  );
+  const needsInitialLevelSetup =
+    targetHskLevel === null && !levelSetupDismissed;
+  const [introState, setIntroState] = useState<{
+    key: number;
+    style: Exclude<IntroAnimationId, 'off'>;
+  } | null>(() =>
+    settings.introAnimation !== 'off'
+      ? { key: 1, style: settings.introAnimation }
+      : null,
+  );
+  const introActive = introState !== null;
   const [flamePulse, setFlamePulse] = useState(false);
   const [streakCelebration, setStreakCelebration] = useState<{
     previousStreak: number;
@@ -153,6 +216,9 @@ export default function Layout({
     setShowAboutModal(false);
     setActiveTourScope(null);
     setStreakCelebration(null);
+    onCloseLevelSetup?.();
+    onClosePlacementTest?.();
+    onClosePromotionExam?.();
     setActiveUpdate(info);
   };
 
@@ -210,45 +276,132 @@ export default function Layout({
     });
   };
 
-  useEffect(() => {
-    const onboardingPending = !isTourSeen('main');
+  const handlePreviewIntro = useCallback(
+    (style: Exclude<IntroAnimationId, 'off'>) => {
+      setShowSettingsDrawer(false);
+      setShowAboutModal(false);
+      setActiveTourScope(null);
+      setStreakCelebration(null);
+      window.setTimeout(() => {
+        setIntroState({ key: Date.now(), style });
+      }, 140);
+    },
+    [],
+  );
 
-    // Daily automatic check-in on launch
+  const handleFinishIntro = useCallback(() => {
+    setIntroState(null);
+  }, []);
+
+  const handleCloseLevelSetupInternal = useCallback(() => {
+    if (targetHskLevel === null) {
+      setLevelSetupDismissed(true);
+    }
+    setIsInitialLevelSetup(false);
+    onCloseLevelSetup?.();
+  }, [targetHskLevel, onCloseLevelSetup]);
+
+  const handleStartPlacementFromSetup = useCallback(() => {
+    setIsInitialLevelSetup(false);
+    onCloseLevelSetup?.();
+    onOpenPlacementTest?.();
+  }, [onCloseLevelSetup, onOpenPlacementTest]);
+
+  const handleClosePlacementInternal = useCallback(() => {
+    if (targetHskLevel === null) {
+      setLevelSetupDismissed(true);
+    }
+    onClosePlacementTest?.();
+  }, [targetHskLevel, onClosePlacementTest]);
+
+  const handleCompletePlacementLevel = useCallback(
+    (level: HskLevel) => {
+      setTargetHskLevel(level);
+      setIsInitialLevelSetup(false);
+      onClosePlacementTest?.();
+      onCloseLevelSetup?.();
+    },
+    [setTargetHskLevel, onClosePlacementTest, onCloseLevelSetup],
+  );
+
+  // Auto-open HSK Level onboarding modal once on first launch after intro finishes
+  useEffect(() => {
+    if (introActive || Boolean(activeUpdate)) return;
+    if (needsInitialLevelSetup && !assessmentModalOpen) {
+      setIsInitialLevelSetup(true);
+      onOpenLevelSetup?.();
+    }
+  }, [
+    introActive,
+    activeUpdate,
+    needsInitialLevelSetup,
+    assessmentModalOpen,
+    onOpenLevelSetup,
+  ]);
+
+  useEffect(() => {
+    if (introActive) return;
+
+    const onboardingPending = !isTourSeen('main');
+    const blockedByAssessment = assessmentModalOpen || needsInitialLevelSetup;
+
+    // Daily automatic check-in on launch (runs right after intro finishes)
     let streakTimer: number | undefined;
     if (!checkedInRef.current) {
       checkedInRef.current = true;
       const result = recordDailyCheckIn();
       if (result.isNewDay) {
-        if (onboardingPending) {
+        if (onboardingPending || blockedByAssessment) {
           pendingStreakRef.current = result;
         } else {
           streakTimer = window.setTimeout(() => {
             if (!activeUpdateRef.current) {
               triggerStreakCelebration(result);
             }
-          }, 480);
+          }, 320);
         }
       }
+    } else if (
+      !blockedByAssessment &&
+      !onboardingPending &&
+      pendingStreakRef.current
+    ) {
+      const pending = pendingStreakRef.current;
+      pendingStreakRef.current = null;
+      streakTimer = window.setTimeout(() => {
+        if (!activeUpdateRef.current) {
+          triggerStreakCelebration(pending);
+        }
+      }, 320);
     }
 
     let onboardingTimer: number | undefined;
-    if (onboardingPending) {
+    if (onboardingPending && !blockedByAssessment) {
       onboardingTimer = window.setTimeout(() => {
         if (!activeUpdateRef.current) {
           setActiveTourScope('main');
         }
-      }, 550);
+      }, 360);
     }
 
     return () => {
       if (streakTimer !== undefined) window.clearTimeout(streakTimer);
       if (onboardingTimer !== undefined) window.clearTimeout(onboardingTimer);
     };
-  }, [recordDailyCheckIn, triggerStreakCelebration]);
+  }, [
+    introActive,
+    assessmentModalOpen,
+    needsInitialLevelSetup,
+    recordDailyCheckIn,
+    triggerStreakCelebration,
+  ]);
 
   // First-visit detailed tour when switching to any tab (after main overview is seen)
   useEffect(() => {
     if (
+      introActive ||
+      assessmentModalOpen ||
+      needsInitialLevelSetup ||
       activeTourScope !== null ||
       showSettingsDrawer ||
       showAboutModal ||
@@ -267,6 +420,9 @@ export default function Layout({
     }, 420);
     return () => window.clearTimeout(timer);
   }, [
+    introActive,
+    assessmentModalOpen,
+    needsInitialLevelSetup,
     currentPage,
     activeTourScope,
     showSettingsDrawer,
@@ -277,7 +433,13 @@ export default function Layout({
 
   // First-visit detailed tour when opening SettingsDrawer
   useEffect(() => {
-    if (!showSettingsDrawer || activeTourScope !== null || Boolean(activeUpdate)) {
+    if (
+      !showSettingsDrawer ||
+      assessmentModalOpen ||
+      needsInitialLevelSetup ||
+      activeTourScope !== null ||
+      Boolean(activeUpdate)
+    ) {
       return;
     }
     if (isTourSeen('settings')) return;
@@ -288,7 +450,13 @@ export default function Layout({
       }
     }, 340);
     return () => window.clearTimeout(timer);
-  }, [showSettingsDrawer, activeTourScope, activeUpdate]);
+  }, [
+    showSettingsDrawer,
+    assessmentModalOpen,
+    needsInitialLevelSetup,
+    activeTourScope,
+    activeUpdate,
+  ]);
 
   const desktopNavRef = useRef<HTMLElement | null>(null);
   const desktopTabRefs = useRef<Partial<Record<AppPage, HTMLButtonElement | null>>>({});
@@ -343,7 +511,7 @@ export default function Layout({
     <div className="min-h-screen bg-[#FAF8F5] text-[#1C1917] flex flex-col">
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7E2DA]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-5 h-16 flex items-center justify-between gap-2">
           {/* Left: Hamburger Settings Trigger + Brand */}
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -360,24 +528,25 @@ export default function Layout({
             <button
               type="button"
               onClick={() => onNavigate('dashboard')}
-              className="flex items-center gap-2.5 group cursor-pointer focus:outline-none shrink-0"
+              className="flex items-center gap-2 group cursor-pointer focus:outline-none shrink-0"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#C83E37] text-white flex items-center justify-center shadow-sm group-hover:bg-[#A9322C] transition-colors">
-                <span className="font-kai text-lg font-bold leading-none">
-                  学
-                </span>
-              </div>
+              <SeasonalLogo
+                season={activeSeason}
+                inkWash={isInkWash}
+                size="md"
+                className="transition-transform group-hover:scale-105"
+              />
               <div className="text-left">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-base sm:text-lg font-bold tracking-tight text-[#1C1917]">
+                  <span className="text-base font-bold tracking-tight text-[#1C1917]">
                     XueHanzi
                   </span>
-                  <span className="font-kai text-sm text-[#C83E37] font-semibold hidden sm:inline">
+                  <span className="font-kai text-sm text-[#C83E37] font-semibold hidden 2xl:inline">
                     学汉字
                   </span>
                 </div>
-                <p className="text-[11px] text-stone-500 leading-none hidden xl:block">
-                  HSK 3.0 (1–9) · Bài học · Đời sống · Thư pháp
+                <p className="text-[11px] text-stone-500 leading-none hidden 2xl:block">
+                  HSK 3.0 (1–9) · Bài học · Nghe Đọc · Thư pháp
                 </p>
               </div>
             </button>
@@ -387,7 +556,7 @@ export default function Layout({
           <nav
             ref={desktopNavRef}
             aria-label="Điều hướng chính"
-            className="relative hidden md:flex items-center gap-0.5 lg:gap-1 bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]"
+            className="relative hidden md:flex items-center gap-0.5 bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]"
           >
             {navPill.ready && (
               <span
@@ -395,9 +564,10 @@ export default function Layout({
                 style={{
                   transform: `translate3d(${navPill.left}px, 0, 0)`,
                   width: `${navPill.width}px`,
-                  transition: navPill.animate
-                    ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1)'
-                    : 'none',
+                  transition:
+                    navPill.animate && settings.pageTransition !== 'none'
+                      ? 'transform 320ms cubic-bezier(0.34, 1.32, 0.64, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1)'
+                      : 'none',
                 }}
                 className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-white shadow-xs ring-1 ring-[#E7E2DA] will-change-transform"
               />
@@ -415,21 +585,26 @@ export default function Layout({
                   type="button"
                   data-tour={`nav-${item.id}`}
                   onClick={() => onNavigate(item.id)}
-                  className={`relative z-10 flex items-center gap-1 px-1.5 lg:px-2 py-1.5 rounded-lg text-xs lg:text-[13px] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`relative z-10 flex items-center gap-0.5 xl:gap-1 px-1.5 py-1.5 rounded-lg text-[11px] lg:text-xs xl:text-[13px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
                     isActive
                       ? 'text-[#C83E37]'
                       : 'text-stone-600 hover:text-[#1C1917] hover:bg-white/50'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <Icon
+                    className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 transition-transform duration-200 ${
+                      isActive ? 'scale-110' : ''
+                    }`}
+                  />
+                  <span className="xl:hidden">{item.shortLabel}</span>
+                  <span className="hidden xl:inline">{item.label}</span>
                 </button>
               );
             })}
           </nav>
 
           {/* Right Status Area: Quick Dict + Auto-save feedback + Streak */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {onOpenQuickDict && (
               <button
                 type="button"
@@ -437,10 +612,10 @@ export default function Layout({
                 onClick={onOpenQuickDict}
                 aria-label="Tra từ điển nhanh (Ctrl+K)"
                 title="Tra từ điển nhanh & Vẽ tay (Ctrl+K)"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-600 hover:text-[#C83E37] border border-[#E7E2DA] text-xs font-medium transition-colors cursor-pointer shrink-0"
+                className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-600 hover:text-[#C83E37] border border-[#E7E2DA] text-xs font-medium transition-colors cursor-pointer shrink-0"
               >
                 <Search className="w-4 h-4 shrink-0" />
-                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E7E2DA] text-stone-500">
+                <kbd className="hidden 2xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E7E2DA] text-stone-500">
                   Ctrl+K
                 </kbd>
               </button>
@@ -477,9 +652,15 @@ export default function Layout({
         </div>
       </header>
 
+      {/* Artistic Ink-Wash (Thủy Mặc) Backdrop */}
+      <InkWashBackdrop active={isInkWash} />
+
+      {/* Seasonal Ambient Decorations */}
+      <SeasonalDecorations season={activeSeason} />
+
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-10">
-        {children}
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 sm:pb-24 md:pb-10 overflow-x-clip">
+        <PageTransition page={currentPage}>{children}</PageTransition>
       </main>
 
       <UpdateBanner
@@ -494,7 +675,16 @@ export default function Layout({
         onStartUpdate={handleStartUpdate}
         onReplayTour={handleReplayTour}
         onReplayCurrentPageTour={handleReplayCurrentPageTour}
+        onPreviewIntro={handlePreviewIntro}
       />
+
+      {introState && (
+        <AppIntroOverlay
+          key={introState.key}
+          style={introState.style}
+          onFinish={handleFinishIntro}
+        />
+      )}
 
       <AboutLicenseModal
         isOpen={showAboutModal}
@@ -519,6 +709,29 @@ export default function Layout({
         onDismissAll={handleDismissAllTours}
       />
 
+      <HskLevelSetupModal
+        isOpen={showLevelSetup}
+        isInitialOnboarding={isInitialLevelSetup}
+        onClose={handleCloseLevelSetupInternal}
+        onStartPlacementTest={handleStartPlacementFromSetup}
+      />
+
+      <HskPlacementTestModal
+        isOpen={showPlacementTest}
+        onClose={handleClosePlacementInternal}
+        onCompleteLevel={handleCompletePlacementLevel}
+      />
+
+      <HskPromotionExamModal
+        isOpen={examLevel !== null}
+        level={examLevel ?? lastExamLevelRef.current}
+        onClose={() => onClosePromotionExam?.()}
+        onNavigate={(page) => {
+          onClosePromotionExam?.();
+          onNavigate(page);
+        }}
+      />
+
       <UpdateScreen
         updateInfo={activeUpdate}
         onClose={() => setActiveUpdate(null)}
@@ -529,7 +742,7 @@ export default function Layout({
         aria-label="Điều hướng di động"
         className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E7E2DA] px-1 py-1.5"
       >
-        <div className="grid grid-cols-9 gap-0.5">
+        <div className="grid grid-cols-5 sm:grid-cols-10 gap-0.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.id;

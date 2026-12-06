@@ -88,14 +88,18 @@ export default function VocabFlashcardView({
     speakChinese(current.hanzi);
   }, [settings.autoPlayAudio, current?.id, current?.hanzi]);
 
+  const [slideDir, setSlideDir] = useState<'next' | 'prev' | null>(null);
+
   const goPrev = useCallback(() => {
     if (deck.length === 0) return;
+    setSlideDir('prev');
     setFlipped(false);
     setIndex((prev) => (prev - 1 + deck.length) % deck.length);
   }, [deck.length]);
 
   const goNext = useCallback(() => {
     if (deck.length === 0) return;
+    setSlideDir('next');
     setFlipped(false);
     setIndex((prev) => (prev + 1) % deck.length);
   }, [deck.length]);
@@ -106,6 +110,7 @@ export default function VocabFlashcardView({
       const j = Math.floor(Math.random() * (i + 1));
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
+    setSlideDir('next');
     setDeck(copy);
     setIndex(0);
     setFlipped(false);
@@ -113,6 +118,7 @@ export default function VocabFlashcardView({
 
   const handleRateSrs = (rating: SrsRating) => {
     if (!current) return;
+    setSlideDir('next');
     onRateSrs(current.id, rating);
     setFlipped(false);
     if (!srsMode && deck.length > 1) {
@@ -249,7 +255,16 @@ export default function VocabFlashcardView({
               <span className="text-[11px] font-semibold">Trước</span>
             </button>
 
-            <div className="flex-1 max-w-2xl perspective-1000">
+            <div
+              key={`${current.id}-${index}`}
+              className={`flex-1 max-w-2xl perspective-1000 ${
+                slideDir === 'next'
+                  ? 'xhz-step-next'
+                  : slideDir === 'prev'
+                    ? 'xhz-step-prev'
+                    : ''
+              }`}
+            >
             <div
               onClick={() => setFlipped((f) => !f)}
               role="button"

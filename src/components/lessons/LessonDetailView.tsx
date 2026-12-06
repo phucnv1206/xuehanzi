@@ -170,42 +170,44 @@ export default function LessonDetailView({
       </div>
 
       {/* Step Content */}
-      {activeStep === 'vocab' && (
-        <LessonVocabTab
-          words={words}
-          onNextStep={() => setActiveStep('grammar')}
-          onNavigate={onNavigate}
-        />
-      )}
+      <div key={activeStep} className="xhz-panel-fade">
+        {activeStep === 'vocab' && (
+          <LessonVocabTab
+            words={words}
+            onNextStep={() => setActiveStep('grammar')}
+            onNavigate={onNavigate}
+          />
+        )}
 
-      {activeStep === 'grammar' && (
-        <LessonGrammarTab
-          grammarPoints={grammarPoints}
-          onPrevStep={() => setActiveStep('vocab')}
-          onNextStep={() => setActiveStep('dialogue')}
-        />
-      )}
+        {activeStep === 'grammar' && (
+          <LessonGrammarTab
+            grammarPoints={grammarPoints}
+            onPrevStep={() => setActiveStep('vocab')}
+            onNextStep={() => setActiveStep('dialogue')}
+          />
+        )}
 
-      {activeStep === 'dialogue' && (
-        <LessonDialogueTab
-          titleZh={lesson.titleZh}
-          titlePinyin={lesson.titlePinyin}
-          titleVi={lesson.titleVi}
-          dialogue={lesson.dialogue}
-          onPrevStep={() => setActiveStep('grammar')}
-          onNextStep={() => setActiveStep('quiz')}
-        />
-      )}
+        {activeStep === 'dialogue' && (
+          <LessonDialogueTab
+            titleZh={lesson.titleZh}
+            titlePinyin={lesson.titlePinyin}
+            titleVi={lesson.titleVi}
+            dialogue={lesson.dialogue}
+            onPrevStep={() => setActiveStep('grammar')}
+            onNextStep={() => setActiveStep('quiz')}
+          />
+        )}
 
-      {activeStep === 'quiz' && (
-        <LessonQuizTab
-          key={lesson.id}
-          lesson={lesson}
-          words={words}
-          onPrevStep={() => setActiveStep('dialogue')}
-          onNextLesson={onNextLesson}
-        />
-      )}
+        {activeStep === 'quiz' && (
+          <LessonQuizTab
+            key={lesson.id}
+            lesson={lesson}
+            words={words}
+            onPrevStep={() => setActiveStep('dialogue')}
+            onNextLesson={onNextLesson}
+          />
+        )}
+      </div>
     </div>
   );
 }

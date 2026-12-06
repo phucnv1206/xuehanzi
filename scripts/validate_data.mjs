@@ -496,6 +496,117 @@ if (!fs.existsSync(snPath)) {
   }
 }
 
+// 9. Validate listeningTracks.ts (36 HSK 3.0 tracks: 4 per level HSK 1-9)
+const listeningPath = path.join(dataDir, 'listeningTracks.ts');
+const listeningCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+let totalListeningTracks = 0;
+let totalListeningLines = 0;
+let totalListeningQuestions = 0;
+if (!fs.existsSync(listeningPath)) {
+  err(`Missing file: ${listeningPath}`);
+} else {
+  const tracks = parseTsExport(listeningPath, 'LISTENING_TRACKS');
+  const listenIds = new Set();
+  const listenQuestionIds = new Set();
+  const validSpeakers = new Set(['A', 'B', 'Narrator']);
+  totalListeningTracks = tracks.length;
+
+  if (tracks.length !== 36) {
+    err(`Expected 36 LISTENING_TRACKS, got ${tracks.length}`);
+  }
+
+  for (let i = 0; i < tracks.length; i++) {
+    const t = tracks[i];
+    const label = `ListeningTrack[${i}] (${t?.id ?? 'no-id'})`;
+
+    if (!t.id || typeof t.id !== 'string' || listenIds.has(t.id)) {
+      err(`${label}: invalid or duplicate id "${t?.id}"`);
+    } else {
+      listenIds.add(t.id);
+    }
+
+    if (!ALL_HSK_LEVELS.includes(t.level)) {
+      err(`${label}: invalid level ${t.level}`);
+    } else {
+      listeningCounts[t.level]++;
+    }
+
+    if (!t.category || !t.titleZh || !t.titlePinyin || !t.titleVi || !t.summaryVi) {
+      err(`${label}: missing category/title/summary metadata`);
+    }
+    if (t.titleZh && !hanziRegex.test(t.titleZh)) {
+      err(`${label}: titleZh has no Chinese "${t.titleZh}"`);
+    }
+    if (t.titlePinyin && /\d/.test(t.titlePinyin)) {
+      err(`${label}: titlePinyin contains digits "${t.titlePinyin}"`);
+    }
+    if (typeof t.recommendedSpeed !== 'number' || t.recommendedSpeed <= 0 || t.recommendedSpeed > 2) {
+      err(`${label}: invalid recommendedSpeed ${t.recommendedSpeed}`);
+    }
+    if (![1, 2].includes(t.playLimitHint)) {
+      err(`${label}: invalid playLimitHint ${t.playLimitHint}`);
+    }
+
+    if (!Array.isArray(t.lines) || t.lines.length < 4) {
+      err(`${label}: expected at least 4 dialogue lines, got ${t.lines?.length}`);
+    } else {
+      totalListeningLines += t.lines.length;
+      for (let li = 0; li < t.lines.length; li++) {
+        const line = t.lines[li];
+        if (!validSpeakers.has(line.speaker)) {
+          err(`${label} line[${li}]: invalid speaker "${line.speaker}"`);
+        }
+        if (!line.speakerLabel || !line.zh || !line.pinyin || !line.vi) {
+          err(`${label} line[${li}]: empty speakerLabel/zh/pinyin/vi`);
+        }
+        if (line.zh && !hanziRegex.test(line.zh)) {
+          err(`${label} line[${li}]: zh has no Chinese`);
+        }
+        if (line.pinyin && /\d/.test(line.pinyin)) {
+          err(`${label} line[${li}]: pinyin contains digits "${line.pinyin}"`);
+        }
+      }
+    }
+
+    if (!Array.isArray(t.questions) || t.questions.length < 2) {
+      err(`${label}: expected at least 2 questions, got ${t.questions?.length}`);
+    } else {
+      totalListeningQuestions += t.questions.length;
+      for (let qi = 0; qi < t.questions.length; qi++) {
+        const q = t.questions[qi];
+        if (!q.id || listenQuestionIds.has(q.id)) {
+          err(`${label} question[${qi}]: invalid or duplicate id "${q?.id}"`);
+        } else {
+          listenQuestionIds.add(q.id);
+        }
+        if (!q.promptZh || !q.promptPinyin || !q.promptVi || !q.explanationVi) {
+          err(`${label} question[${qi}]: missing promptZh/promptPinyin/promptVi/explanationVi`);
+        }
+        if (q.promptPinyin && /\d/.test(q.promptPinyin)) {
+          err(`${label} question[${qi}]: promptPinyin contains digits "${q.promptPinyin}"`);
+        }
+        if (!Array.isArray(q.options) || q.options.length !== 4) {
+          err(`${label} question[${qi}]: expected exactly 4 options`);
+        } else {
+          const uniqueOpts = new Set(q.options.map((o) => (typeof o === 'string' ? o.trim() : '')));
+          if (uniqueOpts.size !== 4 || uniqueOpts.has('')) {
+            err(`${label} question[${qi}]: options must be 4 distinct non-empty strings`);
+          }
+        }
+        if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex > 3) {
+          err(`${label} question[${qi}]: invalid correctIndex ${q.correctIndex}`);
+        }
+      }
+    }
+  }
+
+  for (const lvl of ALL_HSK_LEVELS) {
+    if (listeningCounts[lvl] !== 4) {
+      err(`HSK ${lvl} listening tracks: expected 4, got ${listeningCounts[lvl]}`);
+    }
+  }
+}
+
 console.log('\n=== XueHanzi Data Validation Summary ===');
 let grand30Total = 0;
 for (const level of ALL_HSK_LEVELS) {
@@ -510,6 +621,7 @@ console.log(`Total HSK 3.0 words: ${grand30Total} / 10969 | Unique IDs: ${hsk30I
 
 console.log(`Daily-life words: ${dailyWordCount} / 480 across ${Object.keys(dailyThemeCounts).length}/12 themes (unique hanzi: ${dailyHanzi.size})`);
 console.log(`Reading passages (HSK 3.0): ${ALL_HSK_LEVELS.map((l) => `L${l}=${readingCounts[l]}`).join(', ')} (total ${totalReadingPassages}/176, ${totalReadingSentences} sentences, ${totalReadingKeyVocab} keyVocab, ${totalReadingQuestions} questions)`);
+console.log(`Listening tracks (HSK 3.0): ${ALL_HSK_LEVELS.map((l) => `L${l}=${listeningCounts[l]}`).join(', ')} (total ${totalListeningTracks}/36, ${totalListeningLines} lines, ${totalListeningQuestions} questions)`);
 console.log(`Unique CJK chars covered in charInfo.ts: ${coveredChars} / ${uniqueCjkChars.size} (map size: ${charInfoCount})`);
 console.log(`Grammar points: ${ALL_HSK_LEVELS.map((l) => `L${l}=${grammarCounts[l]}`).join(', ')} (total ${Object.values(grammarCounts).reduce((a, b) => a + b, 0)}/78)`);
 console.log(`Sentence orders: HSK1=${soCounts[1]}, HSK2=${soCounts[2]}, HSK3=${soCounts[3]}, HSK4=${soCounts[4]} (total ${Object.values(soCounts).reduce((a, b) => a + b, 0)}/60)`);

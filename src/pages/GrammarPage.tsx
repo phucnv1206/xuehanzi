@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookText,
@@ -34,10 +34,26 @@ const LEVEL_BADGE: Record<HskLevel, string> = {
 };
 
 export default function GrammarPage({ onNavigate }: GrammarPageProps) {
-  const { isGrammarMastered, toggleGrammarMastered, masteredGrammarIds } =
-    useProgressStore();
+  const {
+    isGrammarMastered,
+    toggleGrammarMastered,
+    masteredGrammarIds,
+    targetHskLevel,
+  } = useProgressStore();
 
-  const [selectedLevel, setSelectedLevel] = useState<HskLevel | 'all'>('all');
+  const [selectedLevel, setSelectedLevel] = useState<HskLevel | 'all'>(
+    targetHskLevel ?? 'all',
+  );
+  const prevTargetLevelRef = useRef<HskLevel | null>(targetHskLevel);
+
+  useEffect(() => {
+    if (prevTargetLevelRef.current !== targetHskLevel) {
+      prevTargetLevelRef.current = targetHskLevel;
+      if (targetHskLevel !== null) {
+        setSelectedLevel(targetHskLevel);
+      }
+    }
+  }, [targetHskLevel]);
   const [masteryFilter, setMasteryFilter] = useState<
     'all' | 'unmastered' | 'mastered'
   >('all');

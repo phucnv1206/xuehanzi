@@ -14,6 +14,7 @@ import {
   type DictDirection,
   type DictEntry,
 } from '../../utils/dictionary';
+import { useAnimatedVisibility } from '../../hooks/useAnimatedVisibility';
 import DictionaryDetailPanel from './DictionaryDetailPanel';
 import DictResultItem from './DictResultItem';
 import HandwritingCanvas from './HandwritingCanvas';
@@ -45,6 +46,7 @@ export default function QuickDictModal({
   const [showHandwriting, setShowHandwriting] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [recentHistory, setRecentHistory] = useState<string[]>([]);
+  const { shouldRender, isClosing } = useAnimatedVisibility(isOpen, 200);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -70,8 +72,8 @@ export default function QuickDictModal({
   const trimmedQuery = query.trim();
 
   const results = useMemo(
-    () => (isOpen ? searchDictionary(trimmedQuery, direction, 25) : []),
-    [isOpen, trimmedQuery, direction],
+    () => (shouldRender ? searchDictionary(trimmedQuery, direction, 25) : []),
+    [shouldRender, trimmedQuery, direction],
   );
 
   const exactMatch = useMemo(
@@ -88,7 +90,7 @@ export default function QuickDictModal({
     return results[0];
   }, [results, selectedId]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const handleOpenFull = () => {
     const targetQuery = trimmedQuery || selectedEntry?.hanzi || '';
@@ -107,14 +109,18 @@ export default function QuickDictModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-6 pt-6 sm:pt-12 overflow-y-auto"
+      className={`fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-6 pt-6 sm:pt-12 overflow-y-auto ${
+        isClosing ? 'xhz-backdrop-out pointer-events-none' : 'xhz-backdrop-in'
+      }`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Tra nhanh từ điển"
     >
       <div
-        className="w-full max-w-4xl rounded-2xl border border-[#E7E2DA] bg-[#FAF8F5] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]"
+        className={`w-full max-w-4xl rounded-2xl border border-[#E7E2DA] bg-[#FAF8F5] shadow-2xl overflow-hidden flex flex-col max-h-[88vh] ${
+          isClosing ? 'xhz-modal-pop-out' : 'xhz-modal-pop-in'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Search Bar */}

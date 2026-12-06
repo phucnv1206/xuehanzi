@@ -7,6 +7,7 @@ import {
   Info,
   Monitor,
   Palette,
+  Play,
   RefreshCw,
   RotateCcw,
   Scale,
@@ -21,13 +22,23 @@ import type {
   ClickEffectId,
   ClickSoundId,
   FontScaleId,
+  IntroAnimationId,
+  PageTransitionId,
   QuizCorrectFxStyle,
   QuizWrongFxStyle,
 } from '../../types';
+import {
+  SEASONAL_EVENTS,
+  getActiveSeasonFromTheme,
+  isSeasonalEnabled,
+  type SeasonalEventId,
+} from '../../config/seasonalConfig';
+import { useAnimatedVisibility } from '../../hooks/useAnimatedVisibility';
 import { useProgressStore } from '../../store/useProgressStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { playClickSound } from '../../utils/soundEffects';
 import { speakChinese } from '../../utils/tts';
+import SeasonalLogo from './SeasonalLogo';
 
 interface SettingsDrawerProps {
   isOpen: boolean;
@@ -36,18 +47,22 @@ interface SettingsDrawerProps {
   onStartUpdate: (info: UpdateCheckResult) => void;
   onReplayTour?: () => void;
   onReplayCurrentPageTour?: () => void;
+  onPreviewIntro?: (style: Exclude<IntroAnimationId, 'off'>) => void;
 }
 
 const SPEECH_RATES = [0.6, 0.75, 0.9, 1.0, 1.2];
 
-const THEME_OPTIONS: {
+interface ThemeOptionItem {
   id: Exclude<AppThemeId, 'custom'>;
   label: string;
   bgHex: string;
   cardHex: string;
   inkHex: string;
   borderHex: string;
-}[] = [
+  seasonId?: SeasonalEventId;
+}
+
+const ALL_THEME_OPTIONS: ThemeOptionItem[] = [
   {
     id: 'paper',
     label: 'Giấy Tuyên',
@@ -55,6 +70,14 @@ const THEME_OPTIONS: {
     cardHex: '#FFFFFF',
     inkHex: '#1C1917',
     borderHex: '#E7E2DA',
+  },
+  {
+    id: 'ink-wash',
+    label: 'Thủy Mặc 水墨',
+    bgHex: '#F3EEE3',
+    cardHex: '#FAF7F0',
+    inkHex: '#1B1917',
+    borderHex: '#DDD5C5',
   },
   {
     id: 'sepia',
@@ -112,10 +135,69 @@ const THEME_OPTIONS: {
     inkHex: '#F1F5F9',
     borderHex: '#334155',
   },
+  {
+    id: 'christmas',
+    label: 'Giáng sinh 🎄',
+    bgHex: '#F2F7F4',
+    cardHex: '#FFFFFF',
+    inkHex: '#B91C1C',
+    borderHex: '#D4E4DA',
+    seasonId: 'christmas',
+  },
+  {
+    id: 'new-year',
+    label: 'Năm mới 🎆',
+    bgHex: '#0A0F24',
+    cardHex: '#141D3D',
+    inkHex: '#FACC15',
+    borderHex: '#334155',
+    seasonId: 'new-year',
+  },
+  {
+    id: 'lunar-new-year',
+    label: 'Tết Nguyên Đán 🏮',
+    bgHex: '#FDF5F0',
+    cardHex: '#FFFDF9',
+    inkHex: '#C81E1E',
+    borderHex: '#F0D7C5',
+    seasonId: 'lunar-new-year',
+  },
 ];
+
+const THEME_OPTIONS = ALL_THEME_OPTIONS.filter(
+  (opt) => !opt.seasonId || isSeasonalEnabled(opt.seasonId),
+);
+
+const SEASONAL_PACK_META: Record<
+  SeasonalEventId,
+  { emoji: string; accentStyle: string; pillStyle: string; desc: string }
+> = {
+  christmas: {
+    emoji: '🎄',
+    accentStyle:
+      'from-emerald-950/90 via-emerald-900/85 to-red-900/85 border-emerald-700/40 text-white',
+    pillStyle: 'bg-amber-300/20 text-amber-200 border-amber-300/40',
+    desc: 'Tuyết rơi, dây đèn Noel, logo mũ Giáng sinh & Intro tuyết rơi',
+  },
+  'new-year': {
+    emoji: '🎆',
+    accentStyle:
+      'from-slate-950 via-indigo-950 to-rose-950/90 border-amber-400/40 text-amber-50',
+    pillStyle: 'bg-amber-400/20 text-amber-200 border-amber-400/45',
+    desc: 'Pháo hoa đêm giao thừa, vương miện sao vàng & Intro pháo hoa',
+  },
+  'lunar-new-year': {
+    emoji: '🏮',
+    accentStyle:
+      'from-red-900 via-red-800 to-amber-900/90 border-amber-400/45 text-amber-50',
+    pillStyle: 'bg-amber-300/25 text-amber-100 border-amber-300/50',
+    desc: 'Đèn lồng đỏ, hoa đào hoa mai, bao lì xì & Intro chúc Xuân',
+  },
+};
 
 const CLICK_EFFECT_OPTIONS: { id: ClickEffectId; label: string }[] = [
   { id: 'ripple', label: 'Gợn sóng' },
+  { id: 'ink-drop', label: 'Mực loang' },
   { id: 'spark', label: 'Tia lửa' },
   { id: 'petal', label: 'Hoa đào' },
   { id: 'bounce', label: 'Nảy nhẹ' },
@@ -154,6 +236,35 @@ const FONT_SCALE_OPTIONS: { id: FontScaleId; label: string }[] = [
   { id: 'large', label: 'Lớn' },
 ];
 
+const PAGE_TRANSITION_OPTIONS: { id: PageTransitionId; label: string }[] = [
+  { id: 'smart-slide', label: 'Trượt theo tab' },
+  { id: 'ink-brush', label: 'Nét cọ Thủy Mặc' },
+  { id: 'fade-scale', label: 'Mờ & Phóng nhẹ' },
+  { id: 'blur-fade', label: 'Mờ kính' },
+  { id: 'slide-up', label: 'Trượt lên' },
+  { id: 'flip-3d', label: 'Lật 3D' },
+  { id: 'none', label: 'Tắt' },
+];
+
+const ALL_INTRO_ANIMATION_OPTIONS: {
+  id: IntroAnimationId;
+  label: string;
+  seasonId?: SeasonalEventId;
+}[] = [
+  { id: 'calligraphy', label: 'Á Đông thư pháp' },
+  { id: 'ink-wash', label: 'Thủy Mặc loang' },
+  { id: 'modern', label: 'Hiện đại' },
+  { id: 'scroll', label: 'Cuộn thư pháp' },
+  { id: 'christmas', label: 'Giáng sinh 🎄', seasonId: 'christmas' },
+  { id: 'new-year', label: 'Năm mới 🎆', seasonId: 'new-year' },
+  { id: 'lunar-new-year', label: 'Tết Nguyên Đán 🏮', seasonId: 'lunar-new-year' },
+  { id: 'off', label: 'Tắt' },
+];
+
+const INTRO_ANIMATION_OPTIONS = ALL_INTRO_ANIMATION_OPTIONS.filter(
+  (opt) => !opt.seasonId || isSeasonalEnabled(opt.seasonId),
+);
+
 export default function SettingsDrawer({
   isOpen,
   onClose,
@@ -161,9 +272,11 @@ export default function SettingsDrawer({
   onStartUpdate,
   onReplayTour,
   onReplayCurrentPageTour,
+  onPreviewIntro,
 }: SettingsDrawerProps) {
   const { settings, updateSettings, resetSettings } = useSettingsStore();
   const { resetProgress } = useProgressStore();
+  const { shouldRender, isClosing } = useAnimatedVisibility(isOpen, 220);
 
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateCheckResult, setUpdateCheckResult] =
@@ -191,10 +304,27 @@ export default function SettingsDrawer({
     return () => window.clearTimeout(timer);
   }, [settingsResetNotice]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const hasDesktopUpdater = Boolean(window.xuehanziUpdater);
   const hasDesktopTray = Boolean(window.xuehanziTray);
+  const activeSeason = getActiveSeasonFromTheme(settings.theme);
+  const isInkWash = settings.theme === 'ink-wash';
+  const isFullInkWashPack =
+    settings.theme === 'ink-wash' &&
+    settings.pageTransition === 'ink-brush' &&
+    settings.introAnimation === 'ink-wash' &&
+    settings.clickEffect === 'ink-drop';
+  const visibleSeasonalEvents = SEASONAL_EVENTS.filter((ev) => ev.enabled);
+
+  const handleApplyInkWashPack = () => {
+    updateSettings({
+      theme: 'ink-wash',
+      pageTransition: 'ink-brush',
+      introAnimation: 'ink-wash',
+      clickEffect: 'ink-drop',
+    });
+  };
 
   const handleCheckUpdate = async () => {
     const updater = window.xuehanziUpdater;
@@ -236,22 +366,24 @@ export default function SettingsDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex bg-stone-950/45 backdrop-blur-xs"
+      className={`fixed inset-0 z-50 flex bg-stone-950/45 backdrop-blur-xs ${
+        isClosing ? 'xhz-backdrop-out pointer-events-none' : 'xhz-backdrop-in'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-drawer-title"
       onClick={onClose}
     >
       <aside
-        className="w-full max-w-sm h-full bg-white border-r border-[#E7E2DA] shadow-2xl flex flex-col overflow-hidden"
+        className={`w-full max-w-sm h-full bg-white border-r border-[#E7E2DA] shadow-2xl flex flex-col overflow-hidden ${
+          isClosing ? 'xhz-drawer-out' : 'xhz-drawer-in'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
         <div className="px-5 py-4 bg-[#FAF8F5] border-b border-[#E7E2DA] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#C83E37] text-white flex items-center justify-center shadow-xs shrink-0">
-              <span className="font-kai text-lg font-bold leading-none">学</span>
-            </div>
+            <SeasonalLogo season={activeSeason} inkWash={isInkWash} size="md" />
             <div>
               <h2
                 id="settings-drawer-title"
@@ -362,6 +494,201 @@ export default function SettingsDrawer({
             </div>
 
             <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-4 space-y-4">
+              {/* Dedicated Seasonal Events Pack Card */}
+              {visibleSeasonalEvents.length > 0 && (
+                <div className="rounded-xl bg-white/90 border border-amber-200/80 p-3 space-y-2.5 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <span className="text-xs font-bold text-[#1C1917]">
+                        Chủ đề Mùa Lễ Hội
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80">
+                      Bật trọn bộ 1 chạm
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {visibleSeasonalEvents.map((ev) => {
+                      const meta = SEASONAL_PACK_META[ev.id];
+                      const isActive = settings.theme === ev.themeId;
+                      return (
+                        <div
+                          key={ev.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() =>
+                            updateSettings({
+                              theme: ev.themeId,
+                              introAnimation: ev.introId,
+                            })
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              updateSettings({
+                                theme: ev.themeId,
+                                introAnimation: ev.introId,
+                              });
+                            }
+                          }}
+                          className={`relative rounded-xl border bg-gradient-to-r p-2.5 transition-all cursor-pointer ${
+                            meta.accentStyle
+                          } ${
+                            isActive
+                              ? 'ring-2 ring-amber-400 shadow-md scale-[1.01]'
+                              : 'opacity-92 hover:opacity-100 hover:shadow-sm'
+                          }`}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <div className="pt-0.5 pl-0.5">
+                              <SeasonalLogo season={ev.id} size="sm" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-xs font-bold truncate">
+                                  {ev.labelVi} {meta.emoji}
+                                </span>
+                                {isActive && (
+                                  <span
+                                    className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${meta.pillStyle}`}
+                                  >
+                                    <CheckCircle2 className="w-2.5 h-2.5" />
+                                    <span>Đang bật</span>
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[10px] text-white/80 leading-snug mt-0.5">
+                                {meta.desc}
+                              </p>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-kai text-amber-200/95 truncate">
+                                  {ev.wishVi} · {ev.wishZh}
+                                </span>
+                                {onPreviewIntro && ev.introId !== 'off' && (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (ev.introId !== 'off') {
+                                        onPreviewIntro(ev.introId);
+                                      }
+                                    }}
+                                    className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-semibold text-white border border-white/25 transition-colors cursor-pointer"
+                                  >
+                                    <Play className="w-2.5 h-2.5 fill-current" />
+                                    <span>Xem thử Intro</span>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Signature Artistic Style: Thủy Mặc (水墨) 1-Click Preset Card */}
+              <div className="rounded-xl bg-white/90 border border-[#E7E2DA] p-3 space-y-2.5 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-[#B8332A]/15 text-[#B8332A] font-kai text-[10px] font-bold shrink-0">
+                      墨
+                    </span>
+                    <span className="text-xs font-bold text-[#1C1917] truncate">
+                      Phong cách Nghệ thuật · Thủy Mặc (水墨)
+                    </span>
+                  </div>
+                  <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-[#E7E2DA]">
+                    Trọn bộ 1 chạm
+                  </span>
+                </div>
+
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleApplyInkWashPack}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleApplyInkWashPack();
+                    }
+                  }}
+                  className={`relative overflow-hidden rounded-xl border p-2.5 transition-all cursor-pointer ${
+                    isFullInkWashPack || isInkWash
+                      ? 'border-[#B8332A] ring-2 ring-[#B8332A]/25 shadow-md'
+                      : 'border-[#D4CBB8] hover:border-[#8C8476] hover:shadow-sm'
+                  }`}
+                  style={{
+                    background:
+                      'linear-gradient(135deg, #FAF7F0 0%, #F1EBDD 55%, #E4DCCB 100%)',
+                  }}
+                >
+                  {/* Subtle decorative Shan-Shui ridge silhouette */}
+                  <svg
+                    viewBox="0 0 320 64"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 inset-x-0 w-full h-11 opacity-75"
+                  >
+                    <path
+                      d="M0,64 L0,44 C42,32 76,18 118,28 C162,38 198,16 244,24 C276,30 300,40 320,34 L320,64 Z"
+                      fill="rgba(27, 25, 23, 0.065)"
+                    />
+                    <path
+                      d="M0,64 L0,52 C56,42 110,48 168,38 C222,28 272,46 320,42 L320,64 Z"
+                      fill="rgba(27, 25, 23, 0.08)"
+                    />
+                  </svg>
+
+                  <div className="relative z-10 flex items-start gap-2.5">
+                    <div className="pt-0.5 pl-0.5">
+                      <SeasonalLogo inkWash size="sm" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="text-xs font-bold text-[#1B1917] truncate">
+                          Thủy Mặc · Giấy Tuyên &amp; Sơn Thủy
+                        </span>
+                        {(isFullInkWashPack || isInkWash) && (
+                          <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#B8332A]/12 text-[#B8332A] border border-[#B8332A]/35">
+                            <CheckCircle2 className="w-2.5 h-2.5" />
+                            <span>
+                              {isFullInkWashPack ? 'Đang bật' : 'Đã chọn nền'}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-[#57524B] leading-snug mt-0.5">
+                        Nền giấy ngà sơn thủy, nét cọ chuyển trang, ấn triện đỏ,
+                        mực loang &amp; Intro Thủy Mặc
+                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-kai text-[#57524B] truncate">
+                          水墨丹青 · 笔墨生香
+                        </span>
+                        {onPreviewIntro && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onPreviewIntro('ink-wash');
+                            }}
+                            className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1B1917]/8 hover:bg-[#1B1917]/15 text-[10px] font-semibold text-[#1B1917] border border-[#1B1917]/15 transition-colors cursor-pointer"
+                          >
+                            <Play className="w-2.5 h-2.5 fill-current" />
+                            <span>Xem thử Intro</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-2">
                 {THEME_OPTIONS.map((theme) => {
                   const active = settings.theme === theme.id;
@@ -668,6 +995,81 @@ export default function SettingsDrawer({
                       }`}
                     />
                   </button>
+                </div>
+              </div>
+
+              {/* Page Transition & App Opening Intro */}
+              <div className="pt-3 border-t border-[#E7E2DA] space-y-3">
+                <div className="space-y-1.5">
+                  <span className="block text-xs font-semibold text-[#1C1917]">
+                    Hiệu ứng chuyển trang &amp; chuyển cảnh
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {PAGE_TRANSITION_OPTIONS.map((opt) => {
+                      const active = settings.pageTransition === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            updateSettings({ pageTransition: opt.id })
+                          }
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                              : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-[#C83E37]/40'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#1C1917]">
+                      Animation mở ứng dụng
+                    </span>
+                    {onPreviewIntro && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onPreviewIntro(
+                            settings.introAnimation === 'off'
+                              ? 'calligraphy'
+                              : settings.introAnimation,
+                          )
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C83E37] hover:underline cursor-pointer"
+                      >
+                        <Play className="w-3 h-3 fill-current" />
+                        <span>Xem thử</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {INTRO_ANIMATION_OPTIONS.map((opt) => {
+                      const active = settings.introAnimation === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            updateSettings({ introAnimation: opt.id })
+                          }
+                          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                              : 'bg-white text-stone-700 border-[#E7E2DA] hover:border-[#C83E37]/40'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>

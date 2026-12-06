@@ -5,6 +5,9 @@ import type {
   DailyLifeWord,
   GrammarPoint,
   HskLevel,
+  ListeningDialogueLine,
+  ListeningQuestion,
+  ListeningTrack,
   RadicalGroup,
   ReadingPassage,
   ReadingQuestion,
@@ -28,6 +31,11 @@ import { GRAMMAR_POINTS, getGrammarByLevel } from './grammar';
 import { SENTENCE_ORDER_ITEMS, getSentenceOrdersByLevel } from './sentenceOrders';
 import { SPECIAL_NOTES, getSpecialNotesForWord } from './specialNotes';
 import { DAILY_LIFE_THEMES, DAILY_LIFE_WORDS, getDailyLifeByTheme } from './dailyLifeVocab';
+import {
+  LISTENING_TRACKS,
+  getListeningTracksByLevel,
+  getListeningTrackById,
+} from './listeningTracks';
 import { READING_HSK30_1 } from './readingHsk30_1';
 import { READING_HSK30_2 } from './readingHsk30_2';
 import { READING_HSK30_3 } from './readingHsk30_3';
@@ -81,6 +89,9 @@ export {
   DAILY_LIFE_THEMES,
   DAILY_LIFE_WORDS,
   getDailyLifeByTheme,
+  LISTENING_TRACKS,
+  getListeningTracksByLevel,
+  getListeningTrackById,
   READING_HSK30_1,
   READING_HSK30_2,
   READING_HSK30_3,
@@ -223,6 +234,9 @@ export type {
   DailyLifeWord,
   GrammarPoint,
   HskLevel,
+  ListeningDialogueLine,
+  ListeningQuestion,
+  ListeningTrack,
   RadicalGroup,
   ReadingPassage,
   ReadingQuestion,

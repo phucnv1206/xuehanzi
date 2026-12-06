@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import type {
+  HskExamAttempt,
+  HskLevel,
   QuizHistoryEntry,
   SrsRating,
   WordProgress,
@@ -18,6 +20,7 @@ import type {
 
 const STORAGE_KEY = 'xuehanzi_progress_v1';
 const MAX_HISTORY_ENTRIES = 100;
+const MAX_HSK_EXAM_HISTORY = 50;
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -29,6 +32,10 @@ interface StoredProgressData {
   masteredGrammarIds: string[];
   readPassageIds: string[];
   completedLessonIds: string[];
+  targetHskLevel: HskLevel | null;
+  passedHskLevels: HskLevel[];
+  completedListeningIds: string[];
+  hskExamHistory: HskExamAttempt[];
 }
 
 const DEFAULT_WORD_PROGRESS: WordProgress = {
@@ -40,6 +47,18 @@ const DEFAULT_WORD_PROGRESS: WordProgress = {
   writingPracticedCount: 0,
 };
 
+function isValidHskLevel(val: unknown): val is HskLevel {
+  return (
+    typeof val === 'number' && Number.isInteger(val) && val >= 1 && val <= 9
+  );
+}
+
+function normalizeHskLevels(levels: unknown): HskLevel[] {
+  if (!Array.isArray(levels)) return [];
+  const valid = levels.filter(isValidHskLevel);
+  return Array.from(new Set(valid)).sort((a, b) => a - b);
+}
+
 function createEmptyState(): StoredProgressData {
   return {
     version: 1,
@@ -49,6 +68,10 @@ function createEmptyState(): StoredProgressData {
     masteredGrammarIds: [],
     readPassageIds: [],
     completedLessonIds: [],
+    targetHskLevel: null,
+    passedHskLevels: [],
+    completedListeningIds: [],
+    hskExamHistory: [],
   };
 }
 
@@ -121,6 +144,23 @@ function loadFromStorage(): StoredProgressData {
             (id): id is string => typeof id === 'string',
           )
         : [],
+      targetHskLevel: isValidHskLevel(parsed.targetHskLevel)
+        ? parsed.targetHskLevel
+        : null,
+      passedHskLevels: normalizeHskLevels(parsed.passedHskLevels),
+      completedListeningIds: Array.isArray(parsed.completedListeningIds)
+        ? parsed.completedListeningIds.filter(
+            (id): id is string => typeof id === 'string',
+          )
+        : [],
+      hskExamHistory: Array.isArray(parsed.hskExamHistory)
+        ? parsed.hskExamHistory
+            .filter(
+              (item): item is HskExamAttempt =>
+                Boolean(item) && typeof item === 'object',
+            )
+            .slice(0, MAX_HSK_EXAM_HISTORY)
+        : [],
     };
   } catch {
     return createEmptyState();
@@ -145,6 +185,18 @@ export interface ProgressStoreValue {
   masteredGrammarIds: string[];
   readPassageIds: string[];
   completedLessonIds: string[];
+  targetHskLevel: HskLevel | null;
+  effectiveHskLevel: HskLevel;
+  setTargetHskLevel: (level: HskLevel) => void;
+  passedHskLevels: HskLevel[];
+  isHskLevelPassed: (level: HskLevel) => boolean;
+  completedListeningIds: string[];
+  isListeningCompleted: (trackId: string) => boolean;
+  markListeningCompleted: (trackId: string) => void;
+  hskExamHistory: HskExamAttempt[];
+  recordHskExamAttempt: (
+    attempt: Omit<HskExamAttempt, 'id' | 'timestamp'>,
+  ) => void;
   getWordStatus: (wordId: string) => WordStatus;
   getWordProgress: (wordId: string) => WordProgress;
   setWordStatus: (wordId: string, status: WordStatus) => void;
@@ -584,6 +636,85 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [data.completedLessonIds],
   );
 
+  const setTargetHskLevel = useCallback(
+    (level: HskLevel) => {
+      if (!isValidHskLevel(level)) return;
+      commit((prev) => ({
+        ...prev,
+        targetHskLevel: level,
+      }));
+    },
+    [commit],
+  );
+
+  const isHskLevelPassed = useCallback(
+    (level: HskLevel): boolean => {
+      return data.passedHskLevels.includes(level);
+    },
+    [data.passedHskLevels],
+  );
+
+  const isListeningCompleted = useCallback(
+    (trackId: string): boolean => {
+      return data.completedListeningIds.includes(trackId);
+    },
+    [data.completedListeningIds],
+  );
+
+  const markListeningCompleted = useCallback(
+    (trackId: string) => {
+      if (!trackId) return;
+      commit((prev) => {
+        if (prev.completedListeningIds.includes(trackId)) {
+          return {
+            ...prev,
+            studyDates: appendTodayDate(prev.studyDates),
+          };
+        }
+        return {
+          ...prev,
+          completedListeningIds: [...prev.completedListeningIds, trackId],
+          studyDates: appendTodayDate(prev.studyDates),
+        };
+      });
+    },
+    [commit],
+  );
+
+  const recordHskExamAttempt = useCallback(
+    (attempt: Omit<HskExamAttempt, 'id' | 'timestamp'>) => {
+      commit((prev) => {
+        const now = Date.now();
+        const normalized: HskExamAttempt = {
+          ...attempt,
+          id: `hsk-exam-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          timestamp: now,
+        };
+        const nextHistory = [normalized, ...prev.hskExamHistory].slice(
+          0,
+          MAX_HSK_EXAM_HISTORY,
+        );
+        const nextPassed = attempt.passed
+          ? normalizeHskLevels([...prev.passedHskLevels, attempt.level])
+          : prev.passedHskLevels;
+        const nextTarget =
+          attempt.promotedTo !== undefined &&
+          isValidHskLevel(attempt.promotedTo)
+            ? attempt.promotedTo
+            : prev.targetHskLevel;
+
+        return {
+          ...prev,
+          hskExamHistory: nextHistory,
+          passedHskLevels: nextPassed,
+          targetHskLevel: nextTarget,
+          studyDates: appendTodayDate(prev.studyDates),
+        };
+      });
+    },
+    [commit],
+  );
+
   const recordDailyCheckIn = useCallback(() => {
     const prevDates = dataRef.current.studyDates;
     const today = getTodayKey();
@@ -621,6 +752,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [data.studyDates],
   );
 
+  const effectiveHskLevel: HskLevel = data.targetHskLevel ?? 1;
+
   const value = useMemo<ProgressStoreValue>(
     () => ({
       progress: data.progress,
@@ -630,6 +763,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       masteredGrammarIds: data.masteredGrammarIds,
       readPassageIds: data.readPassageIds,
       completedLessonIds: data.completedLessonIds,
+      targetHskLevel: data.targetHskLevel,
+      effectiveHskLevel,
+      setTargetHskLevel,
+      passedHskLevels: data.passedHskLevels,
+      isHskLevelPassed,
+      completedListeningIds: data.completedListeningIds,
+      isListeningCompleted,
+      markListeningCompleted,
+      hskExamHistory: data.hskExamHistory,
+      recordHskExamAttempt,
       getWordStatus,
       getWordProgress,
       setWordStatus,
@@ -658,6 +801,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       data.masteredGrammarIds,
       data.readPassageIds,
       data.completedLessonIds,
+      data.targetHskLevel,
+      effectiveHskLevel,
+      setTargetHskLevel,
+      data.passedHskLevels,
+      isHskLevelPassed,
+      data.completedListeningIds,
+      isListeningCompleted,
+      markListeningCompleted,
+      data.hskExamHistory,
+      recordHskExamAttempt,
       getWordStatus,
       getWordProgress,
       setWordStatus,

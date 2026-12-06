@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Brain,
   Briefcase,
@@ -100,6 +100,7 @@ export default function VocabPage({
   onConsumeInitialSource,
 }: VocabPageProps) {
   const {
+    targetHskLevel,
     getWordStatus,
     getWordProgress,
     setWordStatus,
@@ -112,8 +113,11 @@ export default function VocabPage({
     initialSource ?? 'hsk30',
   );
   const [selectedLevel, setSelectedLevel] = useState<HskLevel | 'all'>(
-    initialSrsMode || initialSource === 'daily-life' ? 'all' : 1,
+    initialSrsMode || initialSource === 'daily-life'
+      ? 'all'
+      : (targetHskLevel ?? 'all'),
   );
+  const prevTargetLevelRef = useRef<HskLevel | null>(targetHskLevel);
   const [selectedLesson, setSelectedLesson] = useState<number | 'all'>('all');
   const [selectedTheme, setSelectedTheme] = useState<DailyLifeThemeId | 'all'>(
     'all',
@@ -149,11 +153,20 @@ export default function VocabPage({
         setSelectedLevel('all');
         setSelectedTheme('all');
       } else {
-        setSelectedLevel(1);
+        setSelectedLevel(targetHskLevel ?? 'all');
       }
       onConsumeInitialSource?.();
     }
-  }, [initialSource, onConsumeInitialSource]);
+  }, [initialSource, onConsumeInitialSource, targetHskLevel]);
+
+  useEffect(() => {
+    if (prevTargetLevelRef.current !== targetHskLevel) {
+      prevTargetLevelRef.current = targetHskLevel;
+      if (targetHskLevel !== null && !srsMode && sourceMode === 'hsk30') {
+        setSelectedLevel(targetHskLevel);
+      }
+    }
+  }, [targetHskLevel, srsMode, sourceMode]);
 
   const themeMetaMap = useMemo(() => {
     const map = new Map<DailyLifeThemeId, (typeof DAILY_LIFE_THEMES)[number]>();
@@ -754,7 +767,7 @@ export default function VocabPage({
       </div>
 
       {/* Main List or Flashcard View */}
-      <div data-tour="tour-vocab-list">
+      <div data-tour="tour-vocab-list" key={viewMode} className="xhz-view-enter">
         {viewMode === 'list' ? (
           <VocabListView
             words={filteredWords}

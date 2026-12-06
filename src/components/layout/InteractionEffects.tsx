@@ -6,7 +6,7 @@ interface BurstItem {
   id: number;
   x: number;
   y: number;
-  kind: 'ripple' | 'spark' | 'petal';
+  kind: 'ripple' | 'spark' | 'petal' | 'ink-drop';
 }
 
 const SPARK_VECTORS = [
@@ -25,8 +25,15 @@ const PETAL_VECTORS = [
   { dx: 24, dy: 20, rot: 95 },
 ];
 
+const INK_SPECK_VECTORS = [
+  { dx: -24, dy: -20, size: 5, delay: '15ms' },
+  { dx: 26, dy: -16, size: 4, delay: '40ms' },
+  { dx: -18, dy: 24, size: 4, delay: '30ms' },
+  { dx: 22, dy: 22, size: 5.5, delay: '10ms' },
+];
+
 const MAX_BURSTS = 12;
-const BURST_LIFETIME_MS = 560;
+const BURST_LIFETIME_MS = 600;
 
 export default function InteractionEffects() {
   const { settings } = useSettingsStore();
@@ -166,6 +173,28 @@ export default function InteractionEffects() {
                 }
               />
             ))}
+
+          {burst.kind === 'ink-drop' && (
+            <>
+              <span className="xhz-ink-drop-blot" />
+              <span className="xhz-ink-drop-ring" />
+              {INK_SPECK_VECTORS.map((vec, idx) => (
+                <span
+                  key={idx}
+                  className="xhz-ink-drop-speck"
+                  style={
+                    {
+                      width: `${vec.size}px`,
+                      height: `${vec.size}px`,
+                      animationDelay: vec.delay,
+                      '--dx': `${vec.dx}px`,
+                      '--dy': `${vec.dy}px`,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </>
+          )}
         </div>
       ))}
     </div>
