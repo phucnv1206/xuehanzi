@@ -138,19 +138,19 @@ const ALL_THEME_OPTIONS: ThemeOptionItem[] = [
   {
     id: 'christmas',
     label: 'Giáng sinh 🎄',
-    bgHex: '#F2F7F4',
+    bgHex: '#EEF6FC',
     cardHex: '#FFFFFF',
     inkHex: '#B91C1C',
-    borderHex: '#D4E4DA',
+    borderHex: '#C7DFF0',
     seasonId: 'christmas',
   },
   {
     id: 'new-year',
-    label: 'Năm mới 🎆',
-    bgHex: '#0A0F24',
-    cardHex: '#141D3D',
-    inkHex: '#FACC15',
-    borderHex: '#334155',
+    label: 'Năm mới 🌸',
+    bgHex: '#FFFBF0',
+    cardHex: '#FFFCF4',
+    inkHex: '#2B1F14',
+    borderHex: '#EAD4A6',
     seasonId: 'new-year',
   },
   {
@@ -173,25 +173,25 @@ const SEASONAL_PACK_META: Record<
   { emoji: string; accentStyle: string; pillStyle: string; desc: string }
 > = {
   christmas: {
-    emoji: '🎄',
+    emoji: '❄️',
     accentStyle:
-      'from-emerald-950/90 via-emerald-900/85 to-red-900/85 border-emerald-700/40 text-white',
-    pillStyle: 'bg-amber-300/20 text-amber-200 border-amber-300/40',
-    desc: 'Tuyết rơi, dây đèn Noel, logo mũ Giáng sinh & Intro tuyết rơi',
+      'from-sky-900/92 via-cyan-900/88 to-slate-900/90 border-sky-400/45 text-white',
+    pillStyle: 'bg-sky-200/20 text-sky-100 border-sky-200/45',
+    desc: 'Tranh tuyết mùa đông, logo hoa tuyết 6 cánh băng giá & Intro tuyết rơi 4s',
   },
   'new-year': {
-    emoji: '🎆',
+    emoji: '🌸',
     accentStyle:
-      'from-slate-950 via-indigo-950 to-rose-950/90 border-amber-400/40 text-amber-50',
-    pillStyle: 'bg-amber-400/20 text-amber-200 border-amber-400/45',
-    desc: 'Pháo hoa đêm giao thừa, vương miện sao vàng & Intro pháo hoa',
+      'from-amber-800/95 via-amber-700/90 to-red-800/90 border-amber-300/50 text-amber-50',
+    pillStyle: 'bg-amber-200/25 text-amber-100 border-amber-200/50',
+    desc: 'Tranh hoa mai nắng Xuân, logo hoa mai 5 cánh nở rộ & Intro hoa mai 4s',
   },
   'lunar-new-year': {
     emoji: '🏮',
     accentStyle:
       'from-red-900 via-red-800 to-amber-900/90 border-amber-400/45 text-amber-50',
     pillStyle: 'bg-amber-300/25 text-amber-100 border-amber-300/50',
-    desc: 'Đèn lồng đỏ, hoa đào hoa mai, bao lì xì & Intro chúc Xuân',
+    desc: 'Hoa mai vàng, đèn lồng đỏ, xu may mắn & Intro Xuân Tết Nguyên Đán 4s',
   },
 };
 
@@ -253,10 +253,11 @@ const ALL_INTRO_ANIMATION_OPTIONS: {
 }[] = [
   { id: 'calligraphy', label: 'Á Đông thư pháp' },
   { id: 'ink-wash', label: 'Thủy Mặc loang' },
+  { id: 'ink-rain', label: 'Thủy Mặc · Mưa mực' },
   { id: 'modern', label: 'Hiện đại' },
   { id: 'scroll', label: 'Cuộn thư pháp' },
-  { id: 'christmas', label: 'Giáng sinh 🎄', seasonId: 'christmas' },
-  { id: 'new-year', label: 'Năm mới 🎆', seasonId: 'new-year' },
+  { id: 'christmas', label: 'Giáng sinh ❄️', seasonId: 'christmas' },
+  { id: 'new-year', label: 'Năm mới 🌸', seasonId: 'new-year' },
   { id: 'lunar-new-year', label: 'Tết Nguyên Đán 🏮', seasonId: 'lunar-new-year' },
   { id: 'off', label: 'Tắt' },
 ];
@@ -313,7 +314,8 @@ export default function SettingsDrawer({
   const isFullInkWashPack =
     settings.theme === 'ink-wash' &&
     settings.pageTransition === 'ink-brush' &&
-    settings.introAnimation === 'ink-wash' &&
+    (settings.introAnimation === 'ink-wash' ||
+      settings.introAnimation === 'ink-rain') &&
     settings.clickEffect === 'ink-drop';
   const visibleSeasonalEvents = SEASONAL_EVENTS.filter((ev) => ev.enabled);
 
@@ -666,22 +668,35 @@ export default function SettingsDrawer({
                         Nền giấy ngà sơn thủy, nét cọ chuyển trang, ấn triện đỏ,
                         mực loang &amp; Intro Thủy Mặc
                       </p>
-                      <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
                         <span className="text-[10px] font-kai text-[#57524B] truncate">
                           水墨丹青 · 笔墨生香
                         </span>
                         {onPreviewIntro && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onPreviewIntro('ink-wash');
-                            }}
-                            className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1B1917]/8 hover:bg-[#1B1917]/15 text-[10px] font-semibold text-[#1B1917] border border-[#1B1917]/15 transition-colors cursor-pointer"
-                          >
-                            <Play className="w-2.5 h-2.5 fill-current" />
-                            <span>Xem thử Intro</span>
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onPreviewIntro('ink-wash');
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1B1917]/8 hover:bg-[#1B1917]/15 text-[10px] font-semibold text-[#1B1917] border border-[#1B1917]/15 transition-colors cursor-pointer"
+                            >
+                              <Play className="w-2.5 h-2.5 fill-current" />
+                              <span>Giọt mực</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onPreviewIntro('ink-rain');
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#1B1917]/8 hover:bg-[#1B1917]/15 text-[10px] font-semibold text-[#1B1917] border border-[#1B1917]/15 transition-colors cursor-pointer"
+                            >
+                              <Play className="w-2.5 h-2.5 fill-current" />
+                              <span>Mưa mực</span>
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>

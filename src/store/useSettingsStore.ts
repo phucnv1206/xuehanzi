@@ -97,6 +97,7 @@ const VALID_PAGE_TRANSITIONS = new Set<PageTransitionId>([
 const VALID_INTRO_ANIMATIONS = new Set<IntroAnimationId>([
   'calligraphy',
   'ink-wash',
+  'ink-rain',
   'modern',
   'scroll',
   'christmas',
@@ -332,9 +333,7 @@ function applySettingsToEnvironment(settings: AppSettings): void {
     } else {
       delete root.dataset.customDark;
       root.dataset.themeMode =
-        settings.theme === 'slate-dark' ||
-        settings.theme === 'midnight-ink' ||
-        settings.theme === 'new-year'
+        settings.theme === 'slate-dark' || settings.theme === 'midnight-ink'
           ? 'dark'
           : 'light';
       root.style.removeProperty('--custom-bg');

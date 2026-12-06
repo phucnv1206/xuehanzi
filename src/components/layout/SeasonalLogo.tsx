@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { SeasonalEventId } from '../../config/seasonalConfig';
 
 export interface SeasonalLogoProps {
@@ -17,247 +18,274 @@ const SIZE_MAP: Record<
   xl: { box: 'w-20 h-20', radius: 'rounded-2xl', glyph: 'text-4xl' },
 };
 
+const SNOWFLAKE_ANGLES = [0, 60, 120, 180, 240, 300] as const;
+const MAI_PETAL_ANGLES = [0, 72, 144, 216, 288] as const;
+const MAI_STAMEN_ANGLES = [18, 54, 90, 126, 162, 198, 234, 270, 306, 342] as const;
+
 export default function SeasonalLogo({
   season = null,
   inkWash = false,
   size = 'md',
   className = '',
 }: SeasonalLogoProps) {
+  const uid = useId().replace(/:/g, '');
   const { box, radius, glyph } = SIZE_MAP[size];
 
   if (season === 'christmas') {
+    const flakeGlyphClass =
+      size === 'xl'
+        ? 'text-[34px]'
+        : size === 'lg'
+          ? 'text-[20px]'
+          : size === 'md'
+            ? 'text-[15px]'
+            : 'text-[13px]';
+
+    const iceGradId = `xhz-flake-ice-${uid}`;
+    const coreGradId = `xhz-flake-core-${uid}`;
+    const armGradId = `xhz-flake-arm-${uid}`;
+
     return (
       <span
         className={`relative inline-flex items-center justify-center shrink-0 overflow-visible select-none ${box} ${className}`}
       >
-        {/* Festive crimson-pine seal */}
-        <span
-          className={`relative flex h-full w-full items-center justify-center ${radius} bg-gradient-to-br from-[#C8282B] via-[#B41F24] to-[#165B33] ring-1 ring-[#FDE68A]/55 shadow-md shadow-[#991B1B]/25`}
-        >
-          {/* Subtle snow sparkle dots */}
-          <svg
-            viewBox="0 0 36 36"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <circle cx="7" cy="8" r="1.3" fill="#FFFFFF" opacity="0.85" />
-            <circle cx="11.5" cy="5.5" r="0.8" fill="#FEF3C7" opacity="0.75" />
-            <circle cx="29" cy="27" r="1.1" fill="#FFFFFF" opacity="0.7" />
-          </svg>
-          <span
-            className={`font-kai font-bold leading-none text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)] ${glyph}`}
-          >
-            学
-          </span>
-        </span>
-
-        {/* Tilted Santa hat perched on top-right corner */}
+        {/* Pure 6-pointed crystalline star snowflake SVG silhouette (NO square box) */}
         <svg
-          viewBox="0 0 40 36"
+          viewBox="0 0 100 100"
           aria-hidden="true"
-          className="pointer-events-none absolute -top-[34%] -right-[26%] w-[78%] h-[72%] overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.28)]"
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_2px_5px_rgba(14,116,144,0.28)]"
         >
-          {/* Red cap */}
-          <path
-            d="M6 21 C8 9, 20 3, 32 10 C28 12, 26 16, 28 21 L24 23 C18 19, 12 20, 6 21 Z"
-            fill="#DC2626"
-            stroke="#991B1B"
-            strokeWidth="1"
+          <defs>
+            <linearGradient id={armGradId} x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="48%" stopColor="#E0F2FE" />
+              <stop offset="100%" stopColor="#7DD3FC" />
+            </linearGradient>
+            <radialGradient id={coreGradId} cx="42%" cy="34%" r="68%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="52%" stopColor="#E0F2FE" />
+              <stop offset="86%" stopColor="#BAE6FD" />
+              <stop offset="100%" stopColor="#7DD3FC" />
+            </radialGradient>
+            <linearGradient id={iceGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#38BDF8" />
+              <stop offset="50%" stopColor="#0284C7" />
+              <stop offset="100%" stopColor="#0369A1" />
+            </linearGradient>
+          </defs>
+
+          {/* 6 symmetric faceted crystalline snowflake arms */}
+          {SNOWFLAKE_ANGLES.map((angle) => (
+            <g key={angle} transform={`rotate(${angle} 50 50)`}>
+              {/* Outer faceted crystal spear */}
+              <polygon
+                points="50,3 54.8,14 52.6,31 50,36 47.4,31 45.2,14"
+                fill={`url(#${armGradId})`}
+                stroke="#0284C7"
+                strokeWidth="1.25"
+                strokeLinejoin="round"
+              />
+              {/* Bright left crystal bevel facet */}
+              <polygon
+                points="50,4.8 47.2,14.2 48.6,30 50,34"
+                fill="#FFFFFF"
+                opacity="0.82"
+              />
+              {/* Upper frost V-chevron branches */}
+              <path
+                d="M50,15.5 L41.5,11.2 M50,15.5 L58.5,11.2"
+                fill="none"
+                stroke="#0284C7"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M50,15.5 L41.5,11.2 M50,15.5 L58.5,11.2"
+                fill="none"
+                stroke="#F0F9FF"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              {/* Lower frost V-chevron branches */}
+              <path
+                d="M50,24.5 L39.5,19.5 M50,24.5 L60.5,19.5"
+                fill="none"
+                stroke="#0284C7"
+                strokeWidth="2.9"
+                strokeLinecap="round"
+              />
+              <path
+                d="M50,24.5 L39.5,19.5 M50,24.5 L60.5,19.5"
+                fill="none"
+                stroke="#E0F2FE"
+                strokeWidth="1.55"
+                strokeLinecap="round"
+              />
+              {/* Tiny crystal sparkle diamond at branch tip */}
+              <polygon
+                points="50,1.2 51.6,3.4 50,5.6 48.4,3.4"
+                fill="#FFFFFF"
+                opacity="0.95"
+              />
+            </g>
+          ))}
+
+          {/* Inter-arm frosted crystal starburst webbing */}
+          <polygon
+            points="50,25 57.5,37 71.6,37.5 64.5,50 71.6,62.5 57.5,63 50,75 42.5,63 28.4,62.5 35.5,50 28.4,37.5 42.5,37"
+            fill="#E0F2FE"
+            fillOpacity="0.72"
+            stroke="#38BDF8"
+            strokeWidth="1.1"
             strokeLinejoin="round"
           />
-          {/* Cap highlight */}
-          <path
-            d="M11 16 C14 10, 20 8, 25 10"
+
+          {/* Central hexagonal frosted ice crystal medallion */}
+          <polygon
+            points="50,26 70.8,38 70.8,62 50,74 29.2,62 29.2,38"
+            fill={`url(#${coreGradId})`}
+            stroke={`url(#${iceGradId})`}
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {/* Inner icy frost bevel highlight */}
+          <polygon
+            points="50,30 67.3,40 67.3,60 50,70 32.7,60 32.7,40"
             fill="none"
-            stroke="#FCA5A5"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            opacity="0.7"
+            stroke="#FFFFFF"
+            strokeWidth="1.35"
+            strokeOpacity="0.9"
+            strokeLinejoin="round"
           />
-          {/* White fur trim */}
-          <path
-            d="M4 21 C9 17.5, 19 18.5, 25 23.5 C26.2 24.5, 25.5 26.8, 23.6 26.8 C18.5 24, 10.5 23.5, 4.8 24.6 C3.2 24.8, 2.7 22, 4 21 Z"
-            fill="#FFFFFF"
-            stroke="#E5E7EB"
-            strokeWidth="0.8"
-          />
-          {/* Fluffy pom-pom */}
+        </svg>
+
+        {/* Frozen icy calligraphy 学 centered inside the 6-pointed snowflake */}
+        <span
+          className={`relative z-10 font-kai font-bold leading-none text-[#0369A1] -translate-y-[0.5px] ${flakeGlyphClass}`}
+          style={{
+            textShadow:
+              '0 0 4px rgba(255, 255, 255, 0.98), 0 1px 1px rgba(186, 230, 253, 0.95)',
+          }}
+        >
+          学
+        </span>
+      </span>
+    );
+  }
+
+  if (season === 'new-year' || season === 'lunar-new-year') {
+    const isLunar = season === 'lunar-new-year';
+    const maiGlyphClass =
+      size === 'xl'
+        ? 'text-[34px]'
+        : size === 'lg'
+          ? 'text-[20px]'
+          : size === 'md'
+            ? 'text-[15px]'
+            : 'text-[13px]';
+
+    const petalGradId = `xhz-mai-petal-${uid}`;
+    const heartGradId = `xhz-mai-heart-${uid}`;
+
+    return (
+      <span
+        className={`relative inline-flex items-center justify-center shrink-0 overflow-visible select-none ${box} ${className}`}
+      >
+        {/* Pure 5-petal blooming golden mai flower SVG silhouette (NO square box) */}
+        <svg
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_2px_5px_rgba(180,83,9,0.28)]"
+        >
+          <defs>
+            <radialGradient id={petalGradId} cx="50%" cy="62%" r="60%">
+              <stop offset="0%" stopColor="#FFFDF2" />
+              <stop offset="48%" stopColor={isLunar ? '#FEF08A' : '#FEF3C7'} />
+              <stop offset="84%" stopColor={isLunar ? '#F59E0B' : '#FACC15'} />
+              <stop offset="100%" stopColor={isLunar ? '#DC2626' : '#EAB308'} />
+            </radialGradient>
+            <radialGradient id={heartGradId} cx="46%" cy="40%" r="60%">
+              <stop offset="0%" stopColor="#FFFBEB" />
+              <stop offset="68%" stopColor={isLunar ? '#FDE68A' : '#FEF3C7'} />
+              <stop offset="100%" stopColor={isLunar ? '#F59E0B' : '#FACC15'} />
+            </radialGradient>
+          </defs>
+
+          {/* Five lush overlapping rounded golden-ivory petals */}
+          {MAI_PETAL_ANGLES.map((angle) => (
+            <g key={angle} transform={`rotate(${angle} 50 50)`}>
+              <path
+                d="M50,47 C36,41 28,23 35.5,12.5 C41,4.8 59,4.8 64.5,12.5 C72,23 64,41 50,47 Z"
+                fill={`url(#${petalGradId})`}
+                stroke={isLunar ? '#B91C1C' : '#D97706'}
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              {/* Soft ivory-sunlit petal sheen */}
+              <path
+                d="M50,39 C43,32 40,21 44.5,15 C47.5,11.2 52.5,11.2 55.5,15 C60,21 57,32 50,39 Z"
+                fill="#FFFFFF"
+                opacity="0.34"
+              />
+              {/* Delicate golden petal vein */}
+              <path
+                d="M50,42 L50,20"
+                fill="none"
+                stroke={isLunar ? '#DC2626' : '#D97706'}
+                strokeWidth="0.9"
+                strokeLinecap="round"
+                opacity="0.28"
+              />
+            </g>
+          ))}
+
+          {/* Warm golden stamen halo ring */}
           <circle
-            cx="33.5"
-            cy="12.5"
-            r="4.2"
-            fill="#FFFFFF"
-            stroke="#E5E7EB"
-            strokeWidth="0.9"
-          />
-        </svg>
-
-        {/* Tiny holly leaf + red berries on bottom-left corner */}
-        <svg
-          viewBox="0 0 28 28"
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[16%] -left-[16%] w-[46%] h-[46%] overflow-visible drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]"
-        >
-          <path
-            d="M13 15 C8 11, 3 13, 3 17 C6 17, 7 20, 11 19 Z"
-            fill="#15803D"
-            stroke="#14532D"
-            strokeWidth="0.9"
-          />
-          <path
-            d="M14 16 C16 10, 21 10, 23 14 C20 15, 20 19, 16 20 Z"
-            fill="#16A34A"
-            stroke="#14532D"
-            strokeWidth="0.9"
-          />
-          <circle cx="12.5" cy="17.2" r="2.3" fill="#EF4444" />
-          <circle cx="15.8" cy="18.6" r="2.1" fill="#DC2626" />
-          <circle cx="12" cy="16.5" r="0.6" fill="#FEE2E2" />
-        </svg>
-      </span>
-    );
-  }
-
-  if (season === 'new-year') {
-    return (
-      <span
-        className={`relative inline-flex items-center justify-center shrink-0 overflow-visible select-none ${box} ${className}`}
-      >
-        {/* Royal midnight-gold & crimson seal */}
-        <span
-          className={`relative flex h-full w-full items-center justify-center ${radius} bg-gradient-to-br from-[#1E1B4B] via-[#3B0F30] to-[#881337] ring-2 ring-[#F59E0B]/85 shadow-md shadow-[#F59E0B]/25`}
-        >
-          {/* Inner gold hairline */}
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-[2px] ${radius} border border-[#FDE68A]/35`}
-          />
-          <span
-            className={`font-kai font-bold leading-none text-[#FEF3C7] drop-shadow-[0_1px_3px_rgba(245,158,11,0.55)] ${glyph}`}
-          >
-            学
-          </span>
-        </span>
-
-        {/* Golden starburst fireworks crown on top */}
-        <svg
-          viewBox="0 0 48 24"
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-[34%] left-1/2 -translate-x-1/2 w-[96%] h-[50%] overflow-visible drop-shadow-[0_1px_2px_rgba(245,158,11,0.5)]"
-        >
-          {/* Central starburst */}
-          <g stroke="#FBBF24" strokeLinecap="round" strokeWidth="1.5">
-            <line x1="24" y1="3" x2="24" y2="11" />
-            <line x1="17" y1="6" x2="21.5" y2="12" />
-            <line x1="31" y1="6" x2="26.5" y2="12" />
-            <line x1="14" y1="12" x2="19.5" y2="14" />
-            <line x1="34" y1="12" x2="28.5" y2="14" />
-          </g>
-          <circle cx="24" cy="13" r="2.2" fill="#FEF3C7" />
-          {/* Side firework dots */}
-          <circle cx="11" cy="9" r="1.4" fill="#FDE68A" />
-          <circle cx="37" cy="9" r="1.4" fill="#FDE68A" />
-          <circle cx="17" cy="4.5" r="1.1" fill="#F59E0B" />
-          <circle cx="31" cy="4.5" r="1.1" fill="#F59E0B" />
-          {/* Crown arc */}
-          <path
-            d="M12 18 Q24 13.5 36 18"
-            fill="none"
-            stroke="#F59E0B"
+            cx="50"
+            cy="50"
+            r="23.5"
+            fill={`url(#${heartGradId})`}
+            stroke={isLunar ? '#DC2626' : '#D97706'}
             strokeWidth="1.4"
-            strokeLinecap="round"
+            strokeOpacity="0.72"
           />
+
+          {/* Delicate radiating golden/vermilion stamen dots around the heart */}
+          {MAI_STAMEN_ANGLES.map((angle) => (
+            <g key={angle} transform={`rotate(${angle} 50 50)`}>
+              <line
+                x1="50"
+                y1="30"
+                x2="50"
+                y2="24.5"
+                stroke={isLunar ? '#B91C1C' : '#D97706'}
+                strokeWidth="1.15"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              <circle
+                cx="50"
+                cy="23.2"
+                r="1.9"
+                fill={isLunar ? '#EF4444' : '#F59E0B'}
+                stroke="#FFFBEB"
+                strokeWidth="0.55"
+              />
+            </g>
+          ))}
         </svg>
 
-        {/* Subtle corner sparkle stars */}
-        <svg
-          viewBox="0 0 18 18"
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[14%] -right-[14%] w-[36%] h-[36%] overflow-visible"
-        >
-          <path
-            d="M9 1 L10.8 7.2 L17 9 L10.8 10.8 L9 17 L7.2 10.8 L1 9 L7.2 7.2 Z"
-            fill="#FDE68A"
-            stroke="#D97706"
-            strokeWidth="0.6"
-          />
-        </svg>
-      </span>
-    );
-  }
-
-  if (season === 'lunar-new-year') {
-    return (
-      <span
-        className={`relative inline-flex items-center justify-center shrink-0 overflow-visible select-none ${box} ${className}`}
-      >
-        {/* Imperial red lantern-accented seal */}
+        {/* Crisp calligraphy 学 in the heart of the golden mai blossom */}
         <span
-          className={`relative flex h-full w-full items-center justify-center ${radius} bg-gradient-to-br from-[#DC2626] via-[#B91C1C] to-[#7F1D1D] ring-2 ring-[#FBBF24]/90 shadow-md shadow-[#B91C1C]/30`}
+          className={`relative z-10 font-kai font-bold leading-none -translate-y-[0.5px] ${
+            isLunar ? 'text-[#991B1B]' : 'text-[#A62B1F]'
+          } ${maiGlyphClass}`}
+          style={{
+            textShadow: '0 0 4px rgba(255, 251, 235, 0.95)',
+          }}
         >
-          {/* Auspicious gold corner trim */}
-          <svg
-            viewBox="0 0 36 36"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <path
-              d="M4 11 V5.5 Q5.5 4 11 4"
-              fill="none"
-              stroke="#FDE68A"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              opacity="0.85"
-            />
-            <path
-              d="M32 25 V30.5 Q30.5 32 25 32"
-              fill="none"
-              stroke="#FDE68A"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              opacity="0.85"
-            />
-          </svg>
-          <span
-            className={`font-kai font-bold leading-none text-[#FEF9C3] drop-shadow-[0_1px_2px_rgba(127,29,29,0.6)] ${glyph}`}
-          >
-            学
-          </span>
+          学
         </span>
-
-        {/* Delicate pink peach blossom on top-right corner */}
-        <svg
-          viewBox="0 0 28 28"
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-[20%] -right-[20%] w-[52%] h-[52%] overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.22)]"
-        >
-          <g fill="#FBCFE8" stroke="#EC4899" strokeWidth="0.7">
-            <circle cx="14" cy="7.5" r="4.1" />
-            <circle cx="20.2" cy="12" r="4.1" />
-            <circle cx="17.8" cy="19.2" r="4.1" />
-            <circle cx="10.2" cy="19.2" r="4.1" />
-            <circle cx="7.8" cy="12" r="4.1" />
-          </g>
-          <circle cx="14" cy="14" r="2.6" fill="#FDE047" />
-          <circle cx="13.2" cy="13.2" r="0.7" fill="#DC2626" />
-          <circle cx="15" cy="14.5" r="0.6" fill="#DC2626" />
-        </svg>
-
-        {/* Tiny hanging gold tassel at bottom */}
-        <svg
-          viewBox="0 0 20 20"
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[30%] left-1/2 -translate-x-1/2 w-[38%] h-[36%] overflow-visible"
-        >
-          <rect x="8.5" y="0" width="3" height="3.5" rx="1" fill="#F59E0B" />
-          <circle cx="10" cy="5.2" r="2.1" fill="#FBBF24" stroke="#B45309" strokeWidth="0.7" />
-          <path
-            d="M8.4 7 L7 16 M10 7.2 L10 17.5 M11.6 7 L13 16"
-            stroke="#FBBF24"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-        </svg>
       </span>
     );
   }

@@ -343,6 +343,7 @@ export type PageTransitionId =
 export type IntroAnimationId =
   | 'calligraphy'
   | 'ink-wash'
+  | 'ink-rain'
   | 'modern'
   | 'scroll'
   | 'christmas'

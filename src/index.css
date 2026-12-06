@@ -405,7 +405,6 @@ html[data-theme="custom"][data-custom-dark="true"] {
 html[data-theme-mode="dark"],
 html[data-theme="slate-dark"],
 html[data-theme="midnight-ink"],
-html[data-theme="new-year"],
 html[data-theme="custom"][data-custom-dark="true"] {
   color-scheme: dark;
   background-color: var(--xh-bg);
@@ -415,7 +414,6 @@ html[data-theme="custom"][data-custom-dark="true"] {
 html[data-theme-mode="dark"] body,
 html[data-theme="slate-dark"] body,
 html[data-theme="midnight-ink"] body,
-html[data-theme="new-year"] body,
 html[data-theme="custom"][data-custom-dark="true"] body {
   background-color: var(--xh-bg);
   color: var(--xh-text-primary);
@@ -2239,27 +2237,27 @@ html[data-theme-mode="dark"] .xhz-brush-veil-backward {
 
 .xhz-ink-drop-fall {
   will-change: transform, opacity;
-  animation: xhz-ink-drop-fall 440ms cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
+  animation: xhz-ink-drop-fall 720ms cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
 }
 
 .xhz-ink-impact-splash {
   will-change: transform, opacity;
-  animation: xhz-ink-impact-splash 620ms cubic-bezier(0.16, 1, 0.3, 1) 420ms both;
+  animation: xhz-ink-impact-splash 900ms cubic-bezier(0.16, 1, 0.3, 1) 680ms both;
 }
 
 .xhz-ink-impact-ring {
   will-change: transform, opacity;
-  animation: xhz-ink-impact-ring 950ms cubic-bezier(0.16, 1, 0.3, 1) 430ms both;
+  animation: xhz-ink-impact-ring 1400ms cubic-bezier(0.16, 1, 0.3, 1) 700ms both;
 }
 
 .xhz-ink-painting-reveal {
   will-change: clip-path, transform, opacity;
-  animation: xhz-ink-painting-reveal 1100ms cubic-bezier(0.22, 1, 0.36, 1) 430ms both;
+  animation: xhz-ink-painting-reveal 1850ms cubic-bezier(0.22, 1, 0.36, 1) 720ms both;
 }
 
 .xhz-ink-logo-emerge {
   will-change: transform, opacity;
-  animation: xhz-ink-logo-emerge 620ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+  animation: xhz-ink-logo-emerge 900ms cubic-bezier(0.22, 1, 0.36, 1) 1950ms both;
 }
 
 /* --- Disable transitions cleanly when user selects "none" or prefers-reduced-motion --- */
@@ -2379,99 +2377,112 @@ html[data-transition="none"] .xhz-card-lift:active {
 }
 
 /* =========================================================
-   Seasonal Theme 1: Giáng sinh (christmas) — Frosted Pine & Crimson
+   Seasonal Theme 1: Giáng sinh (christmas) — Frosted Winter Wonderland
    ========================================================= */
 html[data-theme="christmas"],
 html[data-theme="christmas"] body {
   --app-accent: #B91C1C;
-  background-color: #F2F7F4;
+  background-color: #EEF6FC;
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(21, 128, 61, 0.08), transparent 42%),
-    radial-gradient(circle at 88% 4%, rgba(185, 28, 28, 0.07), transparent 40%),
-    radial-gradient(circle at 50% 100%, rgba(217, 119, 6, 0.05), transparent 46%);
+    radial-gradient(circle at 12% 0%, rgba(125, 211, 252, 0.16), transparent 44%),
+    radial-gradient(circle at 88% 4%, rgba(185, 28, 28, 0.08), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(21, 128, 61, 0.07), transparent 46%);
   background-attachment: fixed;
-  color: #15251D;
+  color: #132232;
 }
 html[data-theme="christmas"] .bg-\[\#FAF8F5\] {
-  background-color: #F2F7F4;
+  background-color: #EEF6FC;
 }
-html[data-theme="christmas"] > body .min-h-screen.bg-\[\#FAF8F5\] {
+html[data-theme="christmas"] > body .min-h-screen.bg-\[\#FAF8F5\],
+html[data-theme="christmas"] .min-h-screen.bg-\[\#FAF8F5\] {
   background-color: transparent;
 }
 html[data-theme="christmas"] .bg-\[\#FAF8F5\]\/95 {
-  background-color: rgba(242, 247, 244, 0.95);
+  background-color: rgba(238, 246, 252, 0.94);
 }
 html[data-theme="christmas"] .bg-\[\#FAF8F5\]\/85,
 html[data-theme="christmas"] .bg-\[\#FAF8F5\]\/80 {
-  background-color: rgba(242, 247, 244, 0.88);
+  background-color: rgba(238, 246, 252, 0.86);
 }
 html[data-theme="christmas"] .bg-white {
-  background-color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.90);
 }
 html[data-theme="christmas"] .bg-white\/95,
 html[data-theme="christmas"] .bg-white\/90 {
-  background-color: rgba(249, 252, 250, 0.96);
+  background-color: rgba(255, 255, 255, 0.92);
 }
 html[data-theme="christmas"] .bg-white\/85,
 html[data-theme="christmas"] .bg-white\/80,
 html[data-theme="christmas"] .bg-white\/70 {
-  background-color: rgba(249, 252, 250, 0.82);
+  background-color: rgba(255, 255, 255, 0.80);
 }
 html[data-theme="christmas"] .bg-\[\#F5F1EB\],
 html[data-theme="christmas"] .bg-\[\#F5F2EC\],
 html[data-theme="christmas"] .bg-\[\#F0ECE6\] {
-  background-color: #E5F0EA;
+  background-color: #E2F0FA;
 }
 html[data-theme="christmas"] .border-\[\#E7E2DA\],
 html[data-theme="christmas"] .border-\[\#EDE8E0\],
 html[data-theme="christmas"] .border-\[\#F0ECE6\],
-html[data-theme="christmas"] .border-\[\#E7E5E4\] {
-  border-color: #CBE0D3;
+html[data-theme="christmas"] .border-\[\#E7E5E4\],
+html[data-theme="christmas"] .border-stone-200,
+html[data-theme="christmas"] .border-stone-200\/80 {
+  border-color: #C7DFF0;
 }
-/* Bespoke Festive Header, Icy-Mint Nav Track & Evergreen-Crimson Pill */
+/* Bespoke Frosted Header, Ice-Sky Nav Track & Icy Blue-Crimson Active Pill */
 html[data-theme="christmas"] header.sticky {
-  background-color: rgba(250, 253, 251, 0.94);
-  border-bottom-color: #CBE0D3;
-  background-image: linear-gradient(90deg, #B91C1C 0%, #15803D 34%, #D97706 66%, #B91C1C 100%);
+  background-color: rgba(246, 251, 255, 0.90);
+  border-bottom-color: #C7DFF0;
+  background-image: linear-gradient(90deg, #B91C1C 0%, #38BDF8 34%, #15803D 68%, #B91C1C 100%);
   background-size: 100% 2.5px;
   background-position: top left;
   background-repeat: no-repeat;
-  box-shadow: 0 2px 12px -4px rgba(21, 128, 61, 0.10);
+  box-shadow: 0 2px 14px -4px rgba(14, 116, 144, 0.12);
 }
 html[data-theme="christmas"] nav.bg-\[\#F5F1EB\] {
-  background-color: #E5F0EA;
-  border-color: #CBE0D3;
+  background-color: rgba(224, 240, 251, 0.84);
+  border-color: #C7DFF0;
 }
 html[data-theme="christmas"] header nav > span.bg-white.rounded-lg {
   background-color: #FFFFFF;
-  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.14), inset 0 -2px 0 #15803D;
-  --tw-ring-color: rgba(21, 128, 61, 0.28);
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.22), inset 0 -2px 0 #B91C1C;
+  --tw-ring-color: rgba(56, 189, 248, 0.42);
 }
 html[data-theme="christmas"] nav.fixed.bottom-0 {
-  background-color: rgba(250, 253, 251, 0.96);
-  border-top-color: #CBE0D3;
+  background-color: rgba(246, 251, 255, 0.94);
+  border-top-color: #C7DFF0;
 }
-/* Bespoke Frosted Snow Cards with Festive Crimson-Evergreen-Gold Top Ribbon */
+/* Bespoke Frosted Snow Cards with Icy Snow-Ribbon Top Trim */
 html[data-theme="christmas"] .bg-white.rounded-2xl,
 html[data-theme="christmas"] .bg-white.rounded-3xl {
-  background-color: rgba(255, 255, 255, 0.92);
-  border-color: #CBE0D3;
-  background-image: linear-gradient(90deg, #B91C1C 0%, #15803D 50%, #D97706 100%);
+  background-color: rgba(255, 255, 255, 0.86);
+  border-color: #C7DFF0;
+  background-image: linear-gradient(90deg, rgba(185, 28, 28, 0.78) 0%, rgba(125, 211, 252, 0.92) 38%, rgba(255, 255, 255, 0.95) 52%, rgba(21, 128, 61, 0.75) 100%);
   background-size: calc(100% - 28px) 2.5px;
   background-position: top center;
   background-repeat: no-repeat;
-  box-shadow: 0 4px 16px -6px rgba(21, 128, 61, 0.11), 0 1px 3px rgba(185, 28, 28, 0.06);
+  box-shadow: 0 4px 18px -6px rgba(14, 116, 144, 0.13), 0 1px 3px rgba(185, 28, 28, 0.06);
 }
-/* Progress Bars — Frosted Mint Track & Crimson-Pine Fill */
+html[data-theme="christmas"] .bg-white.border,
+html[data-theme="christmas"] .bg-white\/95.border,
+html[data-theme="christmas"] .bg-white\/90.border {
+  box-shadow: 0 2px 12px -4px rgba(14, 116, 144, 0.10), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+/* Progress Bars — Ice-Frost Track & Crimson-Pine-Ice Fill */
 html[data-theme="christmas"] .rounded-full.overflow-hidden.bg-\[\#E7E2DA\],
 html[data-theme="christmas"] .rounded-full.overflow-hidden.bg-\[\#F5F1EB\] {
-  background-color: #DCECE2;
+  background-color: #D7EAF7;
 }
 html[data-theme="christmas"] .rounded-full.overflow-hidden > .bg-\[\#C83E37\] {
-  background-image: linear-gradient(90deg, #B91C1C 0%, #15803D 100%);
+  background-image: linear-gradient(90deg, #B91C1C 0%, #0284C7 55%, #15803D 100%);
 }
 html[data-theme="christmas"] .text-\[\#1C1917\] {
-  color: #15251D;
+  color: #132232;
+}
+html[data-theme="christmas"] .text-stone-600,
+html[data-theme="christmas"] .text-stone-500,
+html[data-theme="christmas"] .text-\[\#57534E\] {
+  color: #466078;
 }
 html[data-theme="christmas"] .bg-\[\#C83E37\] {
   background-color: #B91C1C;
@@ -2487,93 +2498,162 @@ html[data-theme="christmas"] .hover\:text-\[\#C83E37\]:hover {
 html[data-theme="christmas"] .border-\[\#C83E37\] {
   border-color: #B91C1C;
 }
+html[data-theme="christmas"] ::-webkit-scrollbar-track {
+  background: #E2F0FA;
+}
+html[data-theme="christmas"] ::-webkit-scrollbar-thumb {
+  background: #A9CDE8;
+}
+html[data-theme="christmas"] ::-webkit-scrollbar-thumb:hover {
+  background: #7EB5DD;
+}
 
 /* =========================================================
-   Seasonal Theme 2: Tết Dương lịch (new-year) — Midnight Indigo & Champagne Gold
+   Seasonal Theme 2: Tết Dương lịch (new-year) — Warm Luminous Golden Spring
    ========================================================= */
-html[data-theme="new-year"] {
-  --app-accent: #EAB308;
-  --xh-bg: #0A0F24;
-  --xh-bg-soft: #101734;
-  --xh-surface: #141D3D;
-  --xh-surface-soft: #1B2750;
-  --xh-surface-elevated: #243366;
-  --xh-hover: #2C3E78;
-  --xh-border: rgba(250, 204, 21, 0.24);
-  --xh-border-strong: rgba(250, 204, 21, 0.42);
-  --xh-text-primary: #FEFCE8;
-  --xh-text-secondary: #E2E8F0;
-  --xh-text-muted: #A5B4CC;
-  --xh-text-faint: #7E8FA8;
-  --xh-scroll-track: #0C122A;
-  --xh-scroll-thumb: rgba(250, 204, 21, 0.30);
-  --xh-scroll-thumb-hover: rgba(250, 204, 21, 0.50);
-}
 html[data-theme="new-year"],
 html[data-theme="new-year"] body {
+  --app-accent: #C83E37;
+  background-color: #FDF6E7;
   background-image:
-    radial-gradient(circle at 16% 6%, rgba(250, 204, 21, 0.10), transparent 36%),
-    radial-gradient(circle at 84% 8%, rgba(244, 63, 94, 0.09), transparent 38%),
-    radial-gradient(circle at 50% 100%, rgba(56, 189, 248, 0.07), transparent 45%);
+    radial-gradient(circle at 86% 6%, rgba(245, 158, 11, 0.14), transparent 44%),
+    radial-gradient(circle at 14% 8%, rgba(200, 62, 55, 0.08), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(234, 179, 8, 0.10), transparent 48%);
   background-attachment: fixed;
+  color: #2B1F14;
 }
-html[data-theme="new-year"] > body .min-h-screen.bg-\[\#FAF8F5\] {
+html[data-theme="new-year"] .bg-\[\#FAF8F5\] {
+  background-color: #FDF6E7;
+}
+html[data-theme="new-year"] > body .min-h-screen.bg-\[\#FAF8F5\],
+html[data-theme="new-year"] .min-h-screen.bg-\[\#FAF8F5\] {
   background-color: transparent;
 }
-/* Bespoke Royal Midnight Header, Deep Sapphire Nav & Champagne-Gold Gleam Pill */
+html[data-theme="new-year"] .bg-\[\#FAF8F5\]\/95 {
+  background-color: rgba(253, 246, 231, 0.94);
+}
+html[data-theme="new-year"] .bg-\[\#FAF8F5\]\/85,
+html[data-theme="new-year"] .bg-\[\#FAF8F5\]\/80 {
+  background-color: rgba(253, 246, 231, 0.86);
+}
+html[data-theme="new-year"] .bg-white {
+  background-color: rgba(255, 252, 244, 0.91);
+}
+html[data-theme="new-year"] .bg-white\/95,
+html[data-theme="new-year"] .bg-white\/90 {
+  background-color: rgba(255, 252, 244, 0.93);
+}
+html[data-theme="new-year"] .bg-white\/85,
+html[data-theme="new-year"] .bg-white\/80,
+html[data-theme="new-year"] .bg-white\/70 {
+  background-color: rgba(255, 252, 244, 0.82);
+}
+html[data-theme="new-year"] .bg-\[\#F5F1EB\],
+html[data-theme="new-year"] .bg-\[\#F5F2EC\],
+html[data-theme="new-year"] .bg-\[\#F0ECE6\] {
+  background-color: #F7EBCE;
+}
+html[data-theme="new-year"] .border-\[\#E7E2DA\],
+html[data-theme="new-year"] .border-\[\#EDE8E0\],
+html[data-theme="new-year"] .border-\[\#F0ECE6\],
+html[data-theme="new-year"] .border-\[\#E7E5E4\],
+html[data-theme="new-year"] .border-stone-200,
+html[data-theme="new-year"] .border-stone-200\/80 {
+  border-color: #EAD4A6;
+}
+/* Bespoke Golden-Spring Header, Apricot-Cream Nav & Glowing Gold-Rimmed Active Pill */
 html[data-theme="new-year"] header.sticky {
-  background-color: rgba(10, 15, 36, 0.94);
-  border-bottom-color: rgba(250, 204, 21, 0.32);
-  box-shadow: 0 2px 18px -4px rgba(250, 204, 21, 0.14);
+  background-color: rgba(255, 250, 238, 0.90);
+  border-bottom-color: #EAD4A6;
+  background-image: linear-gradient(90deg, #C83E37 0%, #EAB308 50%, #C83E37 100%);
+  background-size: 100% 2.5px;
+  background-position: top left;
+  background-repeat: no-repeat;
+  box-shadow: 0 2px 14px -4px rgba(180, 115, 20, 0.14);
 }
 html[data-theme="new-year"] nav.bg-\[\#F5F1EB\] {
-  background-color: #111A38;
-  border-color: rgba(250, 204, 21, 0.24);
+  background-color: rgba(247, 235, 206, 0.82);
+  border-color: #EAD4A6;
 }
 html[data-theme="new-year"] header nav > span.bg-white.rounded-lg {
-  background-color: #1F2E5E;
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.18), inset 0 -2px 0 #FACC15;
-  --tw-ring-color: rgba(250, 204, 21, 0.42);
+  background-color: #FFFCF4;
+  box-shadow: 0 2px 10px rgba(234, 179, 8, 0.28), inset 0 -2px 0 #D97706;
+  --tw-ring-color: rgba(234, 179, 8, 0.56);
 }
 html[data-theme="new-year"] nav.fixed.bottom-0 {
-  background-color: rgba(10, 15, 36, 0.96);
-  border-top-color: rgba(250, 204, 21, 0.28);
+  background-color: rgba(255, 250, 238, 0.94);
+  border-top-color: #EAD4A6;
 }
-/* Bespoke Deep Sapphire Cards with Golden Starlight Top Hairline & Corner Glints */
+/* Bespoke Warm Cream-Ivory Cards with Subtle Golden-Vermilion Corner Filigree Brackets */
 html[data-theme="new-year"] .bg-white.rounded-2xl,
 html[data-theme="new-year"] .bg-white.rounded-3xl {
-  background-color: rgba(20, 29, 61, 0.92);
-  border-color: rgba(250, 204, 21, 0.25);
+  background-color: rgba(255, 252, 244, 0.87);
+  border-color: #EAD4A6;
   background-image:
-    linear-gradient(90deg, transparent 4%, rgba(250, 204, 21, 0.52) 50%, transparent 96%),
-    radial-gradient(circle at 12px 12px, rgba(254, 240, 138, 0.48) 0, rgba(254, 240, 138, 0.48) 1.25px, transparent 2px),
-    radial-gradient(circle at calc(100% - 12px) 12px, rgba(254, 240, 138, 0.48) 0, rgba(254, 240, 138, 0.48) 1.25px, transparent 2px);
-  background-size: 100% 2px, 100% 100%, 100% 100%;
-  background-position: top left, top left, top left;
+    linear-gradient(rgba(217, 119, 6, 0.42), rgba(217, 119, 6, 0.42)),
+    linear-gradient(rgba(200, 62, 55, 0.34), rgba(200, 62, 55, 0.34)),
+    linear-gradient(rgba(217, 119, 6, 0.42), rgba(217, 119, 6, 0.42)),
+    linear-gradient(rgba(200, 62, 55, 0.34), rgba(200, 62, 55, 0.34)),
+    linear-gradient(rgba(217, 119, 6, 0.42), rgba(217, 119, 6, 0.42)),
+    linear-gradient(rgba(200, 62, 55, 0.34), rgba(200, 62, 55, 0.34)),
+    linear-gradient(rgba(217, 119, 6, 0.42), rgba(217, 119, 6, 0.42)),
+    linear-gradient(rgba(200, 62, 55, 0.34), rgba(200, 62, 55, 0.34));
+  background-size:
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px;
+  background-position:
+    top 6px left 6px, top 6px left 6px,
+    top 6px right 6px, top 6px right 6px,
+    bottom 6px left 6px, bottom 6px left 6px,
+    bottom 6px right 6px, bottom 6px right 6px;
   background-repeat: no-repeat;
-  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(250, 204, 21, 0.06);
+  box-shadow: 0 4px 16px -6px rgba(180, 115, 20, 0.13), 0 1px 3px rgba(200, 62, 55, 0.06);
 }
-/* Progress Bars — Midnight Sapphire Track & Crimson-Champagne Gold Fill */
+html[data-theme="new-year"] .bg-white.border,
+html[data-theme="new-year"] .bg-white\/95.border,
+html[data-theme="new-year"] .bg-white\/90.border {
+  box-shadow: 0 2px 12px -4px rgba(180, 115, 20, 0.10), 0 1px 3px rgba(43, 31, 20, 0.04);
+}
+/* Progress Bars — Warm Apricot Track & Crimson-Gold Fill */
 html[data-theme="new-year"] .rounded-full.overflow-hidden.bg-\[\#E7E2DA\],
 html[data-theme="new-year"] .rounded-full.overflow-hidden.bg-\[\#F5F1EB\] {
-  background-color: #1B2750;
+  background-color: #F3E2BA;
 }
 html[data-theme="new-year"] .rounded-full.overflow-hidden > .bg-\[\#C83E37\] {
-  background-image: linear-gradient(90deg, #DC2626 0%, #FACC15 100%);
+  background-image: linear-gradient(90deg, #C83E37 0%, #EAB308 100%);
+}
+html[data-theme="new-year"] .text-\[\#1C1917\] {
+  color: #2B1F14;
+}
+html[data-theme="new-year"] .text-stone-600,
+html[data-theme="new-year"] .text-stone-500,
+html[data-theme="new-year"] .text-\[\#57534E\] {
+  color: #6B5138;
 }
 html[data-theme="new-year"] .bg-\[\#C83E37\] {
-  background-color: #DC2626;
+  background-color: #C83E37;
 }
 html[data-theme="new-year"] .hover\:bg-\[\#A9322C\]:hover,
 html[data-theme="new-year"] .group:hover .group-hover\:bg-\[\#A9322C\] {
-  background-color: #B91C1C;
+  background-color: #A9322C;
 }
 html[data-theme="new-year"] .text-\[\#C83E37\],
 html[data-theme="new-year"] .hover\:text-\[\#C83E37\]:hover {
-  color: #FACC15;
+  color: #C83E37;
 }
 html[data-theme="new-year"] .border-\[\#C83E37\] {
-  border-color: #FACC15;
+  border-color: #C83E37;
+}
+html[data-theme="new-year"] ::-webkit-scrollbar-track {
+  background: #F6E9C8;
+}
+html[data-theme="new-year"] ::-webkit-scrollbar-thumb {
+  background: #DFC082;
+}
+html[data-theme="new-year"] ::-webkit-scrollbar-thumb:hover {
+  background: #C9A154;
 }
 
 /* =========================================================
@@ -2593,22 +2673,23 @@ html[data-theme="lunar-new-year"] body {
 html[data-theme="lunar-new-year"] .bg-\[\#FAF8F5\] {
   background-color: #FDF5F0;
 }
-html[data-theme="lunar-new-year"] > body .min-h-screen.bg-\[\#FAF8F5\] {
+html[data-theme="lunar-new-year"] > body .min-h-screen.bg-\[\#FAF8F5\],
+html[data-theme="lunar-new-year"] .min-h-screen.bg-\[\#FAF8F5\] {
   background-color: transparent;
 }
 html[data-theme="lunar-new-year"] .bg-\[\#FAF8F5\]\/95 {
-  background-color: rgba(253, 245, 240, 0.95);
+  background-color: rgba(253, 245, 240, 0.94);
 }
 html[data-theme="lunar-new-year"] .bg-\[\#FAF8F5\]\/85,
 html[data-theme="lunar-new-year"] .bg-\[\#FAF8F5\]\/80 {
-  background-color: rgba(253, 245, 240, 0.88);
+  background-color: rgba(253, 245, 240, 0.86);
 }
 html[data-theme="lunar-new-year"] .bg-white {
-  background-color: #FFFDF9;
+  background-color: rgba(255, 253, 249, 0.91);
 }
 html[data-theme="lunar-new-year"] .bg-white\/95,
 html[data-theme="lunar-new-year"] .bg-white\/90 {
-  background-color: rgba(255, 253, 249, 0.96);
+  background-color: rgba(255, 253, 249, 0.93);
 }
 html[data-theme="lunar-new-year"] .bg-white\/85,
 html[data-theme="lunar-new-year"] .bg-white\/80,
@@ -2623,12 +2704,14 @@ html[data-theme="lunar-new-year"] .bg-\[\#F0ECE6\] {
 html[data-theme="lunar-new-year"] .border-\[\#E7E2DA\],
 html[data-theme="lunar-new-year"] .border-\[\#EDE8E0\],
 html[data-theme="lunar-new-year"] .border-\[\#F0ECE6\],
-html[data-theme="lunar-new-year"] .border-\[\#E7E5E4\] {
+html[data-theme="lunar-new-year"] .border-\[\#E7E5E4\],
+html[data-theme="lunar-new-year"] .border-stone-200,
+html[data-theme="lunar-new-year"] .border-stone-200\/80 {
   border-color: #F0D7C5;
 }
 /* Bespoke Auspicious Silk Header, Peach-Silk Nav & Imperial Crimson-Gold Pill */
 html[data-theme="lunar-new-year"] header.sticky {
-  background-color: rgba(255, 251, 245, 0.94);
+  background-color: rgba(255, 251, 245, 0.90);
   border-bottom-color: rgba(200, 30, 30, 0.28);
   background-image: linear-gradient(90deg, #C81E1E 0%, #D97706 50%, #C81E1E 100%);
   background-size: 100% 2px;
@@ -2637,7 +2720,7 @@ html[data-theme="lunar-new-year"] header.sticky {
   box-shadow: 0 2px 12px -4px rgba(200, 30, 30, 0.10);
 }
 html[data-theme="lunar-new-year"] nav.bg-\[\#F5F1EB\] {
-  background-color: #F7E8DE;
+  background-color: rgba(247, 232, 222, 0.84);
   border-color: rgba(217, 119, 6, 0.30);
 }
 html[data-theme="lunar-new-year"] header nav > span.bg-white.rounded-lg {
@@ -2646,13 +2729,13 @@ html[data-theme="lunar-new-year"] header nav > span.bg-white.rounded-lg {
   --tw-ring-color: rgba(217, 119, 6, 0.42);
 }
 html[data-theme="lunar-new-year"] nav.fixed.bottom-0 {
-  background-color: rgba(255, 251, 245, 0.96);
+  background-color: rgba(255, 251, 245, 0.94);
   border-top-color: rgba(200, 30, 30, 0.24);
 }
 /* Bespoke Silk-Ivory Cards with Imperial Crimson-Gold 4-Corner Auspicious Brackets */
 html[data-theme="lunar-new-year"] .bg-white.rounded-2xl,
 html[data-theme="lunar-new-year"] .bg-white.rounded-3xl {
-  background-color: rgba(255, 252, 245, 0.94);
+  background-color: rgba(255, 252, 245, 0.88);
   border-color: rgba(217, 119, 6, 0.32);
   background-image:
     linear-gradient(rgba(200, 30, 30, 0.35), rgba(200, 30, 30, 0.35)),
@@ -2837,29 +2920,432 @@ html[data-theme="lunar-new-year"] .border-\[\#C83E37\] {
   animation: xhz-blossom-drift var(--petal-dur, 13s) linear var(--petal-delay, 0s) infinite;
 }
 
+/* =========================================================
+   4-Second Cinematic Intro Keyframes
+   (Christmas Winter, Spring New Year, Monochrome Ink Rain)
+   ========================================================= */
+
+/* --- Christmas 4s Cinematic Intro --- */
+@keyframes xhz-xmas-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.85);
+  }
+  52% {
+    transform: translate3d(var(--snow-drift, 24px), 50vh, 0) rotate(170deg);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--snow-drift, 24px) * -0.45), 108vh, 0) rotate(340deg);
+  }
+}
+
+@keyframes xhz-xmas-hero-flake {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -46vh, 0) scale(0.24) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.24) rotate(24deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.26) rotate(420deg);
+  }
+  56% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.56) rotate(540deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.06) rotate(540deg);
+  }
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.99) rotate(540deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(540deg);
+  }
+}
+
+@keyframes xhz-xmas-frozen-char {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+    filter: blur(5px) brightness(1.35);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03);
+    filter: blur(0px) brightness(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px) brightness(1);
+  }
+}
+
+@keyframes xhz-xmas-ice-glint {
+  0% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(180%, 0, 0) skewX(-22deg);
+  }
+}
+
+@keyframes xhz-xmas-title {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.xhz-xmas-snow-fall {
+  will-change: transform, opacity;
+  animation: xhz-xmas-snow-fall var(--snow-dur, 5.5s) linear var(--snow-delay, 0s) infinite;
+}
+
+.xhz-xmas-hero-flake {
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: xhz-xmas-hero-flake 2700ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+.xhz-xmas-frozen-char {
+  will-change: transform, opacity, filter;
+  animation: xhz-xmas-frozen-char 750ms ease-out 2250ms both;
+}
+
+.xhz-xmas-ice-glint {
+  will-change: transform, opacity;
+  animation: xhz-xmas-ice-glint 1300ms ease-in-out 2450ms both;
+}
+
+.xhz-xmas-title {
+  will-change: transform, opacity;
+  animation: xhz-xmas-title 650ms cubic-bezier(0.22, 1, 0.36, 1) 2650ms both;
+}
+
+/* --- Spring New Year 4s Cinematic Intro (new-year & lunar-new-year) --- */
+@keyframes xhz-spring-branch-sway {
+  0%, 100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes xhz-spring-lantern-swing {
+  0%, 100% {
+    transform: rotate(-4.8deg);
+  }
+  50% {
+    transform: rotate(4.8deg);
+  }
+}
+
+@keyframes xhz-spring-petal-diagonal {
+  0% {
+    opacity: 0;
+    transform: translate3d(14vw, -12vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: var(--petal-opacity, 0.88);
+  }
+  52% {
+    transform: translate3d(-16vw, 48vh, 0) rotate(175deg);
+  }
+  88% {
+    opacity: var(--petal-opacity, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-44vw, 108vh, 0) rotate(340deg);
+  }
+}
+
+@keyframes xhz-spring-hero-flower {
+  0% {
+    opacity: 0;
+    transform: translate3d(36vw, -28vh, 0) scale(0.24) rotate(-52deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.24) rotate(-14deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.08) rotate(8deg);
+  }
+  76% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.02) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes xhz-spring-petal-unfurl {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes xhz-spring-char-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+    filter: blur(3px);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.04);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes xhz-spring-title {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.xhz-spring-branch-sway {
+  transform-origin: top right;
+  will-change: transform;
+  animation: xhz-spring-branch-sway 3.2s ease-in-out infinite;
+}
+
+.xhz-spring-lantern-swing {
+  transform-origin: top center;
+  will-change: transform;
+  animation: xhz-spring-lantern-swing 2.6s ease-in-out var(--swing-delay, 0s) infinite;
+}
+
+.xhz-spring-petal-diagonal {
+  will-change: transform, opacity;
+  animation: xhz-spring-petal-diagonal var(--petal-dur, 4.4s) linear var(--petal-delay, 0s) infinite;
+}
+
+.xhz-spring-hero-flower {
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: xhz-spring-hero-flower 2750ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+.xhz-spring-petal-unfurl {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: xhz-spring-petal-unfurl 950ms cubic-bezier(0.22, 1, 0.36, 1) var(--unfurl-delay, 1350ms) both;
+}
+
+.xhz-spring-char-bloom {
+  will-change: transform, opacity, filter;
+  animation: xhz-spring-char-bloom 750ms cubic-bezier(0.22, 1, 0.36, 1) 2250ms both;
+}
+
+.xhz-spring-title {
+  will-change: transform, opacity;
+  animation: xhz-spring-title 650ms cubic-bezier(0.22, 1, 0.36, 1) 2650ms both;
+}
+
+/* --- Monochrome Ink Rain 4s Cinematic Intro (ink-rain) --- */
+@keyframes xhz-ink-raindrop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14vh, 0) rotate(12deg);
+  }
+  12% {
+    opacity: var(--rain-opacity, 0.65);
+  }
+  86% {
+    opacity: var(--rain-opacity, 0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--rain-dx, -9vw), 112vh, 0) rotate(12deg);
+  }
+}
+
+@keyframes xhz-ink-rain-blot {
+  0% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  28% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes xhz-ink-rain-reveal {
+  0% {
+    clip-path: circle(0% at 50% 50%);
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(135% at 50% 50%);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes xhz-ink-mono-emerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.xhz-ink-raindrop {
+  will-change: transform, opacity;
+  animation: xhz-ink-raindrop var(--rain-dur, 1.3s) linear var(--rain-delay, 0s) infinite;
+}
+
+.xhz-ink-rain-blot {
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: xhz-ink-rain-blot 1400ms cubic-bezier(0.16, 1, 0.3, 1) var(--blot-delay, 0ms) both;
+}
+
+.xhz-ink-rain-reveal {
+  will-change: clip-path, transform, opacity;
+  animation: xhz-ink-rain-reveal 2050ms cubic-bezier(0.22, 1, 0.36, 1) 850ms both;
+}
+
+.xhz-ink-mono-emerge {
+  will-change: transform, opacity;
+  animation: xhz-ink-mono-emerge 900ms cubic-bezier(0.22, 1, 0.36, 1) 2150ms both;
+}
+
+/* --- Disable seasonal & cinematic intro motion cleanly when user selects "none" or prefers-reduced-motion --- */
 html[data-transition="none"] .xhz-bulb-twinkle,
-html[data-transition="none"] .xhz-lantern-sway {
+html[data-transition="none"] .xhz-lantern-sway,
+html[data-transition="none"] .xhz-spring-branch-sway,
+html[data-transition="none"] .xhz-spring-lantern-swing {
   animation: none !important;
+}
+
+html[data-transition="none"] .xhz-xmas-hero-flake,
+html[data-transition="none"] .xhz-xmas-frozen-char,
+html[data-transition="none"] .xhz-xmas-title,
+html[data-transition="none"] .xhz-spring-hero-flower,
+html[data-transition="none"] .xhz-spring-petal-unfurl,
+html[data-transition="none"] .xhz-spring-char-bloom,
+html[data-transition="none"] .xhz-spring-title,
+html[data-transition="none"] .xhz-ink-rain-reveal,
+html[data-transition="none"] .xhz-ink-mono-emerge {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
 }
 
 html[data-transition="none"] .xhz-snow-fall,
 html[data-transition="none"] .xhz-fw-burst,
 html[data-transition="none"] .xhz-sparkle-rise,
-html[data-transition="none"] .xhz-blossom-drift {
+html[data-transition="none"] .xhz-blossom-drift,
+html[data-transition="none"] .xhz-xmas-snow-fall,
+html[data-transition="none"] .xhz-xmas-ice-glint,
+html[data-transition="none"] .xhz-spring-petal-diagonal,
+html[data-transition="none"] .xhz-ink-raindrop,
+html[data-transition="none"] .xhz-ink-rain-blot {
   animation: none !important;
   opacity: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .xhz-bulb-twinkle,
-  .xhz-lantern-sway {
+  .xhz-lantern-sway,
+  .xhz-spring-branch-sway,
+  .xhz-spring-lantern-swing {
     animation: none !important;
+  }
+
+  .xhz-xmas-hero-flake,
+  .xhz-xmas-frozen-char,
+  .xhz-xmas-title,
+  .xhz-spring-hero-flower,
+  .xhz-spring-petal-unfurl,
+  .xhz-spring-char-bloom,
+  .xhz-spring-title,
+  .xhz-ink-rain-reveal,
+  .xhz-ink-mono-emerge {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
   }
 
   .xhz-snow-fall,
   .xhz-fw-burst,
   .xhz-sparkle-rise,
-  .xhz-blossom-drift {
+  .xhz-blossom-drift,
+  .xhz-xmas-snow-fall,
+  .xhz-xmas-ice-glint,
+  .xhz-spring-petal-diagonal,
+  .xhz-ink-raindrop,
+  .xhz-ink-rain-blot {
     animation: none !important;
     opacity: 0 !important;
   }
