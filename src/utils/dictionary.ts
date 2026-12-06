@@ -119,6 +119,15 @@ interface IndexedEntry {
 let cachedIndex: IndexedEntry[] | null = null;
 let cachedExactPinyinSet: Set<string> | null = null;
 
+/**
+ * Releases the lazy 14,500+ entry inverted dictionary index when the user leaves
+ * Dictionary / closes QuickDict so V8 GC can reclaim the memory immediately.
+ */
+export function releaseDictionaryIndex(): void {
+  cachedIndex = null;
+  cachedExactPinyinSet = null;
+}
+
 function buildIndexedEntry(entry: DictEntry): IndexedEntry {
   return {
     entry,

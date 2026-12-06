@@ -6,11 +6,13 @@ const {
   nativeImage,
   net,
   protocol,
+  session,
   shell,
   Tray,
 } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const origFs = (() => {
   try {
     return require('original-fs');
@@ -1590,6 +1592,689 @@ function registerTrayIpc() {
   });
 }
 
+// ============================================================================
+// Offline Speech Recognition (Whisper.cpp child process — 0 MB idle RAM)
+// ============================================================================
+const SPEECH_ENGINE_VERSION = 'b5907';
+const SPEECH_ENGINE_ZIP_URL = `https://github.com/ggml-org/whisper.cpp/releases/download/${SPEECH_ENGINE_VERSION}/whisper-bin-x64.zip`;
+const SPEECH_MAX_WAV_BYTES = 26 * 1024 * 1024; // ~13.5 minutes at 16 kHz mono 16-bit PCM
+
+const SPEECH_MODELS = {
+  tiny: {
+    id: 'tiny',
+    name: 'Nhẹ & Siêu nhanh (Tiny)',
+    fileName: 'ggml-tiny-q5_1.bin',
+    sizeMB: 31,
+    minBytes: 20 * 1024 * 1024,
+    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin',
+    description: 'Phù hợp máy cấu hình thấp, nhận diện từ & câu ngắn rất nhanh.',
+  },
+  base: {
+    id: 'base',
+    name: 'Cân bằng · Khuyên dùng (Base)',
+    fileName: 'ggml-base-q5_1.bin',
+    sizeMB: 57,
+    minBytes: 40 * 1024 * 1024,
+    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
+    description: 'Cân bằng tốt tốc độ, RAM và độ chính xác tiếng Trung phổ thông.',
+  },
+  small: {
+    id: 'small',
+    name: 'Chuẩn cao · Đoạn dài (Small)',
+    fileName: 'ggml-small-q5_1.bin',
+    sizeMB: 181,
+    minBytes: 140 * 1024 * 1024,
+    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin',
+    description: 'Độ chính xác cao nhất cho bài đọc dài & hội thoại nhiều câu.',
+  },
+};
+
+let activeSpeechProc = null;
+let activeSpeechDownloadAbort = null;
+let speechSetupInFlight = false;
+let speechTranscribeInFlight = false;
+let lastMemoryTrimAt = 0;
+
+function getSpeechBaseDir() {
+  return path.join(app.getPath('userData'), 'speech');
+}
+
+function getSpeechBinDir() {
+  return path.join(getSpeechBaseDir(), 'bin');
+}
+
+function getSpeechModelsDir() {
+  return path.join(getSpeechBaseDir(), 'models');
+}
+
+function findWhisperCliExe(rootDir) {
+  if (!fs.existsSync(rootDir)) return null;
+  const directCandidates = [
+    path.join(rootDir, 'whisper-cli.exe'),
+    path.join(rootDir, 'Release', 'whisper-cli.exe'),
+    path.join(rootDir, 'main.exe'),
+  ];
+  for (const c of directCandidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+      } else if (
+        entry.name.toLowerCase() === 'whisper-cli.exe' ||
+        entry.name.toLowerCase() === 'main.exe'
+      ) {
+        return full;
+      }
+    }
+  }
+  return null;
+}
+
+function isAllowedSpeechHost(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    return (
+      h === 'github.com' ||
+      h === 'objects.githubusercontent.com' ||
+      h === 'release-assets.githubusercontent.com' ||
+      h === 'huggingface.co' ||
+      h.endsWith('.huggingface.co') ||
+      h.endsWith('.hf.co')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getInstalledSpeechModels() {
+  const dir = getSpeechModelsDir();
+  const result = [];
+  for (const key of Object.keys(SPEECH_MODELS)) {
+    const spec = SPEECH_MODELS[key];
+    const p = path.join(dir, spec.fileName);
+    try {
+      if (fs.existsSync(p) && fs.statSync(p).size >= spec.minBytes) {
+        result.push(key);
+      }
+    } catch {
+      // ignore stat errors
+    }
+  }
+  return result;
+}
+
+function emitSpeechProgress(channel, payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send(channel, payload);
+  }
+}
+
+function killActiveSpeechWork() {
+  if (activeSpeechDownloadAbort) {
+    try {
+      activeSpeechDownloadAbort.abort();
+    } catch {
+      // ignore
+    }
+    activeSpeechDownloadAbort = null;
+  }
+  if (activeSpeechProc) {
+    try {
+      activeSpeechProc.kill('SIGKILL');
+    } catch {
+      try {
+        activeSpeechProc.kill();
+      } catch {
+        // ignore
+      }
+    }
+    activeSpeechProc = null;
+  }
+}
+
+async function downloadFileWithProgress(url, destPath, signal, onProgress) {
+  if (!isAllowedSpeechHost(url)) {
+    throw new Error('URL tải xuống không nằm trong danh sách cho phép.');
+  }
+
+  const response = await net.fetch(url, {
+    method: 'GET',
+    redirect: 'follow',
+    signal,
+    headers: {
+      'User-Agent': `XueHanzi/${app.getVersion()}`,
+    },
+  });
+
+  if (response.url && !isAllowedSpeechHost(response.url)) {
+    throw new Error('Máy chủ chuyển hướng không hợp lệ.');
+  }
+
+  if (!response || !response.ok || !response.body) {
+    throw new Error(`Tải xuống thất bại (HTTP ${response ? response.status : 0})`);
+  }
+
+  const total = Number(response.headers.get('content-length') || '0');
+  const partPath = `${destPath}.part`;
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+
+  const fileStream = fs.createWriteStream(partPath);
+  const reader = response.body.getReader();
+  let transferred = 0;
+  let lastEmit = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength > 0) {
+        const chunk = Buffer.from(value);
+        if (!fileStream.write(chunk)) {
+          await new Promise((resolve) => fileStream.once('drain', resolve));
+        }
+        transferred += chunk.byteLength;
+        const now = Date.now();
+        if (now - lastEmit >= 120) {
+          lastEmit = now;
+          const percent =
+            total > 0 ? Math.min(99, Math.round((transferred / total) * 100)) : 0;
+          onProgress(percent, transferred, total);
+        }
+      }
+    }
+
+    await new Promise((resolve, reject) => {
+      fileStream.on('error', reject);
+      fileStream.end(resolve);
+    });
+    onProgress(100, transferred, total || transferred);
+
+    if (fs.existsSync(destPath)) {
+      fs.unlinkSync(destPath);
+    }
+    fs.renameSync(partPath, destPath);
+    return transferred;
+  } catch (err) {
+    try {
+      fileStream.destroy();
+    } catch {
+      // ignore
+    }
+    try {
+      if (fs.existsSync(partPath)) fs.unlinkSync(partPath);
+    } catch {
+      // ignore
+    }
+    throw err;
+  }
+}
+
+function extractZipWithPowerShell(zipPath, destDir) {
+  return new Promise((resolve, reject) => {
+    fs.mkdirSync(destDir, { recursive: true });
+    const escapedZip = zipPath.replace(/'/g, "''");
+    const escapedDest = destDir.replace(/'/g, "''");
+    const ps = spawn(
+      'powershell.exe',
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        `Expand-Archive -LiteralPath '${escapedZip}' -DestinationPath '${escapedDest}' -Force`,
+      ],
+      { windowsHide: true },
+    );
+    let stderr = '';
+    ps.stderr.on('data', (d) => {
+      stderr += d.toString();
+    });
+    ps.on('error', reject);
+    ps.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim() || `Giải nén thất bại (mã ${code})`));
+    });
+  });
+}
+
+function registerMediaPermissions() {
+  const ses = session.defaultSession;
+  if (!ses) return;
+
+  const isAllowedOrigin = (rawUrl) => {
+    if (!rawUrl || typeof rawUrl !== 'string') return false;
+    const devUrl = process.env.ELECTRON_DEV_URL;
+    return (
+      rawUrl.startsWith(APP_ORIGIN) ||
+      (devUrl ? rawUrl.startsWith(devUrl) : false)
+    );
+  };
+
+  ses.setPermissionCheckHandler((_webContents, permission, requestingOrigin) => {
+    if (permission === 'media' || permission === 'audioCapture') {
+      return isAllowedOrigin(requestingOrigin);
+    }
+    return false;
+  });
+
+  ses.setPermissionRequestHandler(
+    (webContents, permission, callback, details) => {
+      const origin =
+        details?.requestingUrl || webContents?.getURL?.() || '';
+      if (
+        (permission === 'media' || permission === 'audioCapture') &&
+        isAllowedOrigin(origin)
+      ) {
+        callback(true);
+        return;
+      }
+      callback(false);
+    },
+  );
+}
+
+function registerSpeechIpc() {
+  ipcMain.handle('speech:status', async () => {
+    const exePath = findWhisperCliExe(getSpeechBinDir());
+    const installedModels = getInstalledSpeechModels();
+    return {
+      engineInstalled: Boolean(exePath),
+      engineVersion: SPEECH_ENGINE_VERSION,
+      installedModels,
+      downloading: speechSetupInFlight,
+      transcribing: speechTranscribeInFlight,
+      models: Object.values(SPEECH_MODELS).map((m) => ({
+        id: m.id,
+        name: m.name,
+        sizeMB: m.sizeMB,
+        description: m.description,
+        installed: installedModels.includes(m.id),
+      })),
+    };
+  });
+
+  ipcMain.handle('speech:setup', async (_event, payload) => {
+    const modelId =
+      payload && typeof payload.modelId === 'string' && SPEECH_MODELS[payload.modelId]
+        ? payload.modelId
+        : 'base';
+    const modelSpec = SPEECH_MODELS[modelId];
+
+    if (speechSetupInFlight) {
+      return { ok: false, error: 'Đang tải bộ nhận diện giọng nói, vui lòng chờ.' };
+    }
+
+    speechSetupInFlight = true;
+    const ac = new AbortController();
+    activeSpeechDownloadAbort = ac;
+
+    try {
+      const binDir = getSpeechBinDir();
+      let exePath = findWhisperCliExe(binDir);
+
+      if (!exePath) {
+        const zipPath = path.join(getSpeechBaseDir(), `whisper-bin-${SPEECH_ENGINE_VERSION}.zip`);
+        emitSpeechProgress('speech:setup-progress', {
+          stage: 'downloading-engine',
+          percent: 0,
+          transferred: 0,
+          total: 0,
+          message: 'Đang tải bộ xử lý giọng nói Whisper (~9 MB)...',
+        });
+
+        await downloadFileWithProgress(
+          SPEECH_ENGINE_ZIP_URL,
+          zipPath,
+          ac.signal,
+          (percent, transferred, total) => {
+            emitSpeechProgress('speech:setup-progress', {
+              stage: 'downloading-engine',
+              percent,
+              transferred,
+              total,
+              message: `Đang tải bộ xử lý Whisper (${percent}%)...`,
+            });
+          },
+        );
+
+        emitSpeechProgress('speech:setup-progress', {
+          stage: 'extracting-engine',
+          percent: 100,
+          transferred: 0,
+          total: 0,
+          message: 'Đang giải nén bộ xử lý Whisper...',
+        });
+
+        await extractZipWithPowerShell(zipPath, binDir);
+        try {
+          if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
+        } catch {
+          // ignore
+        }
+
+        exePath = findWhisperCliExe(binDir);
+        if (!exePath) {
+          throw new Error('Không tìm thấy whisper-cli.exe sau khi giải nén.');
+        }
+      }
+
+      const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);
+      const hasModel =
+        fs.existsSync(modelPath) && fs.statSync(modelPath).size >= modelSpec.minBytes;
+
+      if (!hasModel) {
+        emitSpeechProgress('speech:setup-progress', {
+          stage: 'downloading-model',
+          percent: 0,
+          transferred: 0,
+          total: modelSpec.sizeMB * 1024 * 1024,
+          message: `Đang tải mô hình ${modelSpec.name} (~${modelSpec.sizeMB} MB)...`,
+        });
+
+        const bytes = await downloadFileWithProgress(
+          modelSpec.url,
+          modelPath,
+          ac.signal,
+          (percent, transferred, total) => {
+            emitSpeechProgress('speech:setup-progress', {
+              stage: 'downloading-model',
+              percent,
+              transferred,
+              total,
+              message: `Đang tải mô hình ${modelSpec.name} (${percent}%)...`,
+            });
+          },
+        );
+
+        if (bytes < modelSpec.minBytes) {
+          try {
+            fs.unlinkSync(modelPath);
+          } catch {
+            // ignore
+          }
+          throw new Error('Tệp mô hình tải về không đầy đủ, vui lòng thử lại.');
+        }
+      }
+
+      emitSpeechProgress('speech:setup-progress', {
+        stage: 'ready',
+        percent: 100,
+        transferred: 0,
+        total: 0,
+        message: 'Bộ nhận diện giọng nói đã sẵn sàng!',
+      });
+
+      return {
+        ok: true,
+        modelId,
+        installedModels: getInstalledSpeechModels(),
+      };
+    } catch (err) {
+      const msg =
+        err && err.name === 'AbortError'
+          ? 'Đã hủy tải xuống.'
+          : err instanceof Error
+            ? err.message
+            : 'Không thể tải bộ nhận diện giọng nói.';
+      emitSpeechProgress('speech:setup-progress', {
+        stage: 'error',
+        percent: 0,
+        transferred: 0,
+        total: 0,
+        message: msg,
+      });
+      return { ok: false, error: msg };
+    } finally {
+      speechSetupInFlight = false;
+      activeSpeechDownloadAbort = null;
+    }
+  });
+
+  ipcMain.handle('speech:delete-model', async (_event, payload) => {
+    const modelId =
+      payload && typeof payload.modelId === 'string' && SPEECH_MODELS[payload.modelId]
+        ? payload.modelId
+        : null;
+    if (!modelId) return { ok: false, error: 'invalid_model' };
+    const p = path.join(getSpeechModelsDir(), SPEECH_MODELS[modelId].fileName);
+    try {
+      if (fs.existsSync(p)) fs.unlinkSync(p);
+      return { ok: true, installedModels: getInstalledSpeechModels() };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'delete_failed',
+      };
+    }
+  });
+
+  ipcMain.handle('speech:cancel', async () => {
+    killActiveSpeechWork();
+    return { ok: true };
+  });
+
+  ipcMain.handle('speech:transcribe', async (_event, payload) => {
+    if (!payload || !payload.wavBuffer) {
+      return { ok: false, text: '', segments: [], error: 'Không có dữ liệu âm thanh.' };
+    }
+
+    const modelId =
+      typeof payload.modelId === 'string' && SPEECH_MODELS[payload.modelId]
+        ? payload.modelId
+        : 'base';
+    const modelSpec = SPEECH_MODELS[modelId];
+    const exePath = findWhisperCliExe(getSpeechBinDir());
+    const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);
+
+    if (!exePath || !fs.existsSync(modelPath)) {
+      return {
+        ok: false,
+        text: '',
+        segments: [],
+        error: 'Bộ nhận diện giọng nói chưa được cài đặt.',
+      };
+    }
+
+    const buf = Buffer.from(payload.wavBuffer);
+    if (buf.byteLength < 44 || buf.byteLength > SPEECH_MAX_WAV_BYTES) {
+      return {
+        ok: false,
+        text: '',
+        segments: [],
+        error:
+          buf.byteLength > SPEECH_MAX_WAV_BYTES
+            ? 'Đoạn ghi âm vượt quá giới hạn 13 phút.'
+            : 'Đoạn ghi âm quá ngắn hoặc không hợp lệ.',
+      };
+    }
+    if (buf.toString('ascii', 0, 4) !== 'RIFF') {
+      return { ok: false, text: '', segments: [], error: 'Định dạng WAV không hợp lệ.' };
+    }
+
+    // Terminate any stale previous whisper process before spawning a new one
+    if (activeSpeechProc) {
+      killActiveSpeechWork();
+    }
+
+    speechTranscribeInFlight = true;
+    const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const tmpBase = path.join(os.tmpdir(), `xuehanzi-speech-${stamp}`);
+    const wavPath = `${tmpBase}.wav`;
+    const jsonPath = `${tmpBase}.json`;
+    const startedAt = Date.now();
+
+    try {
+      await fs.promises.writeFile(wavPath, buf);
+
+      const cpuCount = Math.max(2, os.cpus().length || 4);
+      const threads = Math.max(2, Math.min(6, Math.floor(cpuCount * 0.75)));
+
+      const args = [
+        '-m',
+        modelPath,
+        '-f',
+        wavPath,
+        '-l',
+        'zh',
+        '--prompt',
+        '以下是普通话简体中文朗读内容，请准确输出简体中文。',
+        '-t',
+        String(threads),
+        '-mc',
+        '64',
+        '-et',
+        '2.4',
+        '-lpt',
+        '-1.0',
+        '-pp',
+        '-oj',
+        '-of',
+        tmpBase,
+      ];
+
+      emitSpeechProgress('speech:transcribe-progress', {
+        percent: 5,
+        message: 'Đang phân tích giọng nói...',
+      });
+
+      const exitCode = await new Promise((resolve, reject) => {
+        const proc = spawn(exePath, args, {
+          cwd: path.dirname(exePath),
+          windowsHide: true,
+        });
+        activeSpeechProc = proc;
+        let stderrBuf = '';
+
+        proc.stderr.on('data', (chunk) => {
+          const text = chunk.toString('utf8');
+          stderrBuf += text;
+          const matches = text.match(/progress\s*=\s*(\d+)%/gi);
+          if (matches && matches.length > 0) {
+            const last = matches[matches.length - 1];
+            const numMatch = last.match(/(\d+)/);
+            if (numMatch) {
+              const pct = Math.max(5, Math.min(99, Number(numMatch[1])));
+              emitSpeechProgress('speech:transcribe-progress', {
+                percent: pct,
+                message: `Đang nhận diện giọng nói (${pct}%)...`,
+              });
+            }
+          }
+        });
+
+        proc.on('error', (err) => {
+          activeSpeechProc = null;
+          reject(err);
+        });
+
+        proc.on('close', (code, signal) => {
+          activeSpeechProc = null;
+          if (signal === 'SIGKILL' || signal === 'SIGTERM') {
+            reject(new Error('CANCELLED'));
+            return;
+          }
+          if (code !== 0) {
+            reject(
+              new Error(
+                stderrBuf.slice(-300).trim() ||
+                  `Whisper kết thúc với mã lỗi ${code}`,
+              ),
+            );
+            return;
+          }
+          resolve(code);
+        });
+      });
+
+      if (exitCode !== 0 || !fs.existsSync(jsonPath)) {
+        throw new Error('Không đọc được kết quả nhận diện từ Whisper.');
+      }
+
+      const rawJson = await fs.promises.readFile(jsonPath, 'utf8');
+      const parsed = JSON.parse(rawJson);
+      const rawSegments = Array.isArray(parsed?.transcription)
+        ? parsed.transcription
+        : [];
+
+      const segments = rawSegments
+        .map((seg) => ({
+          from: String(seg?.timestamps?.from || ''),
+          to: String(seg?.timestamps?.to || ''),
+          text: String(seg?.text || '').trim(),
+        }))
+        .filter((seg) => seg.text.length > 0);
+
+      const fullText = segments.map((s) => s.text).join('').trim();
+
+      emitSpeechProgress('speech:transcribe-progress', {
+        percent: 100,
+        message: 'Hoàn tất nhận diện!',
+      });
+
+      return {
+        ok: true,
+        text: fullText,
+        segments,
+        durationMs: Date.now() - startedAt,
+      };
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message === 'CANCELLED'
+          ? 'Đã hủy nhận diện.'
+          : err instanceof Error
+            ? err.message
+            : 'Lỗi khi xử lý giọng nói.';
+      return {
+        ok: false,
+        text: '',
+        segments: [],
+        error: msg,
+      };
+    } finally {
+      speechTranscribeInFlight = false;
+      activeSpeechProc = null;
+      for (const f of [wavPath, jsonPath]) {
+        try {
+          if (fs.existsSync(f)) fs.unlinkSync(f);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  });
+}
+
+function registerMemoryIpc() {
+  ipcMain.handle('memory:trim', async () => {
+    const now = Date.now();
+    if (now - lastMemoryTrimAt < 8000) {
+      return { ok: true, throttled: true };
+    }
+    lastMemoryTrimAt = now;
+    if (dictTranslateCache.size > 40) {
+      dictTranslateCache.clear();
+    }
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      trimWindowMemory(mainWindow);
+    }
+    return { ok: true, throttled: false };
+  });
+}
+
 function registerAppProtocol() {
   const distDir = path.resolve(getDistDir());
   const indexHtmlPath = path.join(distDir, 'index.html');
@@ -1833,9 +2518,11 @@ if (!gotSingleInstanceLock) {
 } else {
   app.on('before-quit', () => {
     isQuitting = true;
+    killActiveSpeechWork();
   });
 
   app.on('will-quit', () => {
+    killActiveSpeechWork();
     destroyTray();
   });
 
@@ -1861,11 +2548,14 @@ if (!gotSingleInstanceLock) {
 
   app.whenReady().then(() => {
     loadTrayState();
+    registerMediaPermissions();
     registerAppProtocol();
     registerUpdaterIpc();
     registerTtsIpc();
     registerDictIpc();
     registerTrayIpc();
+    registerSpeechIpc();
+    registerMemoryIpc();
     if (trayState.enabled) {
       ensureTray();
     }

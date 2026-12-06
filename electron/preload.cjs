@@ -55,3 +55,33 @@ contextBridge.exposeInMainWorld('xuehanziTray', {
     };
   },
 });
+
+contextBridge.exposeInMainWorld('xuehanziSpeech', {
+  getStatus: () => ipcRenderer.invoke('speech:status'),
+  setup: (modelId) => ipcRenderer.invoke('speech:setup', { modelId }),
+  deleteModel: (modelId) =>
+    ipcRenderer.invoke('speech:delete-model', { modelId }),
+  cancel: () => ipcRenderer.invoke('speech:cancel'),
+  transcribe: (wavBuffer, modelId) =>
+    ipcRenderer.invoke('speech:transcribe', { wavBuffer, modelId }),
+  onSetupProgress: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('speech:setup-progress', handler);
+    return () => {
+      ipcRenderer.removeListener('speech:setup-progress', handler);
+    };
+  },
+  onTranscribeProgress: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on('speech:transcribe-progress', handler);
+    return () => {
+      ipcRenderer.removeListener('speech:transcribe-progress', handler);
+    };
+  },
+});
+
+contextBridge.exposeInMainWorld('xuehanziMemory', {
+  trim: () => ipcRenderer.invoke('memory:trim'),
+});

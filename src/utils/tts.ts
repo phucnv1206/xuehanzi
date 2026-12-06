@@ -42,7 +42,7 @@ export function setDefaultSpeechRate(rate: number): void {
 // In-memory LRU cache mapping cleaned Chinese text -> Object Blob URL
 const audioBlobCache = new Map<string, string>();
 
-function clearAudioBlobCache(): void {
+export function clearAudioBlobCache(): void {
   for (const url of audioBlobCache.values()) {
     try {
       URL.revokeObjectURL(url);
@@ -51,6 +51,26 @@ function clearAudioBlobCache(): void {
     }
   }
   audioBlobCache.clear();
+}
+
+/**
+ * Trims the in-memory MP3 Blob cache down to `keepMax` most-recent entries
+ * and revokes evicted Object URLs immediately when switching tabs.
+ */
+export function trimTtsCache(keepMax = 6): void {
+  while (audioBlobCache.size > keepMax) {
+    const oldestKey = audioBlobCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    const oldestUrl = audioBlobCache.get(oldestKey);
+    audioBlobCache.delete(oldestKey);
+    if (oldestUrl) {
+      try {
+        URL.revokeObjectURL(oldestUrl);
+      } catch {
+        // Ignore revoke errors
+      }
+    }
+  }
 }
 
 if (typeof window !== 'undefined') {

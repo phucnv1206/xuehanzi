@@ -31,6 +31,7 @@ type StatusFilter = 'all' | 'unmastered' | 'learning' | 'mastered';
 interface RadicalsPageProps {
   onPracticeWriting: (wordId: string) => void;
   onNavigate: (page: AppPage, wordId?: string) => void;
+  embedded?: boolean;
 }
 
 const LEVEL_TABS: { key: LevelFilter; label: string }[] = [
@@ -58,6 +59,7 @@ const WORDS_PAGE_SIZE = 36;
 export default function RadicalsPage({
   onPracticeWriting,
   onNavigate,
+  embedded = false,
 }: RadicalsPageProps) {
   const { getWordStatus } = useProgressStore();
 
@@ -199,38 +201,51 @@ export default function RadicalsPage({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+    <div className={embedded ? '' : 'mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8'}>
       {/* Page Header */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#1C1917] sm:text-2xl">
-            Học Bộ thủ &amp; Liên tưởng chùm từ vựng
-          </h1>
-          <p className="mt-0.5 text-sm text-stone-500">
-            Học 1 bộ thủ — nhớ sâu hàng chục chữ Hán &amp; từ vựng HSK 1–4 cùng gốc nghĩa
-          </p>
-        </div>
+      {!embedded ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-[#1C1917] sm:text-2xl">
+              Học Bộ thủ &amp; Liên tưởng chùm từ vựng
+            </h1>
+            <p className="mt-0.5 text-sm text-stone-500">
+              Học 1 bộ thủ — nhớ sâu hàng chục chữ Hán &amp; từ vựng HSK 1–9 cùng gốc nghĩa
+            </p>
+          </div>
 
-        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileExplorerOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs hover:bg-[#FAF8F5] lg:hidden"
+            >
+              <BookOpen className="h-4 w-4 text-[#C83E37]" />
+              {mobileExplorerOpen ? 'Ẩn danh sách bộ thủ' : 'Chọn bộ thủ khác'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('quiz')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
+            >
+              <ClipboardCheck className="h-4 w-4 text-[#C83E37]" />
+              Kiểm tra từ vựng
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mb-4 flex items-center justify-end gap-2 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileExplorerOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs hover:bg-[#FAF8F5] lg:hidden"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs hover:bg-[#FAF8F5]"
           >
             <BookOpen className="h-4 w-4 text-[#C83E37]" />
             {mobileExplorerOpen ? 'Ẩn danh sách bộ thủ' : 'Chọn bộ thủ khác'}
           </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('quiz')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
-          >
-            <ClipboardCheck className="h-4 w-4 text-[#C83E37]" />
-            Kiểm tra từ vựng
-          </button>
         </div>
-      </div>
+      )}
 
       {/* Main 2-column layout */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[320px_1fr] lg:items-start">

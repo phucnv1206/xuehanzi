@@ -117,9 +117,96 @@ interface XuehanziTrayBridge {
   ) => () => void;
 }
 
+type SpeechModelId = 'tiny' | 'base' | 'small';
+
+interface SpeechModelInfo {
+  id: SpeechModelId;
+  name: string;
+  sizeMB: number;
+  description: string;
+  installed: boolean;
+}
+
+interface SpeechStatusResult {
+  engineInstalled: boolean;
+  engineVersion: string;
+  installedModels: SpeechModelId[];
+  downloading: boolean;
+  transcribing: boolean;
+  models: SpeechModelInfo[];
+}
+
+interface SpeechSetupProgressPayload {
+  stage:
+    | 'downloading-engine'
+    | 'extracting-engine'
+    | 'downloading-model'
+    | 'ready'
+    | 'error';
+  percent: number;
+  transferred: number;
+  total: number;
+  message: string;
+}
+
+interface SpeechTranscribeProgressPayload {
+  percent: number;
+  message: string;
+}
+
+interface SpeechSegment {
+  from: string;
+  to: string;
+  text: string;
+}
+
+interface SpeechTranscribeResult {
+  ok: boolean;
+  text: string;
+  segments: SpeechSegment[];
+  durationMs?: number;
+  error?: string;
+}
+
+interface XueHanziSpeechBridge {
+  getStatus: () => Promise<SpeechStatusResult>;
+  setup: (
+    modelId: SpeechModelId,
+  ) => Promise<{
+    ok: boolean;
+    modelId?: SpeechModelId;
+    installedModels?: SpeechModelId[];
+    error?: string;
+  }>;
+  deleteModel: (
+    modelId: SpeechModelId,
+  ) => Promise<{
+    ok: boolean;
+    installedModels?: SpeechModelId[];
+    error?: string;
+  }>;
+  cancel: () => Promise<{ ok: boolean }>;
+  transcribe: (
+    wavBuffer: Uint8Array,
+    modelId: SpeechModelId,
+  ) => Promise<SpeechTranscribeResult>;
+  onSetupProgress: (
+    callback: (payload: SpeechSetupProgressPayload) => void,
+  ) => () => void;
+  onTranscribeProgress: (
+    callback: (payload: SpeechTranscribeProgressPayload) => void,
+  ) => () => void;
+}
+
+interface XueHanziMemoryBridge {
+  trim: () => Promise<{ ok: boolean; throttled?: boolean }>;
+}
+
 interface Window {
   xuehanziUpdater?: XueHanziUpdaterBridge;
   xuehanziTts?: XuehanziTtsBridge;
   xuehanziDict?: XueHanziDictBridge;
   xuehanziTray?: XuehanziTrayBridge;
+  xuehanziSpeech?: XueHanziSpeechBridge;
+  xuehanziMemory?: XueHanziMemoryBridge;
 }

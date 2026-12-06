@@ -1,8 +1,15 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { AppPage, HskLevel } from './types';
 import { ProgressProvider, useProgressStore } from './store/useProgressStore';
 import { SettingsProvider } from './store/useSettingsStore';
 import { getDailySuggestedWords } from './utils/dailyTrayWords';
+import { releaseDictionaryIndex } from './utils/dictionary';
+import { clearHanziCache } from './utils/hanziLoader';
+import {
+  clearAudioBlobCache,
+  stopSpeaking,
+  trimTtsCache,
+} from './utils/tts';
 import Layout from './components/layout/Layout';
 import DashboardPage from './pages/DashboardPage';
 
@@ -10,8 +17,8 @@ const LessonsPage = lazy(() => import('./pages/LessonsPage'));
 const VocabPage = lazy(() => import('./pages/VocabPage'));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
 const ListeningPage = lazy(() => import('./pages/ListeningPage'));
+const SpeakingPage = lazy(() => import('./pages/SpeakingPage'));
 const ReadingPage = lazy(() => import('./pages/ReadingPage'));
-const RadicalsPage = lazy(() => import('./pages/RadicalsPage'));
 const GrammarPage = lazy(() => import('./pages/GrammarPage'));
 const WritingPage = lazy(() => import('./pages/WritingPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));
@@ -32,7 +39,7 @@ function AppShell() {
   const [writingWordId, setWritingWordId] = useState<string | null>(null);
   const [vocabInitialSrs, setVocabInitialSrs] = useState(false);
   const [vocabInitialSource, setVocabInitialSource] = useState<
-    'hsk30' | 'daily-life' | null
+    'hsk30' | 'daily-life' | 'radicals' | null
   >(null);
   const [isQuickDictOpen, setIsQuickDictOpen] = useState(false);
   const [quickDictMounted, setQuickDictMounted] = useState(false);
@@ -40,6 +47,7 @@ function AppShell() {
   const [showLevelSetup, setShowLevelSetup] = useState(false);
   const [showPlacementTest, setShowPlacementTest] = useState(false);
   const [examLevel, setExamLevel] = useState<HskLevel | null>(null);
+  const prevPageRef = useRef<AppPage>(currentPage);
 
   useEffect(() => {
     if (isQuickDictOpen) {
@@ -49,9 +57,63 @@ function AppShell() {
     if (!quickDictMounted) return;
     const timer = window.setTimeout(() => {
       setQuickDictMounted(false);
+      if (currentPage !== 'dictionary') {
+        releaseDictionaryIndex();
+      }
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [isQuickDictOpen, quickDictMounted]);
+  }, [isQuickDictOpen, quickDictMounted, currentPage]);
+
+  // Release inactive tab memory & caches immediately whenever switching tabs
+  useEffect(() => {
+    const prev = prevPageRef.current;
+    prevPageRef.current = currentPage;
+    if (prev === currentPage) return;
+
+    stopSpeaking();
+
+    if (prev === 'speaking') {
+      window.xuehanziSpeech?.cancel().catch(() => {});
+    }
+    if (prev === 'writing' || prev === 'dictionary' || prev === 'quiz') {
+      clearHanziCache();
+    }
+    if (prev === 'dictionary' && !isQuickDictOpen) {
+      releaseDictionaryIndex();
+    }
+
+    if (currentPage === 'speaking') {
+      // Maximize available RAM headroom before running Whisper transcription
+      clearAudioBlobCache();
+      clearHanziCache();
+      if (!isQuickDictOpen) {
+        releaseDictionaryIndex();
+      }
+    } else if (
+      prev === 'listening' ||
+      prev === 'reading' ||
+      prev === 'speaking' ||
+      prev === 'vocab' ||
+      prev === 'quiz'
+    ) {
+      trimTtsCache(6);
+    }
+
+    const heavyPages: AppPage[] = [
+      'speaking',
+      'listening',
+      'reading',
+      'writing',
+      'dictionary',
+      'quiz',
+    ];
+    if (heavyPages.includes(prev) || currentPage === 'speaking') {
+      const trimTimer = window.setTimeout(() => {
+        window.xuehanziMemory?.trim().catch(() => {});
+      }, 450);
+      return () => window.clearTimeout(trimTimer);
+    }
+  }, [currentPage, isQuickDictOpen]);
 
   const handleOpenQuickDict = useCallback(() => setIsQuickDictOpen(true), []);
   const handleCloseQuickDict = useCallback(() => setIsQuickDictOpen(false), []);
@@ -97,6 +159,12 @@ function AppShell() {
   const handleNavigate = useCallback((page: AppPage, wordId?: string) => {
     if (wordId) {
       setWritingWordId(wordId);
+    }
+    if (page === 'radicals') {
+      setVocabInitialSource('radicals');
+      setCurrentPage('vocab');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -190,6 +258,7 @@ function AppShell() {
           <VocabPage
             onPracticeWriting={handlePracticeWriting}
             onStartQuiz={handleStartQuiz}
+            onNavigate={handleNavigate}
             initialSrsMode={vocabInitialSrs}
             onConsumeInitialSrs={handleConsumeInitialSrs}
             initialSource={vocabInitialSource}
@@ -217,21 +286,20 @@ function AppShell() {
           <ListeningPage onNavigate={handleNavigate} />
         </Suspense>
       )}
+      {currentPage === 'speaking' && (
+        <Suspense
+          fallback={
+            <PageLoadingFallback label="Đang tải phòng Luyện nói Whisper..." />
+          }
+        >
+          <SpeakingPage onNavigate={handleNavigate} />
+        </Suspense>
+      )}
       {currentPage === 'reading' && (
         <Suspense
           fallback={<PageLoadingFallback label="Đang tải bài đọc HSK 3.0..." />}
         >
           <ReadingPage
-            onPracticeWriting={handlePracticeWriting}
-            onNavigate={handleNavigate}
-          />
-        </Suspense>
-      )}
-      {currentPage === 'radicals' && (
-        <Suspense
-          fallback={<PageLoadingFallback label="Đang tải bảng bộ thủ..." />}
-        >
-          <RadicalsPage
             onPracticeWriting={handlePracticeWriting}
             onNavigate={handleNavigate}
           />

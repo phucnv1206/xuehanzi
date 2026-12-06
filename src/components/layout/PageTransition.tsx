@@ -8,6 +8,7 @@ const PAGE_ORDER: AppPage[] = [
   'vocab',
   'dictionary',
   'listening',
+  'speaking',
   'reading',
   'radicals',
   'grammar',

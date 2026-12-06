@@ -23,6 +23,7 @@ import {
   List,
   ListChecks,
   ListFilter,
+  Mic,
   Monitor,
   Network,
   Palette,
@@ -44,6 +45,7 @@ export type TourScope =
   | 'vocab'
   | 'dictionary'
   | 'listening'
+  | 'speaking'
   | 'reading'
   | 'radicals'
   | 'grammar'
@@ -126,20 +128,20 @@ export const TOUR_GUIDES: Record<TourScope, TourGuideConfig> = {
         icon: Headphones,
       },
       {
+        id: 'nav-speaking',
+        targetSelector: '[data-tour="nav-speaking"]',
+        title: 'Luyện nói & Chấm phát âm Whisper',
+        description:
+          'Ghi âm từ đơn, câu giao tiếp hoặc đọc liền đoạn văn dài nhiều phút; nhận diện tiếng Trung offline và chấm đúng/sai từng chữ Hán.',
+        icon: Mic,
+      },
+      {
         id: 'nav-reading',
         targetSelector: '[data-tour="nav-reading"]',
         title: 'Luyện đọc phân cấp',
         description:
           'Đọc 176 bài đọc HSK 1–9 trải rộng 12 lĩnh vực, chạm vào từ để tra nghĩa nhanh và nghe đọc nối tiếp toàn bài.',
         icon: BookOpenText,
-      },
-      {
-        id: 'nav-radicals',
-        targetSelector: '[data-tour="nav-radicals"]',
-        title: 'Bộ thủ liên tưởng',
-        description:
-          'Ghi nhớ sâu qua 3.026 chữ chiết tự theo bộ thủ kèm 61 ghi chú chữ đa âm – đa nghĩa thường gặp.',
-        icon: Network,
       },
       {
         id: 'nav-grammar',
@@ -382,6 +384,29 @@ export const TOUR_GUIDES: Record<TourScope, TourGuideConfig> = {
         description:
           'Mở từng bài để bật/tắt Pinyin, xem dịch từng câu, chạm vào từ vựng để tra nghĩa, nghe đọc nối tiếp và làm câu hỏi đọc hiểu.',
         icon: BookOpenText,
+      },
+    ],
+  },
+
+  speaking: {
+    scope: 'speaking',
+    badgeLabel: 'Hướng dẫn: Luyện nói',
+    steps: [
+      {
+        id: 'speaking-modes',
+        targetSelector: '[data-tour="tour-speaking-modes"]',
+        title: '3 chế độ luyện nói chuyên sâu',
+        description:
+          'Chọn Đọc đoạn văn dài (176 bài HSK 1–9), Câu giao tiếp & Từ vựng, hoặc Nói tự do / Đoạn tự nhập để rèn phát âm từ ngắn tới dài.',
+        icon: Mic,
+      },
+      {
+        id: 'speaking-studio',
+        targetSelector: '[data-tour="tour-speaking-studio"]',
+        title: 'Phòng thu & Chấm từng chữ Offline',
+        description:
+          'Bấm micro để nói liền nhiều câu, nghe lại giọng mình so với giọng chuẩn và xem chấm điểm từng chữ (nhận diện cả chữ đồng âm chuẩn).',
+        icon: Sparkles,
       },
     ],
   },

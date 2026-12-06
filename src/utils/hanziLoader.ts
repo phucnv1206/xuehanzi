@@ -19,6 +19,10 @@ function putHanziCache(char: string, data: HanziCharJson): void {
   memoryCache.set(char, data);
 }
 
+export function clearHanziCache(): void {
+  memoryCache.clear();
+}
+
 const CDN_BASE = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0';
 
 async function fetchJson(url: string): Promise<HanziCharJson> {

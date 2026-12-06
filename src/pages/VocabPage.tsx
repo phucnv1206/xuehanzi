@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Brain,
   Briefcase,
@@ -13,6 +13,7 @@ import {
   Layers,
   List,
   MessageCircle,
+  Network,
   Search,
   Shirt,
   ShoppingBag,
@@ -23,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  AppPage,
   DailyLifeThemeId,
   HskLevel,
   SrsRating,
@@ -47,12 +49,17 @@ import {
   useTransitionDirection,
 } from '../components/layout/PageTransition';
 
+const RadicalsPage = lazy(() => import('./RadicalsPage'));
+
+type VocabSourceMode = 'hsk30' | 'daily-life' | 'radicals';
+
 interface VocabPageProps {
   onPracticeWriting: (wordId: string) => void;
   onStartQuiz: () => void;
+  onNavigate?: (page: AppPage, wordId?: string) => void;
   initialSrsMode?: boolean;
   onConsumeInitialSrs?: () => void;
-  initialSource?: 'hsk30' | 'daily-life' | null;
+  initialSource?: VocabSourceMode | null;
   onConsumeInitialSource?: () => void;
 }
 
@@ -98,6 +105,7 @@ function DailyThemeIcon({
 export default function VocabPage({
   onPracticeWriting,
   onStartQuiz,
+  onNavigate,
   initialSrsMode = false,
   onConsumeInitialSrs,
   initialSource = null,
@@ -113,7 +121,7 @@ export default function VocabPage({
     getDueWordIds,
   } = useProgressStore();
 
-  const [sourceMode, setSourceMode] = useState<'hsk30' | 'daily-life'>(
+  const [sourceMode, setSourceMode] = useState<VocabSourceMode>(
     initialSource ?? 'hsk30',
   );
   const [selectedLevel, setSelectedLevel] = useState<HskLevel | 'all'>(
@@ -230,6 +238,9 @@ export default function VocabPage({
 
   // Scope words for progress bar & bulk mark
   const scopeWords = useMemo<VocabDisplayItem[]>(() => {
+    if (sourceMode === 'radicals') {
+      return [];
+    }
     if (sourceMode === 'daily-life') {
       return dailyLifeDisplayWords.filter((item, idx) => {
         const raw = DAILY_LIFE_WORDS[idx];
@@ -361,16 +372,17 @@ export default function VocabPage({
     }
   };
 
-  const handleSwitchSource = (next: 'hsk30' | 'daily-life') => {
+  const handleSwitchSource = (next: VocabSourceMode) => {
     setSourceMode(next);
     setSearchQuery('');
     setStatusFilter('all');
     setSelectedLesson('all');
+    setSrsMode(false);
     if (next === 'daily-life') {
       setSelectedLevel('all');
       setSelectedTheme('all');
-    } else {
-      setSelectedLevel(1);
+    } else if (next === 'hsk30') {
+      setSelectedLevel(targetHskLevel ?? 1);
     }
   };
 
@@ -378,7 +390,7 @@ export default function VocabPage({
     scopeStats.total > 0 && scopeStats.mastered === scopeStats.total;
 
   const vocabOrder =
-    (sourceMode === 'hsk30' ? 0 : 1) * 10000 +
+    (sourceMode === 'hsk30' ? 0 : sourceMode === 'daily-life' ? 1 : 2) * 10000 +
     (viewMode === 'list' ? 0 : srsMode ? 2 : 1) * 1000 +
     (selectedLevel === 'all' ? 0 : selectedLevel) * 50 +
     (selectedTheme === 'all'
@@ -394,72 +406,87 @@ export default function VocabPage({
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
             {sourceMode === 'hsk30'
               ? 'Kho từ vựng HSK 3.0 (Cấp 1–9)'
-              : 'Từ vựng Đời sống Thực chiến'}
+              : sourceMode === 'daily-life'
+                ? 'Từ vựng Đời sống Thực chiến'
+                : 'Bộ thủ & Chiết tự Liên tưởng'}
           </h1>
           <p className="text-sm text-stone-500 mt-1">
             {sourceMode === 'hsk30'
               ? `Chuẩn mới HSK 3.0 (${HSK30_ALL_WORDS.length.toLocaleString('vi-VN')} từ cấp 1–9) · Chia nhóm 25 từ · Hán-Việt · Chiết tự · SRS`
-              : `${DAILY_LIFE_WORDS.length} từ & khẩu ngữ hiện đại người Trung Quốc dùng hằng ngày kèm cách dùng thực tế`}
+              : sourceMode === 'daily-life'
+                ? `${DAILY_LIFE_WORDS.length} từ & khẩu ngữ hiện đại người Trung Quốc dùng hằng ngày kèm cách dùng thực tế`
+                : 'Học 1 bộ thủ — nhớ sâu hàng chục chữ Hán & từ vựng HSK 1–9 cùng gốc nghĩa kèm 61 chữ đa âm, đa nghĩa'}
           </p>
         </div>
 
-        <div data-tour="tour-vocab-modes" className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          {savedNotice && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[#15803D] border border-emerald-200">
-              <Check className="w-3.5 h-3.5" />
-              {savedNotice}
-            </span>
-          )}
+        {sourceMode !== 'radicals' ? (
+          <div data-tour="tour-vocab-modes" className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            {savedNotice && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-[#15803D] border border-emerald-200">
+                <Check className="w-3.5 h-3.5" />
+                {savedNotice}
+              </span>
+            )}
 
-          {/* Quick SRS Review Button */}
+            {/* Quick SRS Review Button */}
+            <button
+              type="button"
+              onClick={handleToggleSrsQuick}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                srsMode && viewMode === 'flashcard'
+                  ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
+                  : 'bg-white text-[#C83E37] border-[#C83E37]/30 hover:bg-red-50'
+              }`}
+            >
+              <Brain className="w-3.5 h-3.5" />
+              <span>Ôn SRS ({allDueCount})</span>
+            </button>
+
+            {/* List vs Flashcard Toggle */}
+            <div className="inline-flex items-center bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]">
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode('list');
+                  setSrsMode(false);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'list'
+                    ? 'bg-white text-[#C83E37] shadow-xs'
+                    : 'text-stone-600 hover:text-[#1C1917]'
+                }`}
+              >
+                <List className="w-4 h-4" />
+                <span>Danh sách</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('flashcard')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'flashcard'
+                    ? 'bg-white text-[#C83E37] shadow-xs'
+                    : 'text-stone-600 hover:text-[#1C1917]'
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>Thẻ ghi nhớ</span>
+              </button>
+            </div>
+          </div>
+        ) : (
           <button
             type="button"
-            onClick={handleToggleSrsQuick}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-              srsMode && viewMode === 'flashcard'
-                ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
-                : 'bg-white text-[#C83E37] border-[#C83E37]/30 hover:bg-red-50'
-            }`}
+            onClick={onStartQuiz}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs transition hover:border-[#C83E37]/40 hover:text-[#C83E37] cursor-pointer self-start sm:self-auto"
           >
-            <Brain className="w-3.5 h-3.5" />
-            <span>Ôn SRS ({allDueCount})</span>
+            <ClipboardCheck className="h-4 w-4 text-[#C83E37]" />
+            Kiểm tra từ vựng
           </button>
-
-          {/* List vs Flashcard Toggle */}
-          <div className="inline-flex items-center bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]">
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode('list');
-                setSrsMode(false);
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'list'
-                  ? 'bg-white text-[#C83E37] shadow-xs'
-                  : 'text-stone-600 hover:text-[#1C1917]'
-              }`}
-            >
-              <List className="w-4 h-4" />
-              <span>Danh sách</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('flashcard')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                viewMode === 'flashcard'
-                  ? 'bg-white text-[#C83E37] shadow-xs'
-                  : 'text-stone-600 hover:text-[#1C1917]'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>Thẻ ghi nhớ</span>
-            </button>
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Top Source Switcher: HSK 3.0 Chuẩn mới vs Đời sống */}
-      <div data-tour="tour-vocab-source" className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      {/* Top Source Switcher: HSK 3.0 Chuẩn mới vs Đời sống vs Bộ thủ */}
+      <div data-tour="tour-vocab-source" className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <button
           type="button"
           onClick={() => handleSwitchSource('hsk30')}
@@ -489,7 +516,7 @@ export default function VocabPage({
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">
-                Trọn bộ Cấp 1–9 chuẩn mới (Sơ cấp 1–3 · Trung cấp 4–6 · Cao cấp 7–9)
+                Trọn bộ Cấp 1–9 chuẩn mới · Chia nhóm 25 từ
               </p>
             </div>
           </div>
@@ -519,14 +546,66 @@ export default function VocabPage({
                 Đời sống ({DAILY_LIFE_WORDS.length})
               </p>
               <p className="text-xs text-stone-500 mt-0.5">
-                {DAILY_LIFE_THEMES.length} chủ đề gọi món, quét mã, hẹn hò, thời trang, thủ tục...
+                {DAILY_LIFE_THEMES.length} chủ đề giao tiếp thực chiến hằng ngày
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSwitchSource('radicals')}
+          className={`flex items-center justify-between gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+            sourceMode === 'radicals'
+              ? 'bg-white border-[#C83E37] ring-2 ring-[#C83E37]/15 shadow-xs'
+              : 'bg-white/70 border-[#E7E2DA] hover:bg-white'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                sourceMode === 'radicals'
+                  ? 'bg-[#C83E37] text-white'
+                  : 'bg-red-50 text-[#C83E37] border border-red-200/80'
+              }`}
+            >
+              <Network className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-[#1C1917]">
+                Bộ thủ liên tưởng
+              </p>
+              <p className="text-xs text-stone-500 mt-0.5">
+                Chiết tự 3.026 chữ theo bộ thủ & 61 chữ đa âm
               </p>
             </div>
           </div>
         </button>
       </div>
 
-      {/* Filter Bar Card */}
+      {sourceMode === 'radicals' ? (
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
+              Đang tải bảng bộ thủ...
+            </div>
+          }
+        >
+          <RadicalsPage
+            embedded
+            onPracticeWriting={onPracticeWriting}
+            onNavigate={(page, wordId) => {
+              if (onNavigate) {
+                onNavigate(page, wordId);
+              } else if (page === 'quiz') {
+                onStartQuiz();
+              }
+            }}
+          />
+        </Suspense>
+      ) : (
+        <>
+          {/* Filter Bar Card */}
       <div data-tour="tour-vocab-filters" className="bg-white rounded-2xl border border-[#E7E2DA] p-4 sm:p-5 space-y-4">
         {/* Daily Life Theme Filter Pills */}
         {sourceMode === 'daily-life' && (
@@ -807,6 +886,8 @@ export default function VocabPage({
           )}
         </SubViewTransition>
       </div>
+        </>
+      )}
     </div>
   );
 }

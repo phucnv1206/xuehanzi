@@ -18,7 +18,7 @@ import {
   Headphones,
   LayoutDashboard,
   Menu,
-  Network,
+  Mic,
   PenTool,
   Search,
 } from 'lucide-react';
@@ -100,16 +100,16 @@ const NAV_ITEMS: {
     icon: Headphones,
   },
   {
+    id: 'speaking',
+    label: 'Luyện nói',
+    shortLabel: 'Nói',
+    icon: Mic,
+  },
+  {
     id: 'reading',
     label: 'Luyện đọc',
     shortLabel: 'Đọc',
     icon: BookOpenText,
-  },
-  {
-    id: 'radicals',
-    label: 'Bộ thủ',
-    shortLabel: 'Bộ thủ',
-    icon: Network,
   },
   {
     id: 'grammar',
