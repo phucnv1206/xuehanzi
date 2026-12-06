@@ -506,10 +506,10 @@ export default function Layout({
   }, [lastSavedAt]);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#1C1917] flex flex-col">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#FAF8F5] text-[#1C1917] flex flex-col">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7E2DA]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 xl:px-5 h-16 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E2DA]">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
           {/* Left: Hamburger Settings Trigger + Brand */}
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -536,15 +536,15 @@ export default function Layout({
               />
               <div className="text-left">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-base font-bold tracking-tight text-[#1C1917]">
+                  <span className="text-[15px] xl:text-base font-bold tracking-tight text-[#1C1917]">
                     XueHanzi
                   </span>
                   <span className="font-kai text-sm text-[#C83E37] font-semibold hidden 2xl:inline">
                     学汉字
                   </span>
                 </div>
-                <p className="text-[11px] text-stone-500 leading-none hidden 2xl:block">
-                  HSK 3.0 (1–9) · Bài học · Nghe Đọc · Thư pháp
+                <p className="text-[10.5px] text-stone-500 leading-none mt-0.5 hidden xl:block whitespace-nowrap">
+                  HSK 3.0 (1–9)
                 </p>
               </div>
             </button>
@@ -554,7 +554,7 @@ export default function Layout({
           <nav
             ref={desktopNavRef}
             aria-label="Điều hướng chính"
-            className="relative hidden md:flex items-center gap-0.5 bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]"
+            className="relative hidden md:flex items-center gap-0.5 bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA] shrink-0"
           >
             {navPill.ready && (
               <span
@@ -583,14 +583,14 @@ export default function Layout({
                   type="button"
                   data-tour={`nav-${item.id}`}
                   onClick={() => onNavigate(item.id)}
-                  className={`relative z-10 flex items-center gap-0.5 xl:gap-1 px-1.5 py-1.5 rounded-lg text-[11px] lg:text-xs xl:text-[13px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
+                  className={`relative z-10 flex items-center gap-0.5 lg:gap-1 2xl:gap-1.5 px-1 lg:px-2 xl:px-1.5 2xl:px-2 py-1.5 rounded-lg text-[10.5px] lg:text-[11.5px] 2xl:text-[13px] font-medium transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
                     isActive
                       ? 'text-[#C83E37]'
                       : 'text-stone-600 hover:text-[#1C1917] hover:bg-white/50'
                   }`}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 transition-transform duration-200 ${
+                    className={`w-3 h-3 lg:w-3.5 lg:h-3.5 2xl:w-4 2xl:h-4 shrink-0 transition-transform duration-200 ${
                       isActive ? 'scale-110' : ''
                     }`}
                   />
@@ -601,8 +601,8 @@ export default function Layout({
             })}
           </nav>
 
-          {/* Right Status Area: Quick Dict + Auto-save feedback + Streak */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right Status Area: Quick Dict + Streak + Non-shifting Saved Toast */}
+          <div className="relative flex items-center gap-1.5 shrink-0">
             {onOpenQuickDict && (
               <button
                 type="button"
@@ -613,28 +613,16 @@ export default function Layout({
                 className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-600 hover:text-[#C83E37] border border-[#E7E2DA] text-xs font-medium transition-colors cursor-pointer shrink-0"
               >
                 <Search className="w-4 h-4 shrink-0" />
-                <kbd className="hidden 2xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E7E2DA] text-stone-500">
+                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E7E2DA] text-stone-500">
                   Ctrl+K
                 </kbd>
               </button>
             )}
 
-            <div
-              className={`hidden 2xl:flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border transition-all duration-300 ${
-                showSavedBadge
-                  ? 'opacity-100 bg-emerald-50 text-[#15803D] border-emerald-200'
-                  : 'opacity-0 pointer-events-none border-transparent'
-              }`}
-              aria-live="polite"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>Đã lưu</span>
-            </div>
-
             <button
               type="button"
               onClick={handlePreviewStreak}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-[#D97706] text-xs font-semibold whitespace-nowrap transition-transform cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-[#D97706] text-xs font-semibold whitespace-nowrap transition-transform cursor-pointer shrink-0 ${
                 flamePulse ? 'xh-streak-pop ring-2 ring-amber-400/60' : ''
               }`}
               title="Xem hiệu ứng chuỗi ngày học"
@@ -644,8 +632,23 @@ export default function Layout({
                   flamePulse ? 'xh-flame-flicker' : ''
                 }`}
               />
-              <span>{streakDays} ngày</span>
+              <span>
+                {streakDays}
+                <span className="hidden lg:inline"> ngày</span>
+              </span>
             </button>
+
+            <div
+              className={`pointer-events-none absolute right-0 top-[calc(100%+10px)] flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full border shadow-xs whitespace-nowrap transition-all duration-300 ${
+                showSavedBadge
+                  ? 'opacity-100 translate-y-0 bg-emerald-50/95 text-[#15803D] border-emerald-200'
+                  : 'opacity-0 -translate-y-1 border-transparent'
+              }`}
+              aria-live="polite"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Đã lưu</span>
+            </div>
           </div>
         </div>
       </header>
