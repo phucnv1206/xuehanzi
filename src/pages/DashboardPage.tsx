@@ -72,6 +72,8 @@ const QUIZ_MODE_LABELS: Record<QuizMode, string> = {
   'writing-recall': 'Viết nhớ chữ',
   'fill-blank': 'Điền từ vào câu',
   'sentence-order': 'Sắp xếp câu',
+  'speaking-read': 'Luyện nói · Đọc to',
+  'speaking-vi-zh': 'Việt → Nói tiếng Trung',
   mixed: 'Tổng hợp',
 };
 

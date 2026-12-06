@@ -4,6 +4,7 @@ import {
   ChevronUp,
   Layers2,
   MessageCircle,
+  Mic,
   PenTool,
   Sparkles,
   Volume2,
@@ -26,6 +27,7 @@ interface VocabListViewProps {
   getWordStatus: (id: string) => WordStatus;
   onStatusChange: (wordId: string, status: WordStatus) => void;
   onPracticeWriting: (wordId: string) => void;
+  onPracticeSpeaking?: (word: VocabDisplayItem) => void;
 }
 
 const LEVEL_BADGE_COLORS: Record<number, string> = {
@@ -40,6 +42,7 @@ export default function VocabListView({
   getWordStatus,
   onStatusChange,
   onPracticeWriting,
+  onPracticeSpeaking,
 }: VocabListViewProps) {
   const [expandedExamples, setExpandedExamples] = useState<
     Record<string, boolean>
@@ -301,13 +304,23 @@ export default function VocabListView({
                   </div>
                 </div>
 
-                {/* Right: Status controls + Practice Writing */}
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-[#F0ECE6]">
+                {/* Right: Status controls + Practice Speaking & Writing */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-[#F0ECE6]">
                   <StatusPills
                     status={status}
                     onChange={(next) => onStatusChange(word.id, next)}
                     compact
                   />
+                  {onPracticeSpeaking && (
+                    <button
+                      type="button"
+                      onClick={() => onPracticeSpeaking(word)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50/70 hover:bg-[#C83E37] text-[#C83E37] hover:text-white border border-red-200/80 hover:border-[#C83E37] transition-colors cursor-pointer"
+                    >
+                      <Mic className="w-3.5 h-3.5" />
+                      <span>Luyện nói</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onPracticeWriting(word.id)}

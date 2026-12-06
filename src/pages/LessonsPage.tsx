@@ -193,6 +193,7 @@ export default function LessonsPage({
     >
       {activeLesson ? (
         <LessonDetailView
+          key={activeLesson.id}
           lesson={activeLesson}
           onBack={() => setActiveLessonId(null)}
           onNextLesson={
@@ -215,8 +216,8 @@ export default function LessonsPage({
             Bài học theo lộ trình
           </h1>
           <p className="text-sm text-stone-500 mt-1">
-            Mỗi bài khóa gồm 4 bước trọn vẹn: Từ vựng → Ngữ pháp → Hội thoại bài
-            khóa → Kiểm tra tổng hợp cuối bài.
+            Mỗi bài khóa gồm 4 bước trọn vẹn: Từ vựng &amp; Phát âm → Ngữ pháp →
+            Hội thoại &amp; Luyện nói → Kiểm tra tổng hợp cuối bài.
           </p>
         </div>
 

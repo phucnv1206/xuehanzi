@@ -1616,7 +1616,7 @@ const SPEECH_MODELS = {
     sizeMB: 57,
     minBytes: 40 * 1024 * 1024,
     url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
-    description: 'Cân bằng tốt tốc độ, RAM và độ chính xác tiếng Trung phổ thông.',
+    description: 'Cân bằng tốt giữa tốc độ xử lý và độ chính xác tiếng Trung phổ thông.',
   },
   small: {
     id: 'small',

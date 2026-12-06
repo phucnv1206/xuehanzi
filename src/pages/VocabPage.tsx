@@ -50,6 +50,9 @@ import {
 } from '../components/layout/PageTransition';
 
 const RadicalsPage = lazy(() => import('./RadicalsPage'));
+const VocabSpeakingModal = lazy(
+  () => import('../components/vocab/VocabSpeakingModal'),
+);
 
 type VocabSourceMode = 'hsk30' | 'daily-life' | 'radicals';
 
@@ -141,6 +144,9 @@ export default function VocabPage({
   );
   const [srsMode, setSrsMode] = useState<boolean>(initialSrsMode);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const [speakingWord, setSpeakingWord] = useState<VocabDisplayItem | null>(
+    null,
+  );
 
   useEffect(() => {
     if (initialSrsMode) {
@@ -870,6 +876,7 @@ export default function VocabPage({
               getWordStatus={getWordStatus}
               onStatusChange={handleStatusChange}
               onPracticeWriting={onPracticeWriting}
+              onPracticeSpeaking={setSpeakingWord}
             />
           ) : (
             <VocabFlashcardView
@@ -879,6 +886,7 @@ export default function VocabPage({
               onStatusChange={handleStatusChange}
               onRateSrs={handleRateSrs}
               onPracticeWriting={onPracticeWriting}
+              onPracticeSpeaking={setSpeakingWord}
               srsMode={srsMode}
               dueCount={dueWordIdSet.size}
               onToggleSrsMode={() => setSrsMode((v) => !v)}
@@ -887,6 +895,15 @@ export default function VocabPage({
         </SubViewTransition>
       </div>
         </>
+      )}
+
+      {speakingWord && (
+        <Suspense fallback={null}>
+          <VocabSpeakingModal
+            word={speakingWord}
+            onClose={() => setSpeakingWord(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

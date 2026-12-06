@@ -38,7 +38,7 @@ const STEPS: {
 }[] = [
   { id: 'vocab', num: 1, label: 'Từ vựng', icon: BookOpen },
   { id: 'grammar', num: 2, label: 'Ngữ pháp', icon: BookText },
-  { id: 'dialogue', num: 3, label: 'Bài khóa', icon: MessageSquareText },
+  { id: 'dialogue', num: 3, label: 'Hội thoại & Nói', icon: MessageSquareText },
   { id: 'quiz', num: 4, label: 'Kiểm tra', icon: ClipboardCheck },
 ];
 
@@ -182,6 +182,7 @@ export default function LessonDetailView({
       >
         {activeStep === 'vocab' && (
           <LessonVocabTab
+            key={lesson.id}
             words={words}
             onNextStep={() => setActiveStep('grammar')}
             onNavigate={onNavigate}
@@ -198,6 +199,8 @@ export default function LessonDetailView({
 
         {activeStep === 'dialogue' && (
           <LessonDialogueTab
+            key={lesson.id}
+            lessonId={lesson.id}
             titleZh={lesson.titleZh}
             titlePinyin={lesson.titlePinyin}
             titleVi={lesson.titleVi}

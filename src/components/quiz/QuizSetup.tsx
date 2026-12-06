@@ -10,6 +10,8 @@ import {
   Languages,
   LayoutGrid,
   ListOrdered,
+  MessageSquareText,
+  Mic,
   PenTool,
   Play,
   SlidersHorizontal,
@@ -67,6 +69,10 @@ function ModeIcon({ mode, className }: { mode: QuizMode; className?: string }) {
       return <FileText className={className} />;
     case 'sentence-order':
       return <ListOrdered className={className} />;
+    case 'speaking-read':
+      return <Mic className={className} />;
+    case 'speaking-vi-zh':
+      return <MessageSquareText className={className} />;
     case 'mixed':
       return <Sparkles className={className} />;
   }
@@ -204,7 +210,11 @@ export default function QuizSetup({
   };
 
   const showPinyinOption =
-    config.mode === 'hanzi-to-vi' || config.mode === 'fill-blank' || config.mode === 'mixed';
+    config.mode === 'hanzi-to-vi' ||
+    config.mode === 'fill-blank' ||
+    config.mode === 'speaking-read' ||
+    config.mode === 'speaking-vi-zh' ||
+    config.mode === 'mixed';
   const showStrictToneOption = config.mode === 'pinyin-input' || config.mode === 'mixed';
 
   return (
@@ -216,12 +226,12 @@ export default function QuizSetup({
             Kiểm tra &amp; Đánh giá từ vựng
           </h1>
           <p className="mt-1 text-sm text-[#57534E]">
-            Chọn từ 9 dạng bài kiểm tra (gồm 2 dạng chuẩn đề thi HSK thật) và phạm vi HSK 1–9.
+            Chọn từ 11 dạng bài kiểm tra (gồm 2 dạng chuẩn đề thi HSK thật và 2 dạng Luyện nói chấm phát âm) và phạm vi HSK 1–9.
           </p>
         </div>
       </div>
 
-      {/* Step 1: 9 Quiz Mode Cards */}
+      {/* Step 1: 11 Quiz Mode Cards */}
       <section data-tour="tour-quiz-modes" className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-6">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C83E37] text-xs font-bold text-white">
@@ -308,7 +318,9 @@ export default function QuizSetup({
                 <span>
                   {config.mode === 'fill-blank'
                     ? 'Hiển thị Pinyin trên 4 đáp án (tắt để thi chuẩn HSK 3–4)'
-                    : 'Hiển thị Pinyin dưới chữ Hán'}
+                    : config.mode === 'speaking-vi-zh'
+                      ? 'Mặc định bật gợi ý Pinyin khi dịch nói'
+                      : 'Hiển thị Pinyin dưới chữ Hán'}
                 </span>
               </label>
             )}

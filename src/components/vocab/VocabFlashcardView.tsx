@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   MessageCircle,
+  Mic,
   PenTool,
   RotateCw,
   Shuffle,
@@ -28,6 +29,7 @@ interface VocabFlashcardViewProps {
   onStatusChange: (wordId: string, status: WordStatus) => void;
   onRateSrs: (wordId: string, rating: SrsRating) => void;
   onPracticeWriting: (wordId: string) => void;
+  onPracticeSpeaking?: (word: VocabDisplayItem) => void;
   srsMode: boolean;
   dueCount: number;
   onToggleSrsMode: () => void;
@@ -61,6 +63,7 @@ export default function VocabFlashcardView({
   onStatusChange,
   onRateSrs,
   onPracticeWriting,
+  onPracticeSpeaking,
   srsMode,
   dueCount,
   onToggleSrsMode,
@@ -526,14 +529,26 @@ export default function VocabFlashcardView({
               onChange={(next) => onStatusChange(current.id, next)}
             />
 
-            <button
-              type="button"
-              onClick={() => onPracticeWriting(current.id)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <PenTool className="w-3.5 h-3.5" />
-              <span>Tập viết từ này</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {onPracticeSpeaking && (
+                <button
+                  type="button"
+                  onClick={() => onPracticeSpeaking(current)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-[#C83E37] text-[#C83E37] hover:text-white border border-red-200 hover:border-[#C83E37] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  <span>Luyện nói</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onPracticeWriting(current.id)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <PenTool className="w-3.5 h-3.5" />
+                <span>Tập viết từ này</span>
+              </button>
+            </div>
           </div>
         </>
       )}

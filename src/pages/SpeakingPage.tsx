@@ -18,6 +18,7 @@ import {
   EyeOff,
   FileText,
   Gauge,
+  GraduationCap,
   Loader2,
   MessageSquareText,
   Mic,
@@ -55,12 +56,13 @@ import {
   SubViewTransition,
   useTransitionDirection,
 } from '../components/layout/PageTransition';
+import PronunciationGuidePanel from '../components/speaking/PronunciationGuidePanel';
 
 interface SpeakingPageProps {
   onNavigate?: (page: AppPage) => void;
 }
 
-type SpeakingMode = 'passage' | 'sentence' | 'free';
+type SpeakingMode = 'passage' | 'sentence' | 'free' | 'guide';
 type SentenceSource = 'hsk30' | 'daily';
 
 const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -94,6 +96,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     () => targetHskLevel ?? 1,
   );
   const [sentenceSource, setSentenceSource] = useState<SentenceSource>('hsk30');
+  const [sentenceScope, setSentenceScope] = useState<'word' | 'example'>('word');
   const [passageIdx, setPassageIdx] = useState(0);
   const [passageScope, setPassageScope] = useState<'full' | 'sentence'>('full');
   const [passageSentenceIdx, setPassageSentenceIdx] = useState(0);
@@ -160,6 +163,8 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         id: w.id,
         badge: 'Đời sống',
         headword: w.hanzi,
+        wordPinyin: w.pinyin,
+        wordMeaning: w.meaningVi,
         zh: w.example.hanzi,
         pinyin: w.example.pinyin,
         vi: w.example.meaningVi,
@@ -172,6 +177,8 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         id: w.id,
         badge: `HSK ${w.level}`,
         headword: w.hanzi,
+        wordPinyin: w.pinyin,
+        wordMeaning: w.meaningVi,
         zh: w.example.hanzi,
         pinyin: w.example.pinyin,
         vi: w.example.meaningVi,
@@ -209,18 +216,24 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     }
 
     if (mode === 'sentence' && currentSentenceItem) {
+      const zh =
+        sentenceScope === 'word'
+          ? currentSentenceItem.headword
+          : currentSentenceItem.zh;
+      const pinyin =
+        sentenceScope === 'word'
+          ? currentSentenceItem.wordPinyin
+          : currentSentenceItem.pinyin;
+      const vi =
+        sentenceScope === 'word'
+          ? currentSentenceItem.wordMeaning
+          : currentSentenceItem.vi;
       return {
-        zh: currentSentenceItem.zh,
-        pinyin: currentSentenceItem.pinyin,
-        vi: currentSentenceItem.vi,
-        sentences: [
-          {
-            zh: currentSentenceItem.zh,
-            pinyin: currentSentenceItem.pinyin,
-            vi: currentSentenceItem.vi,
-          },
-        ],
-        charCount: extractCjkChars(currentSentenceItem.zh).length,
+        zh,
+        pinyin,
+        vi,
+        sentences: [{ zh, pinyin, vi }],
+        charCount: extractCjkChars(zh).length,
       };
     }
 
@@ -238,6 +251,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     passageScope,
     passageSentenceIdx,
     currentSentenceItem,
+    sentenceScope,
     freeReferenceText,
   ]);
 
@@ -701,7 +715,26 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     setRecordingSeconds(0);
   };
 
-  const modeOrder = mode === 'passage' ? 0 : mode === 'sentence' ? 1 : 2;
+  const handleSwitchMode = (nextMode: SpeakingMode) => {
+    if (nextMode === mode) return;
+    if (isRecording) {
+      handleAbortRecording();
+    }
+    if (isPlayingSample) {
+      sampleStopRef.current = true;
+      stopSpeaking();
+      setIsPlayingSample(false);
+    }
+    if (isTranscribing) {
+      window.xuehanziSpeech?.cancel().catch(() => {});
+      setIsTranscribing(false);
+    }
+    setMode(nextMode);
+    clearEvaluation();
+  };
+
+  const modeOrder =
+    mode === 'passage' ? 0 : mode === 'sentence' ? 1 : mode === 'free' ? 2 : 3;
   const modeDirection = useTransitionDirection(modeOrder);
 
   const freeSpokenCount = useMemo(
@@ -726,7 +759,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             Phòng Luyện nói & Chấm phát âm
           </h1>
           <p className="text-sm text-stone-500 mt-1">
-            Ghi âm từ đơn, câu giao tiếp hoặc <strong>đọc liền cả đoạn văn dài nhiều phút</strong> · Chấm từng chữ Hán & thanh điệu đồng âm · Tự giải phóng 100% RAM ngay khi xử lý xong
+            Ghi âm từ đơn, câu giao tiếp hoặc <strong>đọc liền cả đoạn văn dài nhiều phút</strong> · Chấm từng chữ Hán & thanh điệu đồng âm
           </p>
         </div>
 
@@ -761,7 +794,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                 Bộ nhận diện giọng nói tiếng Trung Offline (Whisper)
               </h2>
               <p className="text-xs text-stone-500 mt-1">
-                Tải <strong>1 lần duy nhất</strong> vào bộ nhớ máy, dùng mãi mãi không cần mạng hay API key. Khi không chấm điểm hoặc rời tab, tiến trình tự tắt và <strong>chiếm 0 MB RAM</strong>.
+                Tải <strong>1 lần duy nhất</strong> vào bộ nhớ máy, dùng mãi mãi không cần mạng hay API key.
               </p>
             </div>
             {isSelectedModelReady && (
@@ -899,14 +932,11 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       {/* Mode Switcher */}
       <div
         data-tour="tour-speaking-modes"
-        className="grid grid-cols-1 md:grid-cols-3 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
       >
         <button
           type="button"
-          onClick={() => {
-            setMode('passage');
-            clearEvaluation();
-          }}
+          onClick={() => handleSwitchMode('passage')}
           className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             mode === 'passage'
               ? 'bg-white border-[#C83E37] ring-2 ring-[#C83E37]/15 shadow-xs'
@@ -934,10 +964,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
 
         <button
           type="button"
-          onClick={() => {
-            setMode('sentence');
-            clearEvaluation();
-          }}
+          onClick={() => handleSwitchMode('sentence')}
           className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             mode === 'sentence'
               ? 'bg-white border-indigo-600 ring-2 ring-indigo-600/15 shadow-xs'
@@ -965,10 +992,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
 
         <button
           type="button"
-          onClick={() => {
-            setMode('free');
-            clearEvaluation();
-          }}
+          onClick={() => handleSwitchMode('free')}
           className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
             mode === 'free'
               ? 'bg-white border-emerald-600 ring-2 ring-emerald-600/15 shadow-xs'
@@ -993,10 +1017,45 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             </p>
           </div>
         </button>
+
+        <button
+          type="button"
+          onClick={() => handleSwitchMode('guide')}
+          className={`flex items-center gap-3 p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+            mode === 'guide'
+              ? 'bg-white border-amber-600 ring-2 ring-amber-600/15 shadow-xs'
+              : 'bg-white/75 border-[#E7E2DA] hover:bg-white'
+          }`}
+        >
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              mode === 'guide'
+                ? 'bg-amber-600 text-white'
+                : 'bg-amber-50 text-amber-700'
+            }`}
+          >
+            <GraduationCap className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-bold text-[#1C1917]">
+              Hướng dẫn phát âm
+            </div>
+            <p className="text-xs text-stone-500 mt-0.5">
+              Thanh điệu, Thanh mẫu, Vận mẫu & Biến điệu
+            </p>
+          </div>
+        </button>
       </div>
 
       {/* Main Content Area */}
       <SubViewTransition transitionKey={mode} direction={modeDirection}>
+        {mode === 'guide' ? (
+          <PronunciationGuidePanel
+            selectedModel={selectedModel}
+            isModelReady={isSelectedModelReady}
+            onOpenModelPanel={() => setShowModelPanel(true)}
+          />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Column: Material Selector & Target Text */}
           <div className="lg:col-span-7 space-y-4">
@@ -1004,37 +1063,70 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             {mode !== 'free' && (
               <div className="bg-white rounded-2xl border border-[#E7E2DA] p-4 space-y-3">
                 {mode === 'sentence' && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSentenceSource('hsk30');
-                        setSentenceIdx(0);
-                        clearEvaluation();
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
-                        sentenceSource === 'hsk30'
-                          ? 'bg-[#C83E37] text-white border-[#C83E37]'
-                          : 'bg-[#FAF8F5] text-stone-600 border-[#E7E2DA] hover:bg-stone-100'
-                      }`}
-                    >
-                      Câu mẫu HSK 1–9
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSentenceSource('daily');
-                        setSentenceIdx(0);
-                        clearEvaluation();
-                      }}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
-                        sentenceSource === 'daily'
-                          ? 'bg-[#C83E37] text-white border-[#C83E37]'
-                          : 'bg-[#FAF8F5] text-stone-600 border-[#E7E2DA] hover:bg-stone-100'
-                      }`}
-                    >
-                      Khẩu ngữ Đời sống (480)
-                    </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSentenceSource('hsk30');
+                          setSentenceIdx(0);
+                          clearEvaluation();
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                          sentenceSource === 'hsk30'
+                            ? 'bg-[#C83E37] text-white border-[#C83E37]'
+                            : 'bg-[#FAF8F5] text-stone-600 border-[#E7E2DA] hover:bg-stone-100'
+                        }`}
+                      >
+                        Từ & Câu HSK 1–9
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSentenceSource('daily');
+                          setSentenceIdx(0);
+                          clearEvaluation();
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                          sentenceSource === 'daily'
+                            ? 'bg-[#C83E37] text-white border-[#C83E37]'
+                            : 'bg-[#FAF8F5] text-stone-600 border-[#E7E2DA] hover:bg-stone-100'
+                        }`}
+                      >
+                        Khẩu ngữ Đời sống (480)
+                      </button>
+                    </div>
+
+                    <div className="inline-flex items-center bg-[#F5F1EB] p-1 rounded-xl border border-[#E7E2DA]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSentenceScope('word');
+                          clearEvaluation();
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                          sentenceScope === 'word'
+                            ? 'bg-white text-[#C83E37] shadow-xs'
+                            : 'text-stone-600 hover:text-[#1C1917]'
+                        }`}
+                      >
+                        Đọc từ đơn
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSentenceScope('example');
+                          clearEvaluation();
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                          sentenceScope === 'example'
+                            ? 'bg-white text-[#C83E37] shadow-xs'
+                            : 'text-stone-600 hover:text-[#1C1917]'
+                        }`}
+                      >
+                        Đọc câu ví dụ
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1521,7 +1613,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                     </div>
                     {lastDurationMs > 0 && (
                       <div className="text-[11px] text-stone-400">
-                        Xử lý {(lastDurationMs / 1000).toFixed(1)}s · RAM đã giải phóng
+                        Xử lý {(lastDurationMs / 1000).toFixed(1)}s
                       </div>
                     )}
                   </div>
@@ -1730,6 +1822,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             )}
           </div>
         </div>
+        )}
       </SubViewTransition>
     </div>
   );

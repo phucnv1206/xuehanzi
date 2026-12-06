@@ -172,6 +172,8 @@ export type QuizMode =
   | 'writing-recall'
   | 'fill-blank'
   | 'sentence-order'
+  | 'speaking-read'
+  | 'speaking-vi-zh'
   | 'mixed';
 
 export interface QuizHistoryEntry {

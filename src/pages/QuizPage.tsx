@@ -15,6 +15,7 @@ import MatchingRound from '../components/quiz/MatchingRound';
 import WritingRecallQuestion from '../components/quiz/WritingRecallQuestion';
 import FillBlankQuestion from '../components/quiz/FillBlankQuestion';
 import SentenceOrderQuestion from '../components/quiz/SentenceOrderQuestion';
+import SpeakingQuestion from '../components/quiz/SpeakingQuestion';
 import QuizSummary from '../components/quiz/QuizSummary';
 import QuizFeedbackFx, { type QuizFeedbackEvent } from '../components/quiz/QuizFeedbackFx';
 import {
@@ -475,6 +476,21 @@ export default function QuizPage({
                 {currentQuestion.mode === 'writing-recall' && (
                   <WritingRecallQuestion
                     word={currentQuestion.word}
+                    isLast={currentIndex >= questions.length - 1}
+                    onAnswer={handleQuestionAnswer}
+                    onNext={handleNextQuestion}
+                  />
+                )}
+
+                {(currentQuestion.mode === 'speaking-read' ||
+                  currentQuestion.mode === 'speaking-vi-zh') && (
+                  <SpeakingQuestion
+                    word={currentQuestion.word}
+                    promptMode={
+                      currentQuestion.mode === 'speaking-vi-zh' ? 'vi-to-zh' : 'read'
+                    }
+                    targetKind={currentQuestion.speakingTarget ?? 'word'}
+                    defaultShowPinyin={config.showPinyin}
                     isLast={currentIndex >= questions.length - 1}
                     onAnswer={handleQuestionAnswer}
                     onNext={handleNextQuestion}

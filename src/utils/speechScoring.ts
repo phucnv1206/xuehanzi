@@ -255,7 +255,10 @@ export function scoreChineseSpeech(
  * 16 kHz mono 16-bit PCM WAV Uint8Array suitable for Whisper.cpp.
  * Explicitly closes AudioContext immediately to avoid retaining audio RAM.
  */
-export async function encodeBlobTo16kMonoWav(blob: Blob): Promise<Uint8Array> {
+export async function encodeBlobTo16kMonoWav(
+  blob: Blob,
+  padSilenceMs = 260,
+): Promise<Uint8Array> {
   const arrayBuf = await blob.arrayBuffer();
   const AudioCtx =
     window.AudioContext ||
@@ -271,6 +274,7 @@ export async function encodeBlobTo16kMonoWav(blob: Blob): Promise<Uint8Array> {
   }
 
   const targetRate = 16000;
+  const padSamples = Math.max(0, Math.round((padSilenceMs / 1000) * targetRate));
   const targetLength = Math.max(1, Math.ceil(decoded.duration * targetRate));
   const offline = new OfflineAudioContext(1, targetLength, targetRate);
   const src = offline.createBufferSource();
@@ -289,7 +293,7 @@ export async function encodeBlobTo16kMonoWav(blob: Blob): Promise<Uint8Array> {
   }
   const gain = peak > 0.008 && peak < 0.4 ? Math.min(4, 0.75 / peak) : 1;
 
-  const numSamples = samples.length;
+  const numSamples = samples.length + padSamples * 2;
   const wavBuf = new ArrayBuffer(44 + numSamples * 2);
   const view = new DataView(wavBuf);
 
@@ -313,8 +317,8 @@ export async function encodeBlobTo16kMonoWav(blob: Blob): Promise<Uint8Array> {
   writeStr(36, 'data');
   view.setUint32(40, numSamples * 2, true);
 
-  let offset = 44;
-  for (let i = 0; i < numSamples; i += 1) {
+  let offset = 44 + padSamples * 2;
+  for (let i = 0; i < samples.length; i += 1) {
     const s = Math.max(-1, Math.min(1, samples[i] * gain));
     view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     offset += 2;

@@ -391,11 +391,20 @@ export default function QuizSummary({
 
                     <p className="mt-0.5 text-sm text-[#1C1917]">{entry.word.meaningVi}</p>
 
-                    {!entry.isCorrect && entry.userAnswer && (
+                    {(entry.mode === 'speaking-read' || entry.mode === 'speaking-vi-zh') &&
+                    entry.userAnswer ? (
+                      <p
+                        className={`mt-0.5 text-xs ${
+                          entry.isCorrect ? 'text-[#15803D]' : 'text-[#C83E37]'
+                        }`}
+                      >
+                        Kết quả đọc: <span className="font-medium">{entry.userAnswer}</span>
+                      </p>
+                    ) : !entry.isCorrect && entry.userAnswer ? (
                       <p className="mt-0.5 text-xs text-[#C83E37]">
                         Trả lời của bạn: <span className="font-medium">{entry.userAnswer}</span>
                       </p>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 

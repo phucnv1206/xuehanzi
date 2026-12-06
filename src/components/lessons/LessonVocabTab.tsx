@@ -1,8 +1,13 @@
-import { ArrowRight, BookOpen, PenTool, Volume2 } from 'lucide-react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { ArrowRight, BookOpen, Mic, PenTool, Volume2 } from 'lucide-react';
 import type { AppPage, VocabWord } from '../../types';
 import { useProgressStore } from '../../store/useProgressStore';
-import { speakChinese } from '../../utils/tts';
+import { speakChinese, stopSpeaking } from '../../utils/tts';
 import StatusPills from '../vocab/StatusPills';
+
+const VocabSpeakingModal = lazy(
+  () => import('../vocab/VocabSpeakingModal'),
+);
 
 interface LessonVocabTabProps {
   words: VocabWord[];
@@ -16,6 +21,17 @@ export default function LessonVocabTab({
   onNavigate,
 }: LessonVocabTabProps) {
   const { getWordStatus, setWordStatus } = useProgressStore();
+  const [speakingWord, setSpeakingWord] = useState<VocabWord | null>(null);
+
+  useEffect(() => {
+    setSpeakingWord(null);
+  }, [words]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
 
   const masteredCount = words.filter(
     (w) => getWordStatus(w.id) === 'mastered',
@@ -100,6 +116,19 @@ export default function LessonVocabTab({
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          stopSpeaking();
+                          setSpeakingWord(word);
+                        }}
+                        title="Luyện nói từ này"
+                        aria-label={`Luyện nói ${word.hanzi}`}
+                        className="inline-flex items-center gap-1 h-8 px-2 rounded-lg bg-red-50/80 hover:bg-[#C83E37] text-[#C83E37] hover:text-white border border-red-200/80 hover:border-[#C83E37] text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <Mic className="w-3.5 h-3.5" />
+                        <span>Luyện nói</span>
+                      </button>
                       {onNavigate && (
                         <button
                           type="button"
@@ -173,6 +202,16 @@ export default function LessonVocabTab({
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>
+
+      {/* Lazy-loaded Vocab Speaking Modal */}
+      {speakingWord && (
+        <Suspense fallback={null}>
+          <VocabSpeakingModal
+            word={speakingWord}
+            onClose={() => setSpeakingWord(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

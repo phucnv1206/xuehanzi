@@ -18,7 +18,9 @@ export type SubQuestionMode =
   | 'listening'
   | 'pinyin-input'
   | 'writing-recall'
-  | 'fill-blank';
+  | 'fill-blank'
+  | 'speaking-read'
+  | 'speaking-vi-zh';
 
 export interface QuizConfig {
   mode: QuizMode;
@@ -75,6 +77,7 @@ export interface QuizQuestion {
   word: VocabWord;
   mode: SubQuestionMode;
   options?: VocabWord[];
+  speakingTarget?: 'word' | 'sentence';
 }
 
 export type QuizResultItem =
@@ -175,6 +178,22 @@ export const QUIZ_MODE_LIST: QuizModeMeta[] = [
     isExamFormat: true,
   },
   {
+    id: 'speaking-read',
+    title: 'Đọc to từ & câu tiếng Trung',
+    subtitle: 'Chấm phát âm bằng giọng nói',
+    description: 'Nhìn từ vựng và câu ví dụ tiếng Trung rồi đọc to để chấm độ chính xác từng chữ Hán ngay trên máy.',
+    badge: 'Luyện nói',
+    minWords: 1,
+  },
+  {
+    id: 'speaking-vi-zh',
+    title: 'Nhìn tiếng Việt → Nói tiếng Trung',
+    subtitle: 'Phản xạ dịch nói hai chiều',
+    description: 'Đọc cụm từ hoặc câu tiếng Việt và tự nói lại bằng tiếng Trung, chấm phát âm & đối chiếu từng chữ Hán.',
+    badge: 'Luyện nói',
+    minWords: 1,
+  },
+  {
     id: 'mixed',
     title: 'Kiểm tra tổng hợp',
     subtitle: 'Đa kỹ năng toàn diện',
@@ -200,6 +219,8 @@ export const SUB_MODE_LABELS: Record<SubQuestionMode | 'matching' | 'sentence-or
   'writing-recall': 'Viết nhớ chữ',
   'fill-blank': 'Điền từ vào câu',
   'sentence-order': 'Sắp xếp câu',
+  'speaking-read': 'Luyện nói · Đọc to',
+  'speaking-vi-zh': 'Việt → Nói tiếng Trung',
   matching: 'Ghép thẻ',
 };
 
@@ -280,7 +301,12 @@ export function filterVocabWords(
     if (statusFilter === 'learning' && status !== 'learning') return false;
     if (statusFilter === 'mastered' && status !== 'mastered') return false;
 
-    if (mode === 'writing-recall' && extractCjkChars(word.hanzi).length === 0) {
+    if (
+      (mode === 'writing-recall' ||
+        mode === 'speaking-read' ||
+        mode === 'speaking-vi-zh') &&
+      extractCjkChars(word.hanzi).length === 0
+    ) {
       return false;
     }
 
@@ -481,6 +507,19 @@ export function buildQuestions(
   }
   const shuffledModes = config.mode === 'mixed' ? shuffleArray(mixedModeSequence) : [];
 
+  // For speaking modes, mix vocabulary words and example sentences evenly
+  const isSpeakingMode =
+    config.mode === 'speaking-read' || config.mode === 'speaking-vi-zh';
+  const speakingTargetSequence: ('word' | 'sentence')[] = [];
+  if (isSpeakingMode) {
+    for (let i = 0; i < selectedWords.length; i++) {
+      speakingTargetSequence.push(i % 2 === 0 ? 'word' : 'sentence');
+    }
+  }
+  const shuffledSpeakingTargets = isSpeakingMode
+    ? shuffleArray(speakingTargetSequence)
+    : [];
+
   return selectedWords.map((word, index) => {
     let subMode: SubQuestionMode;
     if (config.mode === 'mixed') {
@@ -505,11 +544,22 @@ export function buildQuestions(
       ? shuffleArray([word, ...pickDistractors(word, allWords, 3, subMode)])
       : undefined;
 
+    let speakingTarget: 'word' | 'sentence' | undefined;
+    if (subMode === 'speaking-read' || subMode === 'speaking-vi-zh') {
+      const desired = shuffledSpeakingTargets[index] ?? 'word';
+      const hasValidSentence =
+        Boolean(word.example?.hanzi) &&
+        Boolean(word.example?.meaningVi?.trim()) &&
+        extractCjkChars(word.example.hanzi).length >= 2;
+      speakingTarget = desired === 'sentence' && hasValidSentence ? 'sentence' : 'word';
+    }
+
     return {
       id: `${word.id}-${index}`,
       word,
       mode: subMode,
       options,
+      speakingTarget,
     };
   });
 }

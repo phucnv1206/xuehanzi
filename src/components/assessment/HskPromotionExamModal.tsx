@@ -13,9 +13,11 @@ import {
   Headphones,
   HelpCircle,
   Layers,
+  Mic,
   PenTool,
   RotateCcw,
   Send,
+  SkipForward,
   Sparkles,
   Square,
   Trophy,
@@ -30,6 +32,9 @@ import type { AppPage, HskLevel, ListeningDialogueLine } from '../../types';
 import { loadHanziCharData } from '../../utils/hanziLoader';
 import { matchPinyin } from '../../utils/pinyin';
 import { speakChinese, speakChineseTracked, stopSpeaking } from '../../utils/tts';
+import AssessmentSpeakingCard, {
+  type AssessmentSpeakingResult,
+} from './AssessmentSpeakingCard';
 import {
   buildPromotionExam,
   computeExamSkillBreakdown,
@@ -101,6 +106,16 @@ const SECTIONS_META: SectionMeta[] = [
     targetPage: 'writing',
     ctaLabelVi: 'Luyện viết',
     icon: PenTool,
+  },
+  {
+    id: 'speaking',
+    stepNum: 5,
+    labelVi: 'Kỹ năng Nói',
+    shortLabelVi: 'Nói',
+    descVi: '2 câu đọc phát âm (từ/câu HSK 1–2; câu & đoạn văn HSK 3–9)',
+    targetPage: 'speaking',
+    ctaLabelVi: 'Luyện nói',
+    icon: Mic,
   },
 ];
 
@@ -403,10 +418,13 @@ export default function HskPromotionExamModal({
   const [exam, setExam] = useState<PromotionExamBundle | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [results, setResults] = useState<Record<string, boolean>>({});
+  const [skippedIds, setSkippedIds] = useState<Record<string, boolean>>({});
+  const [speakingAccuracies, setSpeakingAccuracies] = useState<Record<string, number>>({});
   const [selectedMcqOption, setSelectedMcqOption] = useState<number | null>(null);
   const [typingInput, setTypingInput] = useState('');
   const [currentFeedback, setCurrentFeedback] = useState<{
     isCorrect: boolean;
+    isSkipped?: boolean;
     messageVi: string;
   } | null>(null);
 
@@ -443,6 +461,8 @@ export default function HskPromotionExamModal({
       setExam(null);
       setCurrentIndex(0);
       setResults({});
+      setSkippedIds({});
+      setSpeakingAccuracies({});
       setSelectedMcqOption(null);
       setTypingInput('');
       setCurrentFeedback(null);
@@ -452,9 +472,11 @@ export default function HskPromotionExamModal({
       recordedAttemptRef.current = false;
     } else {
       stopAllAudio();
+      window.xuehanziSpeech?.cancel().catch(() => {});
     }
     return () => {
       stopAllAudio();
+      window.xuehanziSpeech?.cancel().catch(() => {});
     };
   }, [isOpen, level, stopAllAudio]);
 
@@ -489,10 +511,13 @@ export default function HskPromotionExamModal({
 
   const startNewExam = useCallback(() => {
     stopAllAudio();
+    window.xuehanziSpeech?.cancel().catch(() => {});
     const fresh = buildPromotionExam(level);
     setExam(fresh);
     setCurrentIndex(0);
     setResults({});
+    setSkippedIds({});
+    setSpeakingAccuracies({});
     setSelectedMcqOption(null);
     setTypingInput('');
     setCurrentFeedback(null);
@@ -507,8 +532,13 @@ export default function HskPromotionExamModal({
 
   const summary = useMemo(() => {
     if (!exam || phase !== 'result') return null;
-    return computeExamSkillBreakdown(exam.questions, results);
-  }, [exam, phase, results]);
+    return computeExamSkillBreakdown(
+      exam.questions,
+      results,
+      skippedIds,
+      speakingAccuracies,
+    );
+  }, [exam, phase, results, skippedIds, speakingAccuracies]);
 
   // Persist exam attempt EXACTLY ONCE when entering result phase
   useEffect(() => {
@@ -616,6 +646,24 @@ export default function HskPromotionExamModal({
     [currentQuestion],
   );
 
+  const handleSpeakingComplete = useCallback(
+    (res: AssessmentSpeakingResult) => {
+      if (!currentQuestion || currentQuestion.section !== 'speaking') return;
+      setResults((prev) => ({ ...prev, [currentQuestion.id]: res.passed }));
+      if (res.skipped) {
+        setSkippedIds((prev) => ({ ...prev, [currentQuestion.id]: true }));
+      } else {
+        setSpeakingAccuracies((prev) => ({ ...prev, [currentQuestion.id]: res.accuracy }));
+      }
+      setCurrentFeedback({
+        isCorrect: res.passed,
+        isSkipped: res.skipped,
+        messageVi: res.noteVi,
+      });
+    },
+    [currentQuestion],
+  );
+
   const handleTypingSubmit = useCallback(
     (skip = false) => {
       if (
@@ -700,6 +748,11 @@ export default function HskPromotionExamModal({
     ? SECTIONS_META.findIndex((s) => s.id === currentQuestion.section)
     : 0;
 
+  const currentSectionTotal =
+    exam && currentQuestion
+      ? exam.questions.filter((q) => q.section === currentQuestion.section).length
+      : 4;
+
   const progressPct =
     exam && exam.questions.length > 0
       ? Math.round(((currentIndex + (isCurrentAnswered ? 1 : 0)) / exam.questions.length) * 100)
@@ -708,10 +761,10 @@ export default function HskPromotionExamModal({
   const weakestSkills = summary
     ? SECTIONS_META.map((sec) => {
         const stat = summary.skills[sec.id];
-        const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+        const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : null;
         return { ...sec, stat, pct };
       })
-        .filter((item) => item.pct < 75)
+        .filter((item): item is typeof item & { pct: number } => item.pct !== null && item.pct < 75)
         .sort((a, b) => a.pct - b.pct)
     : [];
 
@@ -753,7 +806,7 @@ export default function HskPromotionExamModal({
                   )}
                 </div>
                 <p className="text-xs text-stone-500">
-                  {phase === 'intro' && '4 kỹ năng toàn diện · 16 câu hỏi · Ngưỡng đạt ≥ 75%'}
+                  {phase === 'intro' && '5 kỹ năng toàn diện · 18 câu hỏi · Ngưỡng đạt ≥ 75%'}
                   {phase === 'active' &&
                     exam &&
                     `Câu ${currentIndex + 1}/${exam.questions.length} · Phần ${currentSectionOrder + 1}: ${SECTIONS_META[currentSectionOrder]?.labelVi}`}
@@ -783,7 +836,7 @@ export default function HskPromotionExamModal({
           {/* Active Exam Stepper + Overall Progress Bar */}
           {phase === 'active' && (
             <div className="space-y-2.5">
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5">
                 {SECTIONS_META.map((sec, idx) => {
                   const Icon = sec.icon;
                   const isDone = idx < currentSectionOrder;
@@ -791,7 +844,7 @@ export default function HskPromotionExamModal({
                   return (
                     <div
                       key={sec.id}
-                      className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                      className={`px-2 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition-colors ${
                         isCurrent
                           ? 'bg-[#C83E37] text-white border-[#C83E37] shadow-xs'
                           : isDone
@@ -830,7 +883,7 @@ export default function HskPromotionExamModal({
               <div className="p-5 rounded-2xl bg-gradient-to-br from-[#C83E37]/8 via-[#FAF8F5] to-[#D97706]/10 border border-[#E7E2DA] space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E7E2DA] text-xs font-bold text-[#C83E37]">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Đánh giá năng lực 4 kỹ năng HSK {level}
+                  Đánh giá năng lực 5 kỹ năng HSK {level}
                 </div>
                 <h3 className="text-lg sm:text-xl font-extrabold text-stone-900">
                   {nextLevel
@@ -838,20 +891,23 @@ export default function HskPromotionExamModal({
                     : 'Chinh phục bài thi tổng hợp đỉnh cao HSK 9!'}
                 </h3>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Đề thi được tổng hợp ngẫu nhiên từ kho Hội thoại, Từ vựng, Ngữ pháp và Viết chữ
-                  Khải thư chuẩn HSK 3.0 cấp {level}. Đạt từ <strong>12/16 câu (75%)</strong> trở
-                  lên sẽ mở khóa huy hiệu <strong>&ldquo;Đã vượt qua HSK {level}&rdquo;</strong>.
+                  Đề thi được tổng hợp ngẫu nhiên từ kho Hội thoại, Từ vựng, Ngữ pháp, Viết chữ
+                  Khải thư và Kỹ năng Nói chuẩn HSK 3.0 cấp {level}. Đạt từ{' '}
+                  <strong>≥ 75% số câu tính điểm</strong> sẽ mở khóa huy hiệu{' '}
+                  <strong>&ldquo;Đã vượt qua HSK {level}&rdquo;</strong>.
                 </p>
               </div>
 
-              {/* 4 Sections Overview Grid */}
+              {/* 5 Sections Overview Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {SECTIONS_META.map((sec) => {
                   const Icon = sec.icon;
                   return (
                     <div
                       key={sec.id}
-                      className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] flex items-start gap-3"
+                      className={`p-4 rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] flex items-start gap-3 ${
+                        sec.id === 'speaking' ? 'sm:col-span-2' : ''
+                      }`}
                     >
                       <div className="w-10 h-10 rounded-xl bg-white border border-[#E7E2DA] flex items-center justify-center text-[#C83E37] shrink-0">
                         <Icon className="w-5 h-5" />
@@ -874,11 +930,16 @@ export default function HskPromotionExamModal({
                   <div className="font-bold text-stone-800">Lưu ý trước khi làm bài</div>
                   <p>
                     • Đồng hồ sẽ tự động ghi nhận thời gian hoàn thành (không giới hạn cứng để bạn
-                    tập trung viết nét Hán tự chính xác).
+                    tập trung viết nét Hán tự và phát âm chính xác).
                   </p>
                   <p>
                     • Phần Viết chữ Khải thư hoạt động 100% offline; bạn có thể bật gợi ý bóng mờ
                     hoặc bỏ qua nếu gặp chữ khó.
+                  </p>
+                  <p>
+                    • Phần Nói chấm phát âm hoàn toàn offline bằng Whisper. Nếu bạn đang không có
+                    micro hoặc chưa cài đặt, có thể chọn <strong>Bỏ qua câu nói</strong> mà không
+                    bị tính điểm trừ.
                   </p>
                 </div>
               </div>
@@ -892,7 +953,7 @@ export default function HskPromotionExamModal({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#C83E37]/10 text-[#C83E37]">
                   {SECTIONS_META[currentSectionOrder]?.labelVi} · Câu{' '}
-                  {currentQuestion.indexInSection + 1}/4
+                  {currentQuestion.indexInSection + 1}/{currentSectionTotal}
                 </span>
                 {currentQuestion.section === 'listening' && (
                   <span className="text-xs font-semibold text-stone-500">
@@ -1259,23 +1320,47 @@ export default function HskPromotionExamModal({
                   </div>
                 )}
 
+              {/* -------- SECTION 5: SPEAKING (Whisper Offline Scoring) -------- */}
+              {currentQuestion.section === 'speaking' && (
+                <AssessmentSpeakingCard
+                  questionId={currentQuestion.id}
+                  zh={currentQuestion.zh}
+                  pinyin={currentQuestion.pinyin}
+                  vi={currentQuestion.vi}
+                  level={currentQuestion.level}
+                  promptType={currentQuestion.promptType}
+                  passageTitleVi={currentQuestion.passageTitleVi}
+                  passThresholdPct={currentQuestion.passThresholdPct}
+                  answered={isCurrentAnswered}
+                  onComplete={handleSpeakingComplete}
+                />
+              )}
+
               {/* Feedback Banner */}
               {currentFeedback && (
                 <div
                   className={`p-4 rounded-2xl border flex items-start gap-3 ${
-                    currentFeedback.isCorrect
-                      ? 'bg-[#15803D]/8 border-[#15803D]/25'
-                      : 'bg-[#C83E37]/8 border-[#C83E37]/25'
+                    currentFeedback.isSkipped
+                      ? 'bg-stone-100 border-[#E7E2DA]'
+                      : currentFeedback.isCorrect
+                        ? 'bg-[#15803D]/8 border-[#15803D]/25'
+                        : 'bg-[#C83E37]/8 border-[#C83E37]/25'
                   }`}
                 >
-                  {currentFeedback.isCorrect ? (
+                  {currentFeedback.isSkipped ? (
+                    <SkipForward className="w-5 h-5 text-stone-500 shrink-0 mt-0.5" />
+                  ) : currentFeedback.isCorrect ? (
                     <CheckCircle2 className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5" />
                   ) : (
                     <XCircle className="w-5 h-5 text-[#C83E37] shrink-0 mt-0.5" />
                   )}
                   <div className="text-xs sm:text-sm leading-relaxed text-stone-800">
                     <div className="font-bold mb-0.5">
-                      {currentFeedback.isCorrect ? 'Chính xác!' : 'Chưa đạt câu này'}
+                      {currentFeedback.isSkipped
+                        ? 'Đã bỏ qua (không tính điểm trừ)'
+                        : currentFeedback.isCorrect
+                          ? 'Chính xác!'
+                          : 'Chưa đạt câu này'}
                     </div>
                     <p className="text-stone-700">{currentFeedback.messageVi}</p>
                   </div>
@@ -1303,9 +1388,14 @@ export default function HskPromotionExamModal({
                   </div>
                   <p className="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto leading-relaxed">
                     {nextLevel
-                      ? `Chúc mừng bạn đã xuất sắc chinh phục cả 4 kỹ năng HSK ${level}! Bạn đã đủ điều kiện thăng cấp lên HSK ${nextLevel}.`
-                      : 'Phi thường! Bạn đã vượt qua bài thi đánh giá tổng hợp cấp độ cao nhất HSK 9 (Tinh thông) của chuẩn HSK 3.0!'}
+                      ? `Chúc mừng bạn đã xuất sắc chinh phục bài thi 5 kỹ năng HSK ${level}! Bạn đã đủ điều kiện thăng cấp lên HSK ${nextLevel}.`
+                      : 'Phi thường! Bạn đã vượt qua bài thi đánh giá tổng hợp 5 kỹ năng cấp độ cao nhất HSK 9 (Tinh thông) của chuẩn HSK 3.0!'}
                   </p>
+                  {summary.skippedSpeakingCount > 0 && (
+                    <p className="text-[11px] font-medium text-stone-500">
+                      (Đã bỏ qua {summary.skippedSpeakingCount} câu nói — không tính điểm trừ; điểm tính trên {summary.total} câu đã làm)
+                    </p>
+                  )}
 
                   {nextLevel && (
                     <div className="pt-1">
@@ -1324,7 +1414,7 @@ export default function HskPromotionExamModal({
               ) : (
                 <div className="p-6 rounded-2xl bg-gradient-to-br from-[#D97706]/10 via-[#FAF8F5] to-[#C83E37]/8 border border-[#D97706]/30 text-center space-y-2.5">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D97706]/15 text-[#D97706] text-xs font-bold">
-                    Chưa đạt ngưỡng 75% (Cần tối thiểu 12/16 câu)
+                    Chưa đạt ngưỡng 75% (Cần tối thiểu {Math.ceil(summary.total * 0.75)}/{summary.total} câu)
                   </div>
                   <div className="text-3xl sm:text-4xl font-extrabold text-stone-900">
                     {summary.score}/{summary.total}{' '}
@@ -1334,13 +1424,18 @@ export default function HskPromotionExamModal({
                     Bạn đã rất gần mục tiêu rồi! Hãy ôn tập kỹ các kỹ năng dưới 75% bên dưới rồi thử
                     lại một bộ đề HSK {level} mới nhé.
                   </p>
+                  {summary.skippedSpeakingCount > 0 && (
+                    <p className="text-[11px] font-medium text-stone-500">
+                      (Đã bỏ qua {summary.skippedSpeakingCount} câu nói — không tính điểm trừ; điểm tính trên {summary.total} câu đã làm)
+                    </p>
+                  )}
                 </div>
               )}
 
-              {/* 4 Individual Skill Progress Bars */}
+              {/* 5 Individual Skill Progress Bars */}
               <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] space-y-3">
                 <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-stone-500">
-                  <span>Điểm chi tiết 4 kỹ năng</span>
+                  <span>Điểm chi tiết 5 kỹ năng</span>
                   <span>Thời gian: {formatDuration(elapsedSec)}</span>
                 </div>
 
@@ -1348,30 +1443,56 @@ export default function HskPromotionExamModal({
                   {SECTIONS_META.map((sec) => {
                     const Icon = sec.icon;
                     const stat = summary.skills[sec.id];
+                    const isSpeakingSkippedAll =
+                      sec.id === 'speaking' && stat.total === 0 && summary.skills.speaking.skipped > 0;
                     const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
-                    const barColor =
-                      pct >= 75 ? 'bg-[#15803D]' : pct >= 50 ? 'bg-[#D97706]' : 'bg-[#C83E37]';
-                    const textColor =
-                      pct >= 75 ? 'text-[#15803D]' : pct >= 50 ? 'text-[#D97706]' : 'text-[#C83E37]';
+                    const barColor = isSpeakingSkippedAll
+                      ? 'bg-stone-300'
+                      : pct >= 75
+                        ? 'bg-[#15803D]'
+                        : pct >= 50
+                          ? 'bg-[#D97706]'
+                          : 'bg-[#C83E37]';
+                    const textColor = isSpeakingSkippedAll
+                      ? 'text-stone-500'
+                      : pct >= 75
+                        ? 'text-[#15803D]'
+                        : pct >= 50
+                          ? 'text-[#D97706]'
+                          : 'text-[#C83E37]';
 
                     return (
                       <div
                         key={sec.id}
-                        className="p-3.5 rounded-xl bg-white border border-[#E7E2DA] space-y-2"
+                        className={`p-3.5 rounded-xl bg-white border border-[#E7E2DA] space-y-2 ${
+                          sec.id === 'speaking' ? 'sm:col-span-2' : ''
+                        }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2 text-sm font-bold text-stone-800">
                             <Icon className="w-4 h-4 text-[#C83E37]" />
                             {sec.labelVi}
                           </div>
-                          <span className={`text-xs font-extrabold ${textColor}`}>
-                            {stat.correct}/{stat.total} ({pct}%)
-                          </span>
+                          {isSpeakingSkippedAll ? (
+                            <span className="text-xs font-semibold text-stone-500">
+                              Đã bỏ qua ({summary.skills.speaking.skipped}/{summary.skills.speaking.planned} câu · không trừ điểm)
+                            </span>
+                          ) : (
+                            <span className={`text-xs font-extrabold ${textColor}`}>
+                              {stat.correct}/{stat.total} ({pct}%)
+                              {sec.id === 'speaking' &&
+                                summary.skills.speaking.avgAccuracy !== null &&
+                                ` · Phát âm TB ${summary.skills.speaking.avgAccuracy}%`}
+                              {sec.id === 'speaking' &&
+                                summary.skills.speaking.skipped > 0 &&
+                                ` · Bỏ qua ${summary.skills.speaking.skipped}`}
+                            </span>
+                          )}
                         </div>
                         <div className="h-2 rounded-full bg-stone-200/80 overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${barColor}`}
-                            style={{ width: `${pct}%` }}
+                            style={{ width: `${isSpeakingSkippedAll ? 0 : pct}%` }}
                           />
                         </div>
                       </div>
