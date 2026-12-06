@@ -117,7 +117,7 @@ interface XuehanziTrayBridge {
   ) => () => void;
 }
 
-type SpeechModelId = 'tiny' | 'base' | 'small' | 'large-v3-turbo';
+type SpeechModelId = 'small' | 'large-v3-turbo';
 
 interface SpeechModelInfo {
   id: SpeechModelId;

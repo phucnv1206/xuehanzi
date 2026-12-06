@@ -46,12 +46,7 @@ export function setDspFilterEnabled(enabled: boolean): void {
 }
 
 export function isValidSpeechModelId(raw: unknown): raw is SpeechModelId {
-  return (
-    raw === 'tiny' ||
-    raw === 'base' ||
-    raw === 'small' ||
-    raw === 'large-v3-turbo'
-  );
+  return raw === 'small' || raw === 'large-v3-turbo';
 }
 
 export function loadSavedSpeechModelId(): SpeechModelId {
@@ -79,8 +74,6 @@ export function pickPreferredInstalledModel(
   if (installed.includes(saved)) return saved;
   if (installed.includes('small')) return 'small';
   if (installed.includes('large-v3-turbo')) return 'large-v3-turbo';
-  if (installed.includes('base')) return 'base';
-  if (installed.includes('tiny')) return 'tiny';
   return 'small';
 }
 

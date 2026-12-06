@@ -870,7 +870,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                         <span>Có bản tăng tốc OpenBLAS & Giữ nóng phiên nói</span>
                       </div>
                       <p className="mt-0.5 text-amber-800">
-                        Giúp mô hình <strong>Small</strong> và <strong>Base</strong> nhận diện nhanh gấp 3–5 lần mà vẫn giữ nguyên các mô hình bạn đã tải.
+                        Giúp mô hình <strong>Small</strong> và <strong>Large-v3 Turbo</strong> nhận diện nhanh hơn gấp nhiều lần mà vẫn giữ nguyên các mô hình bạn đã tải.
                       </p>
                     </div>
                     <button
@@ -932,14 +932,14 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {(speechStatus?.models ?? []).map((m) => {
                   const isActive = selectedModel === m.id;
                   const canUse = Boolean(speechStatus?.engineInstalled && m.installed);
                   return (
                     <div
                       key={m.id}
-                      className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
+                      className={`p-4 rounded-xl border transition-all flex flex-col justify-between gap-3 ${
                         isActive
                           ? 'bg-red-50/40 border-[#C83E37] ring-2 ring-[#C83E37]/15'
                           : 'bg-[#FAF8F5] border-[#E7E2DA]'
@@ -957,6 +957,12 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                         <p className="text-xs text-stone-500 mt-1.5 leading-relaxed">
                           {m.description}
                         </p>
+                        {m.id === 'large-v3-turbo' && (
+                          <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800">
+                            <Clock className="w-3 h-3 shrink-0 text-amber-600" />
+                            <span>Lưu ý: bản chuẩn bản xứ xử lý khá lâu hơn so với bản Small</span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -1627,7 +1633,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                 <p className="text-[11px] text-stone-500 text-center leading-relaxed">
                   {isRecording
                     ? 'Đang thu âm... Bạn có thể đọc chậm rãi cả đoạn dài nhiều câu, nói xong bấm "Dừng & Chấm điểm".'
-                    : 'Hỗ trợ ghi âm dài liên tục (tới 10+ phút). Khuyên dùng mô hình Base hoặc Small cho đoạn văn dài.'}
+                    : 'Hỗ trợ ghi âm dài liên tục (tới 10+ phút). Khuyên dùng Small (nhanh & chuẩn) hoặc Large-v3 Turbo (chuẩn bản xứ, xử lý lâu hơn).'}
                 </p>
               </div>
 

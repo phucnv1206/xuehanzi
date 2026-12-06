@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   CheckCircle2,
-  Download,
   Loader2,
   Mic,
   Play,
@@ -14,7 +13,7 @@ import {
 } from 'lucide-react';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
 import {
-  encodeBlobTo16kMonoWav,
+  encodeBlobTo16kMonoWavDetailed,
   normalizeSimplifiedChinese,
   scoreChineseSpeech,
   type SpeechScoreResult,
@@ -24,6 +23,7 @@ import {
   createOptimizedMediaRecorder,
   pickPreferredInstalledModel,
 } from '../../utils/micDevice';
+import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 import type { VocabDisplayItem } from './VocabListView';
 
 interface VocabSpeakingModalProps {
@@ -40,8 +40,11 @@ export default function VocabSpeakingModal({
   const hasExample = Boolean(word.example?.hanzi?.trim());
   const [targetType, setTargetType] = useState<'word' | 'example'>('word');
 
+  const [speechStatus, setSpeechStatus] = useState<SpeechStatusResult | null>(
+    null,
+  );
   const [engineReady, setEngineReady] = useState<boolean | null>(null);
-  const [activeModel, setActiveModel] = useState<SpeechModelId>('base');
+  const [activeModel, setActiveModel] = useState<SpeechModelId>('small');
   const [isSettingUp, setIsSettingUp] = useState(false);
   const [setupPct, setSetupPct] = useState(0);
   const [setupMsg, setSetupMsg] = useState('');
@@ -122,6 +125,7 @@ export default function VocabSpeakingModal({
     try {
       const st = await window.xuehanziSpeech.getStatus();
       if (!mountedRef.current) return;
+      setSpeechStatus(st);
       const ready = st.engineInstalled && st.installedModels.length > 0;
       setEngineReady(ready);
       if (ready) {
@@ -168,18 +172,32 @@ export default function VocabSpeakingModal({
     };
   }, [cleanupMedia, onClose, refreshSpeechStatus]);
 
-  const handleQuickInstall = async () => {
+  const handleQuickInstall = async (
+    modelId: SpeechModelId = 'small',
+    upgradeEngine = false,
+  ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
     setErrorMsg(null);
     setIsSettingUp(true);
     setSetupPct(0);
-    setSetupMsg('Đang tải bộ nhận diện giọng nói...');
+    setSetupMsg(
+      upgradeEngine
+        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
+        : 'Đang tải bộ nhận diện giọng nói...',
+    );
     try {
-      const res = await window.xuehanziSpeech.setup('base');
+      const res = await window.xuehanziSpeech.setup(
+        upgradeEngine ? undefined : modelId,
+        upgradeEngine ? { upgradeEngine: true } : undefined,
+      );
       if (!mountedRef.current) return;
       if (!res.ok) {
         setErrorMsg(res.error || 'Không thể tải bộ nhận diện.');
       } else {
+        if (!upgradeEngine) {
+          setActiveModel(modelId);
+          activeModelRef.current = modelId;
+        }
         await refreshSpeechStatus();
       }
     } finally {
@@ -228,8 +246,17 @@ export default function VocabSpeakingModal({
         setIsTranscribing(true);
         setErrorMsg(null);
         try {
-          const wav = await encodeBlobTo16kMonoWav(blob, 320);
+          const { wav, quality } = await encodeBlobTo16kMonoWavDetailed(
+            blob,
+            300,
+          );
           if (!mountedRef.current) return;
+          if (quality.snrHint === 'silent') {
+            setErrorMsg(
+              'Không nghe thấy tiếng nói từ micro. Hãy kiểm tra Micro đầu vào hoặc nói gần mic hơn.',
+            );
+            return;
+          }
           const res = await window.xuehanziSpeech.transcribe(
             wav,
             activeModelRef.current,
@@ -384,39 +411,23 @@ export default function VocabSpeakingModal({
             </div>
           </div>
 
-          {/* Install prompt if Whisper not installed yet */}
-          {engineReady === false && (
-            <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5">
-              <p className="text-xs text-amber-900 leading-relaxed">
-                Cần tải bộ nhận diện giọng nói Whisper <strong>1 lần duy nhất (~66 MB)</strong> để chấm phát âm offline ngay tại đây.
-              </p>
-              {isSettingUp ? (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-amber-900 font-medium">
-                    <span className="flex items-center gap-1.5">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C83E37]" />
-                      {setupMsg}
-                    </span>
-                    <span>{setupPct}%</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-amber-100 overflow-hidden">
-                    <div
-                      className="h-full bg-[#C83E37] transition-all duration-200"
-                      style={{ width: `${Math.max(5, setupPct)}%` }}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleQuickInstall}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Tải bộ nhận diện Base (~66 MB)</span>
-                </button>
-              )}
-            </div>
+          {/* Unified 2-model picker + DSP toggle + OpenBLAS upgrade */}
+          {engineReady !== null && (
+            <SpeechModelQuickPicker
+              compact
+              status={speechStatus}
+              activeModel={activeModel}
+              isSettingUp={isSettingUp}
+              setupProgress={
+                isSettingUp ? { percent: setupPct, message: setupMsg } : null
+              }
+              onSelectModel={(id) => {
+                setActiveModel(id);
+                activeModelRef.current = id;
+              }}
+              onInstallModel={(id) => void handleQuickInstall(id, false)}
+              onUpgradeEngine={() => void handleQuickInstall(activeModel, true)}
+            />
           )}
 
           {/* Record Button */}

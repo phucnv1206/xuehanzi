@@ -1606,24 +1606,6 @@ const SPEECH_SIMPLIFIED_PROMPT =
   '以下是普通话简体中文朗读内容，请准确输出简体中文。';
 
 const SPEECH_MODELS = {
-  tiny: {
-    id: 'tiny',
-    name: 'Siêu nhẹ (Tiny)',
-    fileName: 'ggml-tiny-q5_1.bin',
-    sizeMB: 31,
-    minBytes: 20 * 1024 * 1024,
-    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin',
-    description: 'Phù hợp máy cấu hình thấp, nhận diện cực nhanh.',
-  },
-  base: {
-    id: 'base',
-    name: 'Nhanh · Từ & Câu ngắn (Base)',
-    fileName: 'ggml-base-q5_1.bin',
-    sizeMB: 57,
-    minBytes: 40 * 1024 * 1024,
-    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
-    description: 'Tốc độ rất nhanh, gọn nhẹ cho luyện đọc từ đơn & câu ngắn.',
-  },
   small: {
     id: 'small',
     name: 'Khuyên dùng · Nhanh & Chuẩn (Small)',
@@ -1640,7 +1622,7 @@ const SPEECH_MODELS = {
     sizeMB: 547,
     minBytes: 480 * 1024 * 1024,
     url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin',
-    description: 'Độ chính xác tiếng Trung cao nhất (dòng Large v3 Turbo), nhanh gấp nhiều lần bản Medium.',
+    description: 'Độ chính xác tiếng Trung cao nhất (dòng Large v3 Turbo). Lưu ý: thời gian xử lý khá lâu, nên dùng khi cần chấm kỹ hoặc máy cấu hình mạnh.',
   },
 };
 
@@ -2481,7 +2463,7 @@ function registerSpeechIpc() {
     const modelId =
       typeof payload.modelId === 'string' && SPEECH_MODELS[payload.modelId]
         ? payload.modelId
-        : 'base';
+        : 'small';
     const modelSpec = SPEECH_MODELS[modelId];
     const exePath = findWhisperCliExe(getSpeechBinDir());
     const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);

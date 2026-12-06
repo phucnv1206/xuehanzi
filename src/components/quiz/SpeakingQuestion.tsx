@@ -3,7 +3,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
-  Download,
   Eye,
   EyeOff,
   HelpCircle,
@@ -17,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { VocabWord } from '../../types';
 import {
-  encodeBlobTo16kMonoWav,
+  encodeBlobTo16kMonoWavDetailed,
   extractCjkChars,
   normalizeSimplifiedChinese,
   scoreChineseSpeech,
@@ -30,6 +29,7 @@ import {
   saveSpeechModelId,
 } from '../../utils/micDevice';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
+import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 import FeedbackCard from './FeedbackCard';
 import { formatTimer, formatWordBadge } from './quizHelpers';
 
@@ -173,11 +173,9 @@ export default function SpeakingQuestion({
       setSpeechStatus(st);
       if (st.engineInstalled && st.installedModels.length > 0) {
         if (!st.installedModels.includes(activeModelRef.current)) {
-          const preferred: SpeechModelId = st.installedModels.includes('base')
-            ? 'base'
-            : st.installedModels.includes('small')
-              ? 'small'
-              : st.installedModels[0];
+          const preferred: SpeechModelId = st.installedModels.includes('small')
+            ? 'small'
+            : st.installedModels[0];
           setActiveModel(preferred);
           activeModelRef.current = preferred;
           saveModelId(preferred);
@@ -268,7 +266,10 @@ export default function SpeakingQuestion({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [submitted, onNext]);
 
-  const handleInstallBaseModel = async () => {
+  const handleInstallModel = async (
+    modelId: SpeechModelId = 'small',
+    upgradeEngine = false,
+  ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
     setErrorMsg(null);
     setIsSettingUp(true);
@@ -277,11 +278,16 @@ export default function SpeakingQuestion({
       percent: 0,
       transferred: 0,
       total: 0,
-      message: 'Đang chuẩn bị tải bộ nhận diện Base...',
+      message: upgradeEngine
+        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
+        : `Đang chuẩn bị tải bộ nhận diện ${modelId === 'large-v3-turbo' ? 'Large-v3 Turbo' : 'Small'}...`,
     });
 
     try {
-      const res = await window.xuehanziSpeech.setup('base');
+      const res = await window.xuehanziSpeech.setup(
+        upgradeEngine ? undefined : modelId,
+        upgradeEngine ? { upgradeEngine: true } : undefined,
+      );
       if (!mountedRef.current) return;
       if (!res.ok) {
         if (res.error && res.error !== 'Đã hủy tải xuống.') {
@@ -290,9 +296,11 @@ export default function SpeakingQuestion({
           setErrorMsg('Không thể tải bộ nhận diện. Vui lòng kiểm tra kết nối mạng và thử lại.');
         }
       } else {
-        setActiveModel('base');
-        activeModelRef.current = 'base';
-        saveModelId('base');
+        if (!upgradeEngine) {
+          setActiveModel(modelId);
+          activeModelRef.current = modelId;
+          saveModelId(modelId);
+        }
         await refreshSpeechStatus();
       }
     } catch {
@@ -302,6 +310,7 @@ export default function SpeakingQuestion({
     } finally {
       if (mountedRef.current) {
         setIsSettingUp(false);
+        setSetupProgress(null);
       }
     }
   };
@@ -312,6 +321,7 @@ export default function SpeakingQuestion({
     if (!mountedRef.current) return;
     setIsTranscribing(false);
     setIsSettingUp(false);
+    setSetupProgress(null);
     setTranscribeProgress(null);
   };
 
@@ -329,8 +339,15 @@ export default function SpeakingQuestion({
     });
 
     try {
-      const wavBytes = await encodeBlobTo16kMonoWav(blob, 300);
+      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(blob, 300);
       if (!mountedRef.current || token !== questionTokenRef.current) return;
+
+      if (quality.snrHint === 'silent') {
+        setErrorMsg(
+          'Không nghe thấy tiếng nói từ micro. Hãy kiểm tra Micro đầu vào hoặc nói gần mic hơn.',
+        );
+        return;
+      }
 
       const res = await window.xuehanziSpeech.transcribe(wavBytes, activeModelRef.current);
       if (!mountedRef.current || token !== questionTokenRef.current) return;
@@ -667,65 +684,45 @@ export default function SpeakingQuestion({
               <span>Đang kiểm tra bộ nhận diện giọng nói...</span>
             </div>
           ) : !isModelReady ? (
-            /* 1-Click Whisper Base Setup Inside Card */
-            <div className="rounded-2xl border-2 border-[#D97706]/30 bg-[#FFFBF5] p-5 text-center space-y-4">
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-[#1C1917]">
-                  Chưa tải bộ nhận diện giọng nói tiếng Trung
-                </p>
-                <p className="text-xs leading-relaxed text-[#57534E]">
-                  Chỉ cần tải 1 lần duy nhất để chấm phát âm trực tiếp ngay trên máy (dùng được cả khi ngoại tuyến).
-                </p>
+            /* Unified 2-Model Offline Setup Inside Quiz Card */
+            <div className="space-y-3">
+              <SpeechModelQuickPicker
+                status={speechStatus}
+                activeModel={activeModel}
+                isSettingUp={isSettingUp}
+                setupProgress={
+                  isSettingUp && setupProgress
+                    ? { percent: setupProgress.percent, message: setupProgress.message }
+                    : null
+                }
+                onSelectModel={(id) => {
+                  setActiveModel(id);
+                  activeModelRef.current = id;
+                }}
+                onInstallModel={(id) => void handleInstallModel(id, false)}
+                onUpgradeEngine={() => void handleInstallModel(activeModelRef.current, true)}
+                compact
+              />
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {isSettingUp && (
+                  <button
+                    type="button"
+                    onClick={handleCancelSpeechWork}
+                    className="cursor-pointer rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-xs font-semibold text-[#57534E] transition hover:text-[#C83E37]"
+                  >
+                    Hủy tải
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSkip}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-xs font-semibold text-[#57534E] transition hover:text-[#1C1917]"
+                >
+                  <HelpCircle className="h-4 w-4" />
+                  <span>Bỏ qua câu này</span>
+                </button>
               </div>
-
-              {!isSettingUp ? (
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={handleInstallBaseModel}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#C83E37] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#A9322C]"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Tải bộ nhận diện Base (~66 MB)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSkip}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2.5 text-xs font-semibold text-[#57534E] transition hover:text-[#1C1917]"
-                  >
-                    <HelpCircle className="h-4 w-4" />
-                    <span>Bỏ qua câu này</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="mx-auto max-w-md space-y-2.5 text-left">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-2 font-semibold text-[#1C1917]">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C83E37]" />
-                      <span>{setupProgress?.message || 'Đang tải xuống...'}</span>
-                    </span>
-                    <span className="font-mono font-bold text-[#C83E37]">
-                      {Math.round(setupProgress?.percent ?? 0)}%
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F0ECE6]">
-                    <div
-                      className="h-full rounded-full bg-[#C83E37] transition-all duration-300"
-                      style={{ width: `${Math.max(4, setupProgress?.percent ?? 4)}%` }}
-                    />
-                  </div>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={handleCancelSpeechWork}
-                      className="cursor-pointer rounded-lg border border-[#E7E5E4] bg-white px-3 py-1 text-xs font-medium text-[#57534E] transition hover:text-[#C83E37]"
-                    >
-                      Hủy tải
-                    </button>
-                  </div>
-                </div>
-              )}
 
               {errorMsg && (
                 <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-left text-xs text-red-700">
@@ -736,7 +733,26 @@ export default function SpeakingQuestion({
             </div>
           ) : (
             /* Big Mic Record Studio */
-            <div className="rounded-2xl border border-[#E7E5E4] bg-[#FAF8F5] p-6 text-center space-y-4">
+            <div className="space-y-3">
+              <SpeechModelQuickPicker
+                status={speechStatus}
+                activeModel={activeModel}
+                isSettingUp={isSettingUp || isRecording || isTranscribing}
+                setupProgress={
+                  isSettingUp && setupProgress
+                    ? { percent: setupProgress.percent, message: setupProgress.message }
+                    : null
+                }
+                onSelectModel={(id) => {
+                  setActiveModel(id);
+                  activeModelRef.current = id;
+                }}
+                onInstallModel={(id) => void handleInstallModel(id, false)}
+                onUpgradeEngine={() => void handleInstallModel(activeModelRef.current, true)}
+                compact
+              />
+
+              <div className="rounded-2xl border border-[#E7E5E4] bg-[#FAF8F5] p-6 text-center space-y-4">
               <div className="flex flex-col items-center justify-center gap-3">
                 {!isRecording ? (
                   <button
@@ -846,6 +862,7 @@ export default function SpeakingQuestion({
                   </button>
                 </div>
               )}
+              </div>
             </div>
           )}
         </div>
@@ -981,6 +998,10 @@ export default function SpeakingQuestion({
               <span className="inline-flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full bg-teal-600" />
                 Đồng âm chuẩn
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-orange-500" />
+                Lệch thanh điệu
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="h-2 w-2 rounded-full bg-[#C83E37]" />

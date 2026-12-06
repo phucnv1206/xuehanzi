@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  Download,
   Eye,
   EyeOff,
   Loader2,
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { HskLevel } from '../../types';
 import {
-  encodeBlobTo16kMonoWav,
+  encodeBlobTo16kMonoWavDetailed,
   extractCjkChars,
   normalizeSimplifiedChinese,
   scoreChineseSpeech,
@@ -24,6 +23,13 @@ import {
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
 import { speakChineseTracked, stopSpeaking } from '../../utils/tts';
+import {
+  acquireOptimizedMicStream,
+  createOptimizedMediaRecorder,
+  loadSavedSpeechModelId,
+  saveSpeechModelId,
+} from '../../utils/micDevice';
+import SpeechModelQuickPicker from '../speaking/SpeechModelQuickPicker';
 
 export type SpeakingPromptType = 'word' | 'sentence' | 'passage';
 
@@ -48,14 +54,6 @@ export interface AssessmentSpeakingCardProps {
   answered: boolean;
   onComplete: (result: AssessmentSpeakingResult) => void;
 }
-
-import {
-  acquireOptimizedMicStream,
-  createOptimizedMediaRecorder,
-  loadSavedSpeechModelId,
-} from '../../utils/micDevice';
-
-const SPEECH_MODEL_STORAGE_KEY = 'xuehanzi_speech_model_v1';
 
 const PROMPT_TYPE_LABELS: Record<SpeakingPromptType, string> = {
   word: 'Đọc từ vựng',
@@ -286,17 +284,12 @@ export default function AssessmentSpeakingCard({
       setSpeechStatus(st);
       if (st.engineInstalled && st.installedModels.length > 0) {
         if (!st.installedModels.includes(activeModelRef.current)) {
-          const preferred: SpeechModelId = st.installedModels.includes('base')
-            ? 'base'
-            : st.installedModels.includes('small')
-              ? 'small'
-              : st.installedModels[0];
+          const preferred: SpeechModelId = st.installedModels.includes('small')
+            ? 'small'
+            : st.installedModels[0];
           setActiveModel(preferred);
-          try {
-            window.localStorage.setItem(SPEECH_MODEL_STORAGE_KEY, preferred);
-          } catch {
-            // ignore
-          }
+          activeModelRef.current = preferred;
+          saveSpeechModelId(preferred);
         }
       }
     } catch {
@@ -405,7 +398,10 @@ export default function AssessmentSpeakingCard({
     waveformRafRef.current = window.requestAnimationFrame(tick);
   }, []);
 
-  const handleInstallBaseModel = async () => {
+  const handleInstallModel = async (
+    modelId: SpeechModelId = 'small',
+    upgradeEngine = false,
+  ) => {
     if (!window.xuehanziSpeech || isSettingUp) return;
     setErrorMsg(null);
     setIsSettingUp(true);
@@ -414,31 +410,40 @@ export default function AssessmentSpeakingCard({
       percent: 0,
       transferred: 0,
       total: 0,
-      message: 'Đang chuẩn bị tải gói nhận diện giọng nói...',
+      message: upgradeEngine
+        ? 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...'
+        : `Đang chuẩn bị tải gói nhận diện ${modelId === 'large-v3-turbo' ? 'Large-v3 Turbo' : 'Small'}...`,
     });
 
     try {
-      const res = await window.xuehanziSpeech.setup('base');
+      const res = await window.xuehanziSpeech.setup(
+        upgradeEngine ? undefined : modelId,
+        upgradeEngine ? { upgradeEngine: true } : undefined,
+      );
       if (!mountedRef.current) return;
       if (!res.ok) {
-        setErrorMsg(res.error || 'Tải gói nhận diện thất bại. Bạn có thể thử lại hoặc bỏ qua câu này.');
+        setErrorMsg(
+          res.error ||
+            'Tải gói nhận diện thất bại. Bạn có thể thử lại hoặc bỏ qua câu này.',
+        );
       } else {
-        activeModelRef.current = 'base';
-        setActiveModel('base');
-        try {
-          window.localStorage.setItem(SPEECH_MODEL_STORAGE_KEY, 'base');
-        } catch {
-          // ignore
+        if (!upgradeEngine) {
+          activeModelRef.current = modelId;
+          setActiveModel(modelId);
+          saveSpeechModelId(modelId);
         }
         await refreshStatus();
       }
     } catch {
       if (mountedRef.current) {
-        setErrorMsg('Không thể tải gói nhận diện giọng nói lúc này. Bạn có thể bỏ qua câu này.');
+        setErrorMsg(
+          'Không thể tải gói nhận diện giọng nói lúc này. Bạn có thể bỏ qua câu này.',
+        );
       }
     } finally {
       if (mountedRef.current) {
         setIsSettingUp(false);
+        setSetupProgress(null);
       }
     }
   };
@@ -467,8 +472,15 @@ export default function AssessmentSpeakingCard({
     });
 
     try {
-      const wavBytes = await encodeBlobTo16kMonoWav(blob, 300);
+      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(blob, 300);
       if (!mountedRef.current || activeRunIdRef.current !== runId) return;
+
+      if (quality.snrHint === 'silent') {
+        setErrorMsg(
+          'Không nghe thấy tiếng nói từ micro. Hãy kiểm tra Micro đầu vào hoặc nói gần mic hơn.',
+        );
+        return;
+      }
 
       const res = await window.xuehanziSpeech.transcribe(wavBytes, activeModelRef.current);
       if (!mountedRef.current || activeRunIdRef.current !== runId) return;
@@ -523,7 +535,7 @@ export default function AssessmentSpeakingCard({
   const handleStartRecording = async () => {
     if (answered || isRecording || isTranscribing || isSettingUp) return;
     if (!isEngineReady) {
-      setErrorMsg('Vui lòng tải gói Whisper Base trước khi ghi âm, hoặc bấm bỏ qua câu này.');
+      setErrorMsg('Vui lòng tải gói Whisper Small trước khi ghi âm, hoặc bấm bỏ qua câu này.');
       return;
     }
 
@@ -788,54 +800,45 @@ export default function AssessmentSpeakingCard({
             </div>
           ) : !isEngineReady ? (
             /* Zero-blocker Graceful Fallback when Whisper isn't installed yet */
-            <div className="p-4 rounded-2xl bg-[#D97706]/8 border border-[#D97706]/25 space-y-3">
-              <div className="flex items-start gap-2.5">
-                <AlertCircle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
-                <div className="text-xs sm:text-sm text-stone-700 leading-relaxed">
-                  <div className="font-bold text-stone-900">
-                    Chưa cài đặt nhận diện giọng nói offline
-                  </div>
-                  <p className="mt-0.5">
-                    {hasSpeechBridge
-                      ? 'Bạn chỉ cần tải gói Whisper Base một lần duy nhất (~66 MB) để chấm điểm phát âm hoàn toàn offline, hoặc bỏ qua câu nói này mà không bị trừ điểm.'
-                      : 'Tính năng chấm điểm giọng nói chỉ khả dụng trên ứng dụng XueHanzi Desktop. Bạn có thể bỏ qua câu này mà không bị trừ điểm.'}
-                  </p>
-                </div>
-              </div>
-
-              {isSettingUp && setupProgress && (
-                <div className="p-3 rounded-xl bg-white border border-[#E7E2DA] space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-stone-700">
-                    <span className="truncate">{setupProgress.message}</span>
-                    <span className="tabular-nums text-[#C83E37] shrink-0 ml-2">
-                      {Math.round(setupProgress.percent)}%
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-stone-200 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#C83E37] transition-all duration-300"
-                      style={{ width: `${Math.min(100, Math.max(0, setupProgress.percent))}%` }}
-                    />
+            <div className="space-y-3">
+              {hasSpeechBridge ? (
+                <SpeechModelQuickPicker
+                  status={speechStatus}
+                  activeModel={activeModel}
+                  isSettingUp={isSettingUp}
+                  setupProgress={
+                    isSettingUp && setupProgress
+                      ? { percent: setupProgress.percent, message: setupProgress.message }
+                      : null
+                  }
+                  onSelectModel={(id) => {
+                    setActiveModel(id);
+                    activeModelRef.current = id;
+                  }}
+                  onInstallModel={(id) => void handleInstallModel(id, false)}
+                  onUpgradeEngine={() => void handleInstallModel(activeModelRef.current, true)}
+                  compact
+                />
+              ) : (
+                <div className="p-4 rounded-2xl bg-[#D97706]/8 border border-[#D97706]/25 flex items-start gap-2.5 text-xs sm:text-sm text-stone-700 leading-relaxed">
+                  <AlertCircle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="font-bold text-stone-900">
+                      Tính năng chỉ khả dụng trên XueHanzi Desktop
+                    </div>
+                    <p className="mt-0.5">
+                      Bạn có thể bỏ qua câu nói này mà không bị trừ điểm.
+                    </p>
                   </div>
                 </div>
               )}
 
               <div className="flex flex-wrap items-center gap-2">
-                {hasSpeechBridge && !isSettingUp && (
-                  <button
-                    type="button"
-                    onClick={handleInstallBaseModel}
-                    className="px-4 py-2.5 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
-                  >
-                    <Download className="w-4 h-4" />
-                    Tải Whisper Base (~66 MB)
-                  </button>
-                )}
                 {isSettingUp && (
                   <button
                     type="button"
                     onClick={handleCancelSetupOrTranscribe}
-                    className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-stone-400 text-stone-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-white border border-[#E7E2DA] hover:border-stone-400 text-stone-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     Hủy tải
@@ -844,7 +847,7 @@ export default function AssessmentSpeakingCard({
                 <button
                   type="button"
                   onClick={handleSkipSpeaking}
-                  className="px-4 py-2.5 rounded-xl bg-white border border-[#E7E2DA] hover:border-stone-400 text-stone-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#E7E2DA] hover:border-stone-400 text-stone-700 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <SkipForward className="w-4 h-4 text-stone-500" />
                   Bỏ qua câu nói này (không tính điểm trừ)
@@ -853,7 +856,26 @@ export default function AssessmentSpeakingCard({
             </div>
           ) : (
             /* Ready-to-record Panel */
-            <div className="p-4 rounded-2xl bg-white border border-[#E7E2DA] space-y-3">
+            <div className="space-y-3">
+              <SpeechModelQuickPicker
+                status={speechStatus}
+                activeModel={activeModel}
+                isSettingUp={isSettingUp || isRecording || isTranscribing}
+                setupProgress={
+                  isSettingUp && setupProgress
+                    ? { percent: setupProgress.percent, message: setupProgress.message }
+                    : null
+                }
+                onSelectModel={(id) => {
+                  setActiveModel(id);
+                  activeModelRef.current = id;
+                }}
+                onInstallModel={(id) => void handleInstallModel(id, false)}
+                onUpgradeEngine={() => void handleInstallModel(activeModelRef.current, true)}
+                compact
+              />
+
+              <div className="p-4 rounded-2xl bg-white border border-[#E7E2DA] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
                   {!isRecording ? (
@@ -939,6 +961,7 @@ export default function AssessmentSpeakingCard({
                   </div>
                 </div>
               )}
+              </div>
             </div>
           )}
 
@@ -987,6 +1010,10 @@ export default function AssessmentSpeakingCard({
               <span className="inline-flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 Đồng âm
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-orange-500" />
+                Lệch thanh
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-[#C83E37]" />

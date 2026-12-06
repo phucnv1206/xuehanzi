@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
 import {
-  encodeBlobTo16kMonoWav,
+  encodeBlobTo16kMonoWavDetailed,
   normalizeSimplifiedChinese,
   scoreChineseSpeech,
   type SpeechScoreResult,
@@ -1458,8 +1458,17 @@ export default function PronunciationGuidePanel({
     setTranscribeMsg('Đang xử lý âm thanh...');
 
     try {
-      const wavBytes = await encodeBlobTo16kMonoWav(blob);
+      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(
+        blob,
+        260,
+      );
       if (!mountedRef.current || sessionId !== sessionSeqRef.current) return;
+      if (quality.snrHint === 'silent') {
+        setErrorMsg(
+          'Không nghe thấy tiếng nói từ micro. Hãy kiểm tra Micro đầu vào hoặc nói gần mic hơn.',
+        );
+        return;
+      }
 
       setTranscribeMsg('Đang nhận diện phát âm tiếng Trung...');
       const res = await window.xuehanziSpeech.transcribe(
