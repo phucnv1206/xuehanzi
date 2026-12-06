@@ -1,4 +1,4 @@
-const MAX_AUDIO_CACHE_ENTRIES = 200;
+const MAX_AUDIO_CACHE_ENTRIES = 35;
 const SETTINGS_STORAGE_KEY = 'xuehanzi_settings_v1';
 const FALLBACK_SPEECH_RATE = 0.9;
 
@@ -41,6 +41,21 @@ export function setDefaultSpeechRate(rate: number): void {
 
 // In-memory LRU cache mapping cleaned Chinese text -> Object Blob URL
 const audioBlobCache = new Map<string, string>();
+
+function clearAudioBlobCache(): void {
+  for (const url of audioBlobCache.values()) {
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // Ignore revoke errors
+    }
+  }
+  audioBlobCache.clear();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', clearAudioBlobCache);
+}
 
 function hasWebSpeechApi(): boolean {
   return (

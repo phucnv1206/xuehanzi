@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -55,12 +55,28 @@ export default function VocabListView({
 
   useEffect(() => {
     setPage(1);
+    setExpandedExamples({});
+    setExpandedEtymology({});
+    setExpandedSpecial({});
   }, [words]);
 
   const totalPages = Math.max(1, Math.ceil(words.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * pageSize;
-  const visibleWords = words.slice(startIdx, startIdx + pageSize);
+  const visibleWords = useMemo(
+    () => words.slice(startIdx, startIdx + pageSize),
+    [words, startIdx, pageSize],
+  );
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.min(Math.max(1, nextPage), totalPages);
+    if (clamped === safePage) return;
+    setPage(clamped);
+    setExpandedExamples({});
+    setExpandedEtymology({});
+    setExpandedSpecial({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const toggleExample = (id: string) => {
     setExpandedExamples((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -315,10 +331,21 @@ export default function VocabListView({
             trên tổng số {words.length} từ
           </p>
           <div className="flex items-center gap-1.5">
+            {totalPages > 2 && (
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => goToPage(1)}
+                title="Trang đầu"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E2DA] text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                «
+              </button>
+            )}
             <button
               type="button"
               disabled={safePage <= 1}
-              onClick={() => setPage(safePage - 1)}
+              onClick={() => goToPage(safePage - 1)}
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E2DA] text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               Trang trước
@@ -329,11 +356,22 @@ export default function VocabListView({
             <button
               type="button"
               disabled={safePage >= totalPages}
-              onClick={() => setPage(safePage + 1)}
+              onClick={() => goToPage(safePage + 1)}
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E2DA] text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               Trang sau
             </button>
+            {totalPages > 2 && (
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => goToPage(totalPages)}
+                title="Trang cuối"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#E7E2DA] text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                »
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -4,7 +4,20 @@ export interface HanziCharJson {
   radStrokes?: number[];
 }
 
+const MAX_HANZI_CACHE_ENTRIES = 60;
 const memoryCache = new Map<string, HanziCharJson>();
+
+function putHanziCache(char: string, data: HanziCharJson): void {
+  if (memoryCache.has(char)) {
+    memoryCache.delete(char);
+  }
+  while (memoryCache.size >= MAX_HANZI_CACHE_ENTRIES) {
+    const oldestKey = memoryCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    memoryCache.delete(oldestKey);
+  }
+  memoryCache.set(char, data);
+}
 
 const CDN_BASE = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0';
 
@@ -34,6 +47,9 @@ export function loadHanziCharData(
 ): void {
   const cached = memoryCache.get(char);
   if (cached) {
+    // Refresh LRU recency
+    memoryCache.delete(char);
+    memoryCache.set(char, cached);
     onComplete(cached);
     return;
   }
@@ -45,7 +61,7 @@ export function loadHanziCharData(
   fetchJson(localUrl)
     .catch(() => fetchJson(cdnUrl))
     .then((data) => {
-      memoryCache.set(char, data);
+      putHanziCache(char, data);
       onComplete(data);
     })
     .catch((err) => {

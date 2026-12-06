@@ -42,6 +42,10 @@ import VocabListView, {
   type VocabDisplayItem,
 } from '../components/vocab/VocabListView';
 import VocabFlashcardView from '../components/vocab/VocabFlashcardView';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
 
 interface VocabPageProps {
   onPracticeWriting: (wordId: string) => void;
@@ -372,6 +376,15 @@ export default function VocabPage({
 
   const allScopeMastered =
     scopeStats.total > 0 && scopeStats.mastered === scopeStats.total;
+
+  const vocabOrder =
+    (sourceMode === 'hsk30' ? 0 : 1) * 10000 +
+    (viewMode === 'list' ? 0 : srsMode ? 2 : 1) * 1000 +
+    (selectedLevel === 'all' ? 0 : selectedLevel) * 50 +
+    (selectedTheme === 'all'
+      ? 0
+      : Math.max(0, DAILY_LIFE_THEMES.findIndex((t) => t.id === selectedTheme)) + 1);
+  const vocabDirection = useTransitionDirection(vocabOrder);
 
   return (
     <div className="space-y-6">
@@ -767,27 +780,32 @@ export default function VocabPage({
       </div>
 
       {/* Main List or Flashcard View */}
-      <div data-tour="tour-vocab-list" key={viewMode} className="xhz-view-enter">
-        {viewMode === 'list' ? (
-          <VocabListView
-            words={filteredWords}
-            getWordStatus={getWordStatus}
-            onStatusChange={handleStatusChange}
-            onPracticeWriting={onPracticeWriting}
-          />
-        ) : (
-          <VocabFlashcardView
-            words={flashcardWords}
-            getWordStatus={getWordStatus}
-            getWordProgress={getWordProgress}
-            onStatusChange={handleStatusChange}
-            onRateSrs={handleRateSrs}
-            onPracticeWriting={onPracticeWriting}
-            srsMode={srsMode}
-            dueCount={dueWordIdSet.size}
-            onToggleSrsMode={() => setSrsMode((v) => !v)}
-          />
-        )}
+      <div data-tour="tour-vocab-list">
+        <SubViewTransition
+          transitionKey={`${sourceMode}-${selectedLevel}-${selectedTheme}-${selectedLesson}-${statusFilter}-${viewMode}-${srsMode ? 'srs' : 'std'}`}
+          direction={vocabDirection}
+        >
+          {viewMode === 'list' ? (
+            <VocabListView
+              words={filteredWords}
+              getWordStatus={getWordStatus}
+              onStatusChange={handleStatusChange}
+              onPracticeWriting={onPracticeWriting}
+            />
+          ) : (
+            <VocabFlashcardView
+              words={flashcardWords}
+              getWordStatus={getWordStatus}
+              getWordProgress={getWordProgress}
+              onStatusChange={handleStatusChange}
+              onRateSrs={handleRateSrs}
+              onPracticeWriting={onPracticeWriting}
+              srsMode={srsMode}
+              dueCount={dueWordIdSet.size}
+              onToggleSrsMode={() => setSrsMode((v) => !v)}
+            />
+          )}
+        </SubViewTransition>
       </div>
     </div>
   );

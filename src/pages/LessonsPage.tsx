@@ -21,6 +21,10 @@ import {
 } from '../data/courseLessons';
 import { useProgressStore } from '../store/useProgressStore';
 import LessonDetailView from '../components/lessons/LessonDetailView';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
 
 interface LessonsPageProps {
   onNavigate?: (page: AppPage, wordId?: string) => void;
@@ -29,6 +33,7 @@ interface LessonsPageProps {
 
 type StatusFilter = 'all' | 'todo' | 'done';
 
+const STATUS_FILTER_ORDER: StatusFilter[] = ['all', 'todo', 'done'];
 const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const MILESTONE_SIZE = 5;
 
@@ -163,30 +168,42 @@ export default function LessonsPage({
     onNavigate?.(page, wordId);
   };
 
-  if (activeLesson) {
+  const viewOrder = activeLesson
+    ? activeLesson.level * 100 + activeLesson.lessonNumber
+    : 0;
+  const viewDirection = useTransitionDirection(viewOrder);
+
+  const filterOrder =
+    selectedLevel * 10 + STATUS_FILTER_ORDER.indexOf(statusFilter);
+  const filterDirection = useTransitionDirection(filterOrder);
+
+  const nextLessonForActive = useMemo(() => {
+    if (!activeLesson) return undefined;
     const sameLevelLessons = getCourseLessonsByLevel(activeLesson.level);
     const curIdx = sameLevelLessons.findIndex((l) => l.id === activeLesson.id);
-    const nextLesson =
-      curIdx >= 0 && curIdx + 1 < sameLevelLessons.length
-        ? sameLevelLessons[curIdx + 1]
-        : undefined;
+    return curIdx >= 0 && curIdx + 1 < sameLevelLessons.length
+      ? sameLevelLessons[curIdx + 1]
+      : undefined;
+  }, [activeLesson]);
 
-    return (
-      <div key={activeLesson.id} className="xhz-view-enter">
+  return (
+    <SubViewTransition
+      transitionKey={activeLesson ? activeLesson.id : 'roadmap'}
+      direction={viewDirection}
+    >
+      {activeLesson ? (
         <LessonDetailView
           lesson={activeLesson}
           onBack={() => setActiveLessonId(null)}
           onNextLesson={
-            nextLesson ? () => setActiveLessonId(nextLesson.id) : undefined
+            nextLessonForActive
+              ? () => setActiveLessonId(nextLessonForActive.id)
+              : undefined
           }
           onNavigate={handleNavigateAdapter}
         />
-      </div>
-    );
-  }
-
-  return (
-    <div className="xhz-view-enter space-y-6">
+      ) : (
+        <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -339,7 +356,11 @@ export default function LessonsPage({
       </div>
 
       {/* Grouped Milestone Sections */}
-      {milestones.length === 0 ? (
+      <SubViewTransition
+        transitionKey={`${selectedLevel}-${statusFilter}`}
+        direction={filterDirection}
+      >
+        {milestones.length === 0 ? (
         <div data-tour="tour-lessons-grid" className="bg-white rounded-2xl border border-[#E7E2DA] p-10 text-center space-y-2">
           <Sparkles className="w-8 h-8 text-stone-300 mx-auto" />
           <p className="text-sm font-semibold text-stone-600">
@@ -495,6 +516,9 @@ export default function LessonsPage({
           })}
         </div>
       )}
-    </div>
+      </SubViewTransition>
+        </div>
+      )}
+    </SubViewTransition>
   );
 }

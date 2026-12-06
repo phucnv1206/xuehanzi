@@ -21,52 +21,40 @@ interface SnowItem {
 }
 
 const SNOWFLAKES: readonly SnowItem[] = [
-  { left: '3%', size: 14, dur: '11.5s', delay: '-1.2s', drift: '22px', opacity: 0.65, glyph: '❄' },
-  { left: '8%', size: 10, dur: '14.2s', delay: '-5.4s', drift: '-18px', opacity: 0.55, glyph: '❅' },
-  { left: '14%', size: 16, dur: '12.8s', delay: '-8.1s', drift: '28px', opacity: 0.7, glyph: '✻' },
-  { left: '20%', size: 11, dur: '15.6s', delay: '-2.7s', drift: '-24px', opacity: 0.52, glyph: '❄' },
-  { left: '26%', size: 13, dur: '10.9s', delay: '-6.5s', drift: '16px', opacity: 0.62, glyph: '❅' },
-  { left: '32%', size: 9, dur: '16.4s', delay: '-10.2s', drift: '-14px', opacity: 0.48, glyph: '✻' },
-  { left: '38%', size: 15, dur: '13.1s', delay: '-3.9s', drift: '26px', opacity: 0.66, glyph: '❄' },
-  { left: '44%', size: 10, dur: '14.8s', delay: '-9.4s', drift: '-20px', opacity: 0.5, glyph: '❅' },
-  { left: '50%', size: 12, dur: '11.8s', delay: '-0.8s', drift: '20px', opacity: 0.58, glyph: '✻' },
-  { left: '56%', size: 16, dur: '13.9s', delay: '-7.3s', drift: '-26px', opacity: 0.68, glyph: '❄' },
-  { left: '62%', size: 10, dur: '15.2s', delay: '-4.1s', drift: '18px', opacity: 0.52, glyph: '❅' },
-  { left: '68%', size: 14, dur: '12.1s', delay: '-11.0s', drift: '-22px', opacity: 0.64, glyph: '✻' },
-  { left: '74%', size: 11, dur: '14.5s', delay: '-2.2s', drift: '24px', opacity: 0.56, glyph: '❄' },
-  { left: '79%', size: 15, dur: '11.2s', delay: '-6.9s', drift: '-16px', opacity: 0.66, glyph: '❅' },
-  { left: '84%', size: 12, dur: '13.6s', delay: '-9.8s', drift: '20px', opacity: 0.6, glyph: '✻' },
-  { left: '89%', size: 9, dur: '16.0s', delay: '-3.1s', drift: '-22px', opacity: 0.5, glyph: '❄' },
-  { left: '93%', size: 15, dur: '12.4s', delay: '-7.8s', drift: '18px', opacity: 0.68, glyph: '❅' },
-  { left: '97%', size: 11, dur: '14.0s', delay: '-1.7s', drift: '-18px', opacity: 0.55, glyph: '✻' },
+  { left: '4%', size: 14, dur: '11.8s', delay: '-1.2s', drift: '22px', opacity: 0.65, glyph: '❄' },
+  { left: '13%', size: 11, dur: '14.4s', delay: '-6.1s', drift: '-18px', opacity: 0.54, glyph: '❅' },
+  { left: '22%', size: 15, dur: '12.6s', delay: '-8.4s', drift: '24px', opacity: 0.68, glyph: '✻' },
+  { left: '31%', size: 11, dur: '15.2s', delay: '-2.7s', drift: '-22px', opacity: 0.52, glyph: '❄' },
+  { left: '41%', size: 14, dur: '11.4s', delay: '-6.8s', drift: '18px', opacity: 0.64, glyph: '❅' },
+  { left: '50%', size: 12, dur: '13.8s', delay: '-0.9s', drift: '-20px', opacity: 0.58, glyph: '✻' },
+  { left: '60%', size: 15, dur: '12.9s', delay: '-7.3s', drift: '24px', opacity: 0.66, glyph: '❄' },
+  { left: '69%', size: 11, dur: '14.8s', delay: '-4.1s', drift: '-18px', opacity: 0.54, glyph: '❅' },
+  { left: '78%', size: 14, dur: '11.6s', delay: '-9.5s', drift: '20px', opacity: 0.64, glyph: '✻' },
+  { left: '87%', size: 12, dur: '14.0s', delay: '-3.1s', drift: '-22px', opacity: 0.56, glyph: '❄' },
+  { left: '95%', size: 14, dur: '12.4s', delay: '-7.8s', drift: '16px', opacity: 0.66, glyph: '❅' },
 ];
 
 interface BulbItem {
   left: string;
   top: number;
   color: string;
-  glow: string;
   dur: string;
   delay: string;
 }
 
 const CHRISTMAS_BULBS: readonly BulbItem[] = [
-  { left: '3%', top: 14, color: '#EF4444', glow: 'rgba(239, 68, 68, 0.72)', dur: '2.2s', delay: '0s' },
-  { left: '9%', top: 24, color: '#FACC15', glow: 'rgba(250, 204, 21, 0.75)', dur: '2.7s', delay: '0.4s' },
-  { left: '15%', top: 20, color: '#22C55E', glow: 'rgba(34, 197, 94, 0.72)', dur: '2.4s', delay: '0.9s' },
-  { left: '21%', top: 12, color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.75)', dur: '2.9s', delay: '0.2s' },
-  { left: '28%', top: 22, color: '#EF4444', glow: 'rgba(239, 68, 68, 0.72)', dur: '2.5s', delay: '1.1s' },
-  { left: '34%', top: 26, color: '#FACC15', glow: 'rgba(250, 204, 21, 0.75)', dur: '2.1s', delay: '0.6s' },
-  { left: '41%', top: 16, color: '#22C55E', glow: 'rgba(34, 197, 94, 0.72)', dur: '2.8s', delay: '1.3s' },
-  { left: '47%', top: 13, color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.75)', dur: '2.3s', delay: '0.3s' },
-  { left: '53%', top: 22, color: '#EF4444', glow: 'rgba(239, 68, 68, 0.72)', dur: '2.6s', delay: '0.8s' },
-  { left: '59%', top: 26, color: '#FACC15', glow: 'rgba(250, 204, 21, 0.75)', dur: '2.2s', delay: '1.5s' },
-  { left: '66%', top: 18, color: '#22C55E', glow: 'rgba(34, 197, 94, 0.72)', dur: '2.9s', delay: '0.5s' },
-  { left: '72%', top: 12, color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.75)', dur: '2.4s', delay: '1.2s' },
-  { left: '79%', top: 22, color: '#EF4444', glow: 'rgba(239, 68, 68, 0.72)', dur: '2.7s', delay: '0.1s' },
-  { left: '85%', top: 25, color: '#FACC15', glow: 'rgba(250, 204, 21, 0.75)', dur: '2.3s', delay: '0.7s' },
-  { left: '91%', top: 18, color: '#22C55E', glow: 'rgba(34, 197, 94, 0.72)', dur: '2.6s', delay: '1.4s' },
-  { left: '97%', top: 13, color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.75)', dur: '2.5s', delay: '0.4s' },
+  { left: '4%', top: 16, color: '#EF4444', dur: '2.2s', delay: '0s' },
+  { left: '12%', top: 24, color: '#FACC15', dur: '2.7s', delay: '0.4s' },
+  { left: '20%', top: 15, color: '#22C55E', dur: '2.4s', delay: '0.9s' },
+  { left: '29%', top: 22, color: '#38BDF8', dur: '2.9s', delay: '0.2s' },
+  { left: '38%', top: 24, color: '#EF4444', dur: '2.5s', delay: '1.1s' },
+  { left: '46%', top: 14, color: '#FACC15', dur: '2.1s', delay: '0.6s' },
+  { left: '54%', top: 22, color: '#22C55E', dur: '2.8s', delay: '1.3s' },
+  { left: '63%', top: 25, color: '#38BDF8', dur: '2.3s', delay: '0.3s' },
+  { left: '71%', top: 15, color: '#EF4444', dur: '2.6s', delay: '0.8s' },
+  { left: '80%', top: 23, color: '#FACC15', dur: '2.2s', delay: '1.5s' },
+  { left: '88%', top: 22, color: '#22C55E', dur: '2.9s', delay: '0.5s' },
+  { left: '96%', top: 14, color: '#38BDF8', dur: '2.4s', delay: '1.2s' },
 ];
 
 interface FireworkItem {
@@ -81,11 +69,10 @@ interface FireworkItem {
 }
 
 const NEW_YEAR_FIREWORKS: readonly FireworkItem[] = [
-  { top: '86px', left: '4%', size: 88, primary: '#FACC15', secondary: '#FEF08A', dur: '5.4s', delay: '0s' },
-  { top: '112px', right: '5%', size: 96, primary: '#FB7185', secondary: '#FDE047', dur: '6.2s', delay: '-2.1s' },
-  { top: '220px', left: '9%', size: 72, primary: '#38BDF8', secondary: '#E0F2FE', dur: '5.8s', delay: '-3.6s' },
-  { top: '248px', right: '9%', size: 78, primary: '#C084FC', secondary: '#FDE68A', dur: '6.6s', delay: '-1.2s' },
-  { top: '132px', left: '19%', size: 64, primary: '#34D399', secondary: '#FEF08A', dur: '7.0s', delay: '-4.4s' },
+  { top: '88px', left: '4%', size: 86, primary: '#FACC15', secondary: '#FEF08A', dur: '5.4s', delay: '0s' },
+  { top: '112px', right: '5%', size: 92, primary: '#FB7185', secondary: '#FDE047', dur: '6.2s', delay: '-2.1s' },
+  { top: '224px', left: '8%', size: 70, primary: '#38BDF8', secondary: '#E0F2FE', dur: '5.8s', delay: '-3.6s' },
+  { top: '248px', right: '8%', size: 74, primary: '#C084FC', secondary: '#FDE68A', dur: '6.6s', delay: '-1.2s' },
 ];
 
 interface SparkleItem {
@@ -98,19 +85,15 @@ interface SparkleItem {
 }
 
 const CHAMPAGNE_SPARKLES: readonly SparkleItem[] = [
-  { left: '4%', size: 6, dur: '7.5s', delay: '-0.8s', drift: '14px', color: '#FACC15' },
-  { left: '10%', size: 4, dur: '9.2s', delay: '-4.2s', drift: '-12px', color: '#FEF08A' },
-  { left: '17%', size: 5, dur: '8.4s', delay: '-2.5s', drift: '16px', color: '#FDE68A' },
-  { left: '25%', size: 4, dur: '10.1s', delay: '-6.0s', drift: '-10px', color: '#FACC15' },
-  { left: '34%', size: 5, dur: '8.8s', delay: '-1.7s', drift: '12px', color: '#FB7185' },
-  { left: '43%', size: 4, dur: '9.6s', delay: '-5.3s', drift: '-14px', color: '#FEF08A' },
-  { left: '52%', size: 6, dur: '7.9s', delay: '-3.1s', drift: '15px', color: '#FACC15' },
-  { left: '61%', size: 4, dur: '10.4s', delay: '-7.2s', drift: '-12px', color: '#38BDF8' },
-  { left: '70%', size: 5, dur: '8.2s', delay: '-0.4s', drift: '14px', color: '#FDE68A' },
-  { left: '78%', size: 6, dur: '9.0s', delay: '-4.8s', drift: '-16px', color: '#FACC15' },
-  { left: '85%', size: 4, dur: '7.7s', delay: '-2.2s', drift: '12px', color: '#FEF08A' },
-  { left: '91%', size: 5, dur: '8.6s', delay: '-6.4s', drift: '-14px', color: '#FB7185' },
-  { left: '96%', size: 6, dur: '9.4s', delay: '-1.5s', drift: '10px', color: '#FACC15' },
+  { left: '5%', size: 6, dur: '7.6s', delay: '-0.8s', drift: '14px', color: '#FACC15' },
+  { left: '16%', size: 5, dur: '9.0s', delay: '-4.2s', drift: '-12px', color: '#FEF08A' },
+  { left: '28%', size: 5, dur: '8.4s', delay: '-2.5s', drift: '16px', color: '#FDE68A' },
+  { left: '40%', size: 5, dur: '9.8s', delay: '-6.0s', drift: '-10px', color: '#FB7185' },
+  { left: '52%', size: 6, dur: '8.0s', delay: '-3.1s', drift: '15px', color: '#FACC15' },
+  { left: '64%', size: 5, dur: '10.2s', delay: '-7.2s', drift: '-12px', color: '#38BDF8' },
+  { left: '75%', size: 5, dur: '8.3s', delay: '-0.4s', drift: '14px', color: '#FDE68A' },
+  { left: '86%', size: 6, dur: '9.1s', delay: '-4.8s', drift: '-14px', color: '#FACC15' },
+  { left: '95%', size: 5, dur: '8.6s', delay: '-1.5s', drift: '10px', color: '#FB7185' },
 ];
 
 interface BlossomItem {
@@ -124,20 +107,15 @@ interface BlossomItem {
 }
 
 const BLOSSOM_PETALS: readonly BlossomItem[] = [
-  { left: '5%', size: 15, dur: '12.2s', delay: '-1.4s', drift: '38px', opacity: 0.8, kind: 'dao' },
-  { left: '12%', size: 13, dur: '14.5s', delay: '-5.8s', drift: '-28px', opacity: 0.74, kind: 'mai' },
-  { left: '19%', size: 16, dur: '13.1s', delay: '-8.6s', drift: '42px', opacity: 0.78, kind: 'dao' },
-  { left: '27%', size: 12, dur: '15.4s', delay: '-2.9s', drift: '-34px', opacity: 0.72, kind: 'mai' },
-  { left: '35%', size: 14, dur: '11.9s', delay: '-6.7s', drift: '30px', opacity: 0.76, kind: 'dao' },
-  { left: '43%', size: 15, dur: '13.8s', delay: '-10.1s', drift: '-26px', opacity: 0.74, kind: 'mai' },
-  { left: '51%', size: 13, dur: '12.7s', delay: '-3.5s', drift: '36px', opacity: 0.78, kind: 'dao' },
-  { left: '59%', size: 16, dur: '14.9s', delay: '-7.9s', drift: '-32px', opacity: 0.76, kind: 'mai' },
-  { left: '67%', size: 12, dur: '11.6s', delay: '-0.9s', drift: '28px', opacity: 0.72, kind: 'dao' },
-  { left: '74%', size: 15, dur: '13.4s', delay: '-4.6s', drift: '-38px', opacity: 0.8, kind: 'mai' },
-  { left: '81%', size: 14, dur: '15.0s', delay: '-9.3s', drift: '34px', opacity: 0.75, kind: 'dao' },
-  { left: '87%', size: 13, dur: '12.5s', delay: '-2.1s', drift: '-28px', opacity: 0.78, kind: 'mai' },
-  { left: '92%', size: 16, dur: '14.1s', delay: '-6.2s', drift: '30px', opacity: 0.82, kind: 'dao' },
-  { left: '96%', size: 12, dur: '13.0s', delay: '-11.0s', drift: '-24px', opacity: 0.74, kind: 'mai' },
+  { left: '6%', size: 15, dur: '12.4s', delay: '-1.4s', drift: '36px', opacity: 0.78, kind: 'dao' },
+  { left: '17%', size: 13, dur: '14.5s', delay: '-5.8s', drift: '-28px', opacity: 0.74, kind: 'mai' },
+  { left: '28%', size: 16, dur: '13.1s', delay: '-8.6s', drift: '38px', opacity: 0.76, kind: 'dao' },
+  { left: '39%', size: 13, dur: '15.2s', delay: '-2.9s', drift: '-32px', opacity: 0.72, kind: 'mai' },
+  { left: '51%', size: 14, dur: '12.2s', delay: '-6.7s', drift: '32px', opacity: 0.78, kind: 'dao' },
+  { left: '63%', size: 15, dur: '14.2s', delay: '-10.1s', drift: '-26px', opacity: 0.74, kind: 'mai' },
+  { left: '74%', size: 14, dur: '12.8s', delay: '-3.5s', drift: '34px', opacity: 0.78, kind: 'dao' },
+  { left: '85%', size: 15, dur: '14.8s', delay: '-7.9s', drift: '-30px', opacity: 0.76, kind: 'mai' },
+  { left: '94%', size: 14, dur: '13.4s', delay: '-1.1s', drift: '26px', opacity: 0.8, kind: 'dao' },
 ];
 
 /* =========================================================
@@ -176,27 +154,26 @@ function ChristmasLayer() {
           />
         </svg>
 
-        {/* Crisp non-stretched twinkling bulbs */}
+        {/* Crisp non-stretched twinkling bulbs (pure transform + opacity, no heavy blur) */}
         {CHRISTMAS_BULBS.map((bulb, idx) => {
           const style: CSSProperties = {
             left: bulb.left,
             top: `${bulb.top}px`,
             backgroundColor: bulb.color,
-            boxShadow: `0 0 10px 2px ${bulb.glow}`,
             ['--bulb-dur' as string]: bulb.dur,
             ['--bulb-delay' as string]: bulb.delay,
           };
           return (
             <span
               key={idx}
-              className="xhz-bulb-twinkle absolute w-2.5 h-3 rounded-full -translate-x-1/2"
+              className="xhz-bulb-twinkle absolute w-2.5 h-3 rounded-full -translate-x-1/2 ring-1 ring-white/50"
               style={style}
             />
           );
         })}
       </div>
 
-      {/* 18 Gentle Falling Snowflakes */}
+      {/* 11 Gentle Falling Snowflakes (pure transform + opacity, zero shadow/blur) */}
       <div className="fixed inset-0 z-10 overflow-hidden pointer-events-none">
         {SNOWFLAKES.map((flake, idx) => {
           const style: CSSProperties = {
@@ -204,7 +181,6 @@ function ChristmasLayer() {
             top: '-24px',
             fontSize: `${flake.size}px`,
             color: '#60A5FA',
-            textShadow: '0 0 6px rgba(255, 255, 255, 0.95)',
             ['--snow-dur' as string]: flake.dur,
             ['--snow-delay' as string]: flake.delay,
             ['--snow-drift' as string]: flake.drift,
@@ -224,7 +200,7 @@ function ChristmasLayer() {
 
       {/* Bottom-left Decorated Christmas Tree + Gift Boxes (wide desktop side gutter) */}
       <div className="hidden 2xl:block fixed bottom-2 left-3 z-10 opacity-75 pointer-events-none">
-        <svg viewBox="0 0 120 148" className="w-28 h-36 drop-shadow-sm">
+        <svg viewBox="0 0 120 148" className="w-28 h-36">
           {/* Glowing Golden Star */}
           <polygon
             points="54,6 57.5,15 67,15.5 59.5,21.5 62,31 54,25.5 46,31 48.5,21.5 41,15.5 50.5,15"
@@ -267,7 +243,7 @@ function ChristmasLayer() {
 
       {/* Bottom-right Cheerful Snowman + Candy Cane + Holly (wide desktop side gutter) */}
       <div className="hidden 2xl:block fixed bottom-2 right-3 z-10 opacity-75 pointer-events-none">
-        <svg viewBox="0 0 124 144" className="w-28 h-36 drop-shadow-sm">
+        <svg viewBox="0 0 124 144" className="w-28 h-36">
           {/* Soft snow base */}
           <ellipse cx="64" cy="136" rx="46" ry="5.5" fill="#E2E8F0" opacity="0.75" />
           {/* Candy Cane */}
@@ -414,7 +390,7 @@ function NewYearLayer() {
           })}
         </svg>
 
-        {/* Twinkling starlight dots along garland */}
+        {/* Twinkling starlight dots along garland (zero filter: drop-shadow) */}
         {starPositions.map((left, idx) => {
           const style: CSSProperties = {
             left,
@@ -425,7 +401,7 @@ function NewYearLayer() {
           return (
             <span
               key={idx}
-              className="xhz-bulb-twinkle absolute -translate-x-1/2 text-xs text-amber-200 drop-shadow-[0_0_6px_rgba(250,204,21,0.9)]"
+              className="xhz-bulb-twinkle absolute -translate-x-1/2 text-xs text-amber-200"
               style={style}
             >
               ✦
@@ -462,7 +438,6 @@ function NewYearLayer() {
             width: `${sp.size}px`,
             height: `${sp.size}px`,
             backgroundColor: sp.color,
-            boxShadow: `0 0 8px 1px ${sp.color}`,
             ['--sparkle-dur' as string]: sp.dur,
             ['--sparkle-delay' as string]: sp.delay,
             ['--sparkle-drift' as string]: sp.drift,
@@ -540,7 +515,7 @@ function TraditionalLanternSvg({ delay }: { delay: string }) {
   return (
     <svg
       viewBox="0 0 84 148"
-      className="xhz-lantern-sway w-16 h-28 sm:w-20 sm:h-32 drop-shadow-sm"
+      className="xhz-lantern-sway w-16 h-28 sm:w-20 sm:h-32"
       style={style}
     >
       {/* Hanging Silk Cord */}
@@ -599,7 +574,7 @@ function LunarNewYearLayer() {
         </div>
       </div>
 
-      {/* 14 Drifting Pink Hoa Đào & Yellow Hoa Mai Blossom Petals */}
+      {/* 9 Drifting Pink Hoa Đào & Yellow Hoa Mai Blossom Petals */}
       <div className="fixed inset-0 z-10 overflow-hidden pointer-events-none">
         {BLOSSOM_PETALS.map((petal, idx) => {
           const style: CSSProperties = {

@@ -13,6 +13,10 @@ import DictResultItem from '../components/dictionary/DictResultItem';
 import HandwritingCanvas from '../components/dictionary/HandwritingCanvas';
 import OnlineTranslateCard from '../components/dictionary/OnlineTranslateCard';
 import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
+import {
   addDictHistory,
   clearDictHistory,
   hasExactDictMatch,
@@ -91,6 +95,13 @@ export default function DictionaryPage({
     }
     return results[0];
   }, [results, selectedId]);
+
+  const selectedResultIndex = useMemo(() => {
+    if (!selectedEntry) return -1;
+    return results.findIndex((r) => r.id === selectedEntry.id);
+  }, [results, selectedEntry]);
+
+  const detailDirection = useTransitionDirection(selectedResultIndex + 1);
 
   const handleApplyQuery = (nextQuery: string, saveToHistory = true) => {
     setQuery(nextQuery);
@@ -220,14 +231,19 @@ export default function DictionaryPage({
         </div>
 
         {/* Collapsible Handwriting Canvas */}
-        {showHandwriting && (
-          <div className="pt-1 xhz-panel-fade">
-            <HandwritingCanvas
-              onSelectChar={handleHandwritingChar}
-              onClose={() => setShowHandwriting(false)}
-            />
-          </div>
-        )}
+        <SubViewTransition
+          transitionKey={showHandwriting ? 'hw-open' : 'hw-closed'}
+          direction={showHandwriting ? 'forward' : 'backward'}
+        >
+          {showHandwriting && (
+            <div className="pt-1">
+              <HandwritingCanvas
+                onSelectChar={handleHandwritingChar}
+                onClose={() => setShowHandwriting(false)}
+              />
+            </div>
+          )}
+        </SubViewTransition>
       </div>
 
       {/* 2-Column Main Content */}
@@ -340,30 +356,33 @@ export default function DictionaryPage({
 
         {/* Right Column: Detail Panel or Welcome State */}
         <div data-tour="tour-dict-detail" className="lg:col-span-7">
-          {selectedEntry ? (
-            <div key={selectedEntry.id} className="xhz-panel-fade">
+          <SubViewTransition
+            transitionKey={selectedEntry?.id ?? 'empty'}
+            direction={detailDirection}
+          >
+            {selectedEntry ? (
               <DictionaryDetailPanel
                 entry={selectedEntry}
                 onSelectQuery={(q) => handleApplyQuery(q, true)}
                 onPracticeWriting={onPracticeWriting}
               />
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-[#E7E2DA] bg-white p-8 shadow-sm text-center space-y-3">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#C83E37]/10 text-[#C83E37] flex items-center justify-center">
-                <BookA className="w-7 h-7" />
+            ) : (
+              <div className="rounded-2xl border border-[#E7E2DA] bg-white p-8 shadow-sm text-center space-y-3">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#C83E37]/10 text-[#C83E37] flex items-center justify-center">
+                  <BookA className="w-7 h-7" />
+                </div>
+                <h2 className="text-base font-bold text-[#1C1917]">
+                  Tra cứu toàn diện Trung ↔ Việt
+                </h2>
+                <p className="text-xs text-stone-500 max-w-md mx-auto leading-relaxed">
+                  Gõ chữ Hán, Pinyin không dấu (ví dụ <code className="px-1 py-0.5 rounded bg-[#FAF8F5] border border-[#E7E2DA]">nihao</code>),
+                  Pinyin có số (<code className="px-1 py-0.5 rounded bg-[#FAF8F5] border border-[#E7E2DA]">ni3hao3</code>),
+                  tiếng Việt không dấu (<code className="px-1 py-0.5 rounded bg-[#FAF8F5] border border-[#E7E2DA]">tra sua</code>),
+                  hoặc bấm <strong>✍️ Vẽ tay</strong> để vẽ trực tiếp chữ Hán.
+                </p>
               </div>
-              <h2 className="text-base font-bold text-[#1C1917]">
-                Tra cứu toàn diện Trung ↔ Việt
-              </h2>
-              <p className="text-xs text-stone-500 max-w-md mx-auto leading-relaxed">
-                Gõ chữ Hán, Pinyin không dấu (ví dụ <code className="px-1 py-0.5 rounded bg-[#FAF8F5] border border-[#E7E2DA]">nihao</code>),
-                Pinyin có số (<code className="px-1 py-0.5 rounded bg-[#FAF8F5] border border-[#E7E2DA]">ni3hao3</code>),
-                tiếng Việt không dấu (<code className="px-1 py-0.5 rounded bg-[#FAF8F5] border border-[#E7E2DA]">tra sua</code>),
-                hoặc bấm <strong>✍️ Vẽ tay</strong> để vẽ trực tiếp chữ Hán.
-              </p>
-            </div>
-          )}
+            )}
+          </SubViewTransition>
         </div>
       </div>
     </div>

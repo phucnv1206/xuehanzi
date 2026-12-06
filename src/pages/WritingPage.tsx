@@ -32,6 +32,10 @@ import StyleComparePanel from '../components/writing/StyleComparePanel';
 import CharEtymologyCard from '../components/writing/CharEtymologyCard';
 import SpecialNotesCard from '../components/radicals/SpecialNotesCard';
 import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
+import {
   extractHanziChars,
   type GridStyle,
   type WritingScriptMode,
@@ -222,6 +226,13 @@ export default function WritingPage({
       wordStatus === 'learning' ? 'new' : 'learning',
     );
   };
+
+  const workspaceKey =
+    scriptMode === 'kai' ? 'kai' : `xing-${xingSubTab}`;
+  const workspaceOrder =
+    scriptMode === 'kai' ? 0 : xingSubTab === 'canvas' ? 1 : 2;
+  const workspaceDirection = useTransitionDirection(workspaceOrder);
+  const charDirection = useTransitionDirection(safeCharIndex);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
@@ -500,14 +511,19 @@ export default function WritingPage({
           </section>
 
           {/* Character Etymology & Hán-Việt Card for Active Character */}
-          <div data-tour="tour-writing-info">
-            <CharEtymologyCard character={activeChar} charInfo={activeCharInfo} />
+          <div data-tour="tour-writing-info" className="space-y-4">
+            <SubViewTransition
+              transitionKey={`${activeSourceKey}-${safeCharIndex}`}
+              direction={charDirection}
+              className="space-y-4"
+            >
+              <CharEtymologyCard character={activeChar} charInfo={activeCharInfo} />
+              {/* Special Polyphone / Polysemy Note Card when applicable */}
+              {activeSpecialNotes.length > 0 && (
+                <SpecialNotesCard notes={activeSpecialNotes} />
+              )}
+            </SubViewTransition>
           </div>
-
-          {/* Special Polyphone / Polysemy Note Card when applicable */}
-          {activeSpecialNotes.length > 0 && (
-            <SpecialNotesCard notes={activeSpecialNotes} />
-          )}
 
           {/* Primary Script Mode Tabs + Compare Toggle */}
           <div
@@ -600,44 +616,54 @@ export default function WritingPage({
 
           {/* Active Writing Workspace */}
           <div data-tour="tour-writing-canvas">
-            {scriptMode === 'kai' ? (
-              <KaiWriter
-                character={activeChar}
-                grid={grid}
-                onSelectGrid={setGrid}
-                onCompletePractice={handleCompleteCharacter}
-                hasNextChar={hasNextChar}
-                onNextChar={handleNextChar}
-              />
-            ) : xingSubTab === 'canvas' ? (
-              <XingCanvas
-                character={activeChar}
-                selectedFont={xingFont}
-                onSelectFont={setXingFont}
-                grid={grid}
-                onSelectGrid={setGrid}
-                onCompletePractice={handleCompleteCharacter}
-                hasNextChar={hasNextChar}
-                onNextChar={handleNextChar}
-              />
-            ) : (
-              <XingGuidePanel
-                selectedXingFont={xingFont}
-                onSelectXingFont={setXingFont}
-                onPracticeRadicalChar={handlePracticeRadicalChar}
-              />
-            )}
+            <SubViewTransition
+              transitionKey={workspaceKey}
+              direction={workspaceDirection}
+            >
+              {scriptMode === 'kai' ? (
+                <KaiWriter
+                  character={activeChar}
+                  grid={grid}
+                  onSelectGrid={setGrid}
+                  onCompletePractice={handleCompleteCharacter}
+                  hasNextChar={hasNextChar}
+                  onNextChar={handleNextChar}
+                />
+              ) : xingSubTab === 'canvas' ? (
+                <XingCanvas
+                  character={activeChar}
+                  selectedFont={xingFont}
+                  onSelectFont={setXingFont}
+                  grid={grid}
+                  onSelectGrid={setGrid}
+                  onCompletePractice={handleCompleteCharacter}
+                  hasNextChar={hasNextChar}
+                  onNextChar={handleNextChar}
+                />
+              ) : (
+                <XingGuidePanel
+                  selectedXingFont={xingFont}
+                  onSelectXingFont={setXingFont}
+                  onPracticeRadicalChar={handlePracticeRadicalChar}
+                />
+              )}
+            </SubViewTransition>
           </div>
 
           {/* Style Comparison Panel */}
-          {showCompare && (
-            <StyleComparePanel
-              character={activeChar}
-              selectedXingFont={xingFont}
-              onSelectXingFont={setXingFont}
-              grid={grid}
-            />
-          )}
+          <SubViewTransition
+            transitionKey={showCompare ? 'compare-open' : 'compare-closed'}
+            direction={showCompare ? 'forward' : 'backward'}
+          >
+            {showCompare && (
+              <StyleComparePanel
+                character={activeChar}
+                selectedXingFont={xingFont}
+                onSelectXingFont={setXingFont}
+                grid={grid}
+              />
+            )}
+          </SubViewTransition>
         </div>
       </div>
     </div>

@@ -44,6 +44,87 @@ function getTransitionClass(
   }
 }
 
+function getSubTransitionClass(
+  mode: PageTransitionId,
+  direction: 'forward' | 'backward',
+): string {
+  switch (mode) {
+    case 'smart-slide':
+      return direction === 'forward'
+        ? 'xhz-sub-smart-forward'
+        : 'xhz-sub-smart-backward';
+    case 'fade-scale':
+      return 'xhz-sub-fade-scale';
+    case 'blur-fade':
+      return 'xhz-sub-blur-fade';
+    case 'slide-up':
+      return 'xhz-sub-slide-up';
+    case 'flip-3d':
+      return direction === 'forward'
+        ? 'xhz-sub-flip-forward'
+        : 'xhz-sub-flip-backward';
+    case 'ink-brush':
+      return direction === 'forward'
+        ? 'xhz-sub-ink-brush-forward'
+        : 'xhz-sub-ink-brush-backward';
+    case 'none':
+    default:
+      return '';
+  }
+}
+
+export function useTransitionDirection(
+  orderIndex: number,
+): 'forward' | 'backward' {
+  const prevIndexRef = useRef<number>(orderIndex);
+  const directionRef = useRef<'forward' | 'backward'>('forward');
+
+  if (prevIndexRef.current !== orderIndex) {
+    directionRef.current =
+      orderIndex >= prevIndexRef.current ? 'forward' : 'backward';
+  }
+
+  useEffect(() => {
+    prevIndexRef.current = orderIndex;
+  }, [orderIndex]);
+
+  return directionRef.current;
+}
+
+export interface SubViewTransitionProps {
+  transitionKey: string | number;
+  direction?: 'forward' | 'backward';
+  className?: string;
+  children: ReactNode;
+}
+
+export function SubViewTransition({
+  transitionKey,
+  direction = 'forward',
+  className = '',
+  children,
+}: SubViewTransitionProps) {
+  const { settings } = useSettingsStore();
+  const initialKeyRef = useRef<string | number>(transitionKey);
+  const hasChangedRef = useRef(false);
+
+  if (!hasChangedRef.current && transitionKey !== initialKeyRef.current) {
+    hasChangedRef.current = true;
+  }
+
+  const animClass = hasChangedRef.current
+    ? getSubTransitionClass(settings.pageTransition, direction)
+    : '';
+
+  const combinedClass = [animClass, className].filter(Boolean).join(' ');
+
+  return (
+    <div key={String(transitionKey)} className={combinedClass || undefined}>
+      {children}
+    </div>
+  );
+}
+
 interface PageTransitionProps {
   page: AppPage;
   children: ReactNode;

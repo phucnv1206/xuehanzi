@@ -26,6 +26,10 @@ import ListeningDialogueQuiz from '../components/listening/ListeningDialogueQuiz
 import ListeningDictation from '../components/listening/ListeningDictation';
 import ListeningPodcastPlayer from '../components/listening/ListeningPodcastPlayer';
 import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
+import {
   convertCourseLessonToTrack,
   convertReadingPassageToTrack,
   wrapStandardListeningTracks,
@@ -260,91 +264,109 @@ export default function ListeningPage({
     }
   };
 
-  // Active Track Practice Room View
-  if (activeTrack) {
-    return (
-      <div className="mx-auto max-w-5xl space-y-5 pb-12 xhz-view-enter">
-        {/* Top Room Navigation & Mode Switcher */}
-        <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleBackToLibrary}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] px-3.5 py-2 text-xs font-bold text-[#44403C] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Quay lại thư viện nghe
-            </button>
+  const roomDirection = useTransitionDirection(
+    activeTrack ? activeIndexInFiltered + 1 : 0,
+  );
+  const modeIndex = MODE_META.findIndex((m) => m.id === activeMode);
+  const modeDirection = useTransitionDirection(modeIndex >= 0 ? modeIndex : 0);
+  const libraryOrder =
+    (sourceTab === 'standard' ? 0 : 1) * 10000 +
+    (levelFilter === 'all' ? 0 : levelFilter) * 500 +
+    (extendedSubFilter === 'all' ? 0 : extendedSubFilter === 'course' ? 1 : 2) *
+      100 +
+    (completionFilter === 'all' ? 0 : completionFilter === 'todo' ? 1 : 2) * 20 +
+    safePage;
+  const libraryDirection = useTransitionDirection(libraryOrder);
 
-            {/* 3-Mode Switcher inside Track Room */}
-            <div
-              data-tour="tour-listening-modes"
-              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] p-1"
-            >
-              {MODE_META.map((m) => {
-                const Icon = m.icon;
-                const selected = activeMode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => handleSwitchMode(m.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                      selected
-                        ? 'bg-[#C83E37] text-white shadow-xs'
-                        : 'text-[#57534E] hover:bg-white hover:text-[#1C1917]'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {m.shortLabel}
-                  </button>
-                );
-              })}
+  return (
+    <SubViewTransition
+      transitionKey={activeTrack ? `track-${activeTrack.id}` : 'listening-library'}
+      direction={roomDirection}
+    >
+      {activeTrack ? (
+        <div className="mx-auto max-w-5xl space-y-5 pb-12">
+          {/* Top Room Navigation & Mode Switcher */}
+          <div className="rounded-2xl border border-[#E7E2DA] bg-white p-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={handleBackToLibrary}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] px-3.5 py-2 text-xs font-bold text-[#44403C] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Quay lại thư viện nghe
+              </button>
+
+              {/* 3-Mode Switcher inside Track Room */}
+              <div
+                data-tour="tour-listening-modes"
+                className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E7E2DA] bg-[#FAF8F5] p-1"
+              >
+                {MODE_META.map((m) => {
+                  const Icon = m.icon;
+                  const selected = activeMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleSwitchMode(m.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                        selected
+                          ? 'bg-[#C83E37] text-white shadow-xs'
+                          : 'text-[#57534E] hover:bg-white hover:text-[#1C1917]'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {m.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
+
+          {/* Active Listening Mode Component */}
+          <SubViewTransition
+            transitionKey={`${activeTrack.id}-${activeMode}`}
+            direction={modeDirection}
+          >
+            {activeMode === 'dialogue-quiz' && (
+              <ListeningDialogueQuiz
+                track={activeTrack}
+                isCompleted={isListeningCompleted(activeTrack.id)}
+                onCompleted={markListeningCompleted}
+                onSwitchMode={handleSwitchMode}
+                onNextTrack={
+                  filteredTracks.length > 1 ? handleNextTrack : undefined
+                }
+              />
+            )}
+
+            {activeMode === 'dictation' && (
+              <ListeningDictation
+                track={activeTrack}
+                isCompleted={isListeningCompleted(activeTrack.id)}
+                onCompleted={markListeningCompleted}
+                onNextTrack={
+                  filteredTracks.length > 1 ? handleNextTrack : undefined
+                }
+              />
+            )}
+
+            {activeMode === 'podcast' && (
+              <ListeningPodcastPlayer
+                track={activeTrack}
+                isCompleted={isListeningCompleted(activeTrack.id)}
+                onCompleted={markListeningCompleted}
+                onNextTrack={
+                  filteredTracks.length > 1 ? handleNextTrack : undefined
+                }
+              />
+            )}
+          </SubViewTransition>
         </div>
-
-        {/* Active Listening Mode Component */}
-        {activeMode === 'dialogue-quiz' && (
-          <ListeningDialogueQuiz
-            track={activeTrack}
-            isCompleted={isListeningCompleted(activeTrack.id)}
-            onCompleted={markListeningCompleted}
-            onSwitchMode={handleSwitchMode}
-            onNextTrack={
-              filteredTracks.length > 1 ? handleNextTrack : undefined
-            }
-          />
-        )}
-
-        {activeMode === 'dictation' && (
-          <ListeningDictation
-            track={activeTrack}
-            isCompleted={isListeningCompleted(activeTrack.id)}
-            onCompleted={markListeningCompleted}
-            onNextTrack={
-              filteredTracks.length > 1 ? handleNextTrack : undefined
-            }
-          />
-        )}
-
-        {activeMode === 'podcast' && (
-          <ListeningPodcastPlayer
-            track={activeTrack}
-            isCompleted={isListeningCompleted(activeTrack.id)}
-            onCompleted={markListeningCompleted}
-            onNextTrack={
-              filteredTracks.length > 1 ? handleNextTrack : undefined
-            }
-          />
-        )}
-      </div>
-    );
-  }
-
-  // Library View
-  return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-12 xhz-view-enter">
+      ) : (
+        <div className="mx-auto max-w-6xl space-y-6 pb-12">
       {/* Hero Header Card */}
       <div className="rounded-3xl border border-[#E7E2DA] bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -595,6 +617,11 @@ export default function ListeningPage({
 
       {/* Track Library Grid (data-tour="tour-listening-list") */}
       <div data-tour="tour-listening-list" className="space-y-4">
+        <SubViewTransition
+          transitionKey={`${sourceTab}-${extendedSubFilter}-${levelFilter}-${completionFilter}-${safePage}`}
+          direction={libraryDirection}
+          className="space-y-4"
+        >
         <div className="flex items-center justify-between text-xs text-[#78716C]">
           <span>
             Hiển thị{' '}
@@ -769,7 +796,10 @@ export default function ListeningPage({
             </button>
           </div>
         )}
+        </SubViewTransition>
       </div>
-    </div>
+        </div>
+      )}
+    </SubViewTransition>
   );
 }

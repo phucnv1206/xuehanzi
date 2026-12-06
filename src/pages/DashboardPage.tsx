@@ -34,6 +34,10 @@ import { getCourseLessonsByLevel } from '../data/courseLessons';
 import { useProgressStore } from '../store/useProgressStore';
 import { speakChinese } from '../utils/tts';
 import { StatusBadge } from '../components/vocab/StatusPills';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
 
 interface DashboardPageProps {
   onNavigate: (page: AppPage, wordId?: string) => void;
@@ -305,6 +309,7 @@ export default function DashboardPage({
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset =
     ringCircumference * (1 - overallStats.masteredPct / 100);
+  const roadmapDirection = useTransitionDirection(effectiveHskLevel);
 
   return (
     <div className="space-y-6">
@@ -368,7 +373,7 @@ export default function DashboardPage({
                     ? onOpenDailyLifeVocab()
                     : onNavigate('vocab')
                 }
-                className="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200/80 hover:border-teal-400 text-left transition-colors cursor-pointer"
+                className="xhz-card-lift px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200/80 hover:border-teal-400 text-left cursor-pointer"
               >
                 <p className="text-[11px] font-medium text-teal-700">
                   Từ đời sống đã thuộc
@@ -384,7 +389,7 @@ export default function DashboardPage({
               <button
                 type="button"
                 onClick={() => onNavigate('listening')}
-                className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200/80 hover:border-rose-400 text-left transition-colors cursor-pointer"
+                className="xhz-card-lift px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200/80 hover:border-rose-400 text-left cursor-pointer"
               >
                 <p className="text-[11px] font-medium text-[#C83E37]">
                   Bài nghe hoàn thành
@@ -400,7 +405,7 @@ export default function DashboardPage({
               <button
                 type="button"
                 onClick={() => onNavigate('reading')}
-                className="px-3.5 py-2 rounded-xl bg-violet-50 border border-violet-200/80 hover:border-violet-400 text-left transition-colors cursor-pointer"
+                className="xhz-card-lift px-3.5 py-2 rounded-xl bg-violet-50 border border-violet-200/80 hover:border-violet-400 text-left cursor-pointer"
               >
                 <p className="text-[11px] font-medium text-violet-700">
                   Bài đọc hoàn thành
@@ -416,7 +421,7 @@ export default function DashboardPage({
               <button
                 type="button"
                 onClick={() => onNavigate('grammar')}
-                className="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200/80 hover:border-sky-400 text-left transition-colors cursor-pointer"
+                className="xhz-card-lift px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200/80 hover:border-sky-400 text-left cursor-pointer"
               >
                 <p className="text-[11px] font-medium text-sky-700">
                   Ngữ pháp đã nắm
@@ -429,7 +434,7 @@ export default function DashboardPage({
                 </p>
               </button>
 
-              <div className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80">
+              <div className="xhz-card-lift px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80">
                 <p className="text-[11px] font-medium text-amber-700">
                   Đang học
                 </p>
@@ -438,7 +443,7 @@ export default function DashboardPage({
                 </p>
               </div>
 
-              <div className="px-3.5 py-2 rounded-xl bg-orange-50 border border-orange-200/80">
+              <div className="xhz-card-lift px-3.5 py-2 rounded-xl bg-orange-50 border border-orange-200/80">
                 <p className="text-[11px] font-medium text-orange-700">
                   Chuỗi học
                 </p>
@@ -540,12 +545,16 @@ export default function DashboardPage({
         </div>
 
         {/* 4 Tailored Recommendation Cards for effectiveHskLevel */}
+        <SubViewTransition
+          transitionKey={`roadmap-hsk-${effectiveHskLevel}`}
+          direction={roadmapDirection}
+        >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {/* 1. Next Course Lesson */}
           <button
             type="button"
             onClick={() => onNavigate('lessons')}
-            className="group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left transition-all hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3"
+            className="xhz-card-lift group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left cursor-pointer flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -592,7 +601,7 @@ export default function DashboardPage({
             onClick={() =>
               onOpenHsk30Vocab ? onOpenHsk30Vocab() : onNavigate('vocab')
             }
-            className="group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left transition-all hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3"
+            className="xhz-card-lift group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left cursor-pointer flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -632,7 +641,7 @@ export default function DashboardPage({
           <button
             type="button"
             onClick={() => onNavigate('listening')}
-            className="group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left transition-all hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3"
+            className="xhz-card-lift group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left cursor-pointer flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -679,7 +688,7 @@ export default function DashboardPage({
           <button
             type="button"
             onClick={() => onNavigate('reading')}
-            className="group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left transition-all hover:shadow-xs cursor-pointer flex flex-col justify-between gap-3"
+            className="xhz-card-lift group rounded-2xl bg-[#FAF8F5] hover:bg-white border border-[#E7E2DA] hover:border-[#C83E37] p-4 text-left cursor-pointer flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -721,6 +730,7 @@ export default function DashboardPage({
             </div>
           </button>
         </div>
+        </SubViewTransition>
 
         {/* Latest HSK Promotion Exam Result Summary */}
         {latestExam && (
@@ -807,7 +817,7 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('lessons')}
-          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+          className="xhz-card-lift group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left cursor-pointer flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between">
             <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
@@ -827,7 +837,7 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('vocab')}
-          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+          className="xhz-card-lift group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left cursor-pointer flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between">
             <div className="w-11 h-11 rounded-xl bg-red-50 text-[#C83E37] flex items-center justify-center">
@@ -847,7 +857,7 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('reading')}
-          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+          className="xhz-card-lift group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left cursor-pointer flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between">
             <div className="w-11 h-11 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center">
@@ -869,7 +879,7 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('grammar')}
-          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+          className="xhz-card-lift group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left cursor-pointer flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between">
             <div className="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
@@ -891,7 +901,7 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('writing')}
-          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+          className="xhz-card-lift group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left cursor-pointer flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between">
             <div className="w-11 h-11 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center">
@@ -913,7 +923,7 @@ export default function DashboardPage({
         <button
           type="button"
           onClick={() => onNavigate('quiz')}
-          className="group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left transition-all hover:shadow-sm cursor-pointer flex flex-col justify-between gap-4"
+          className="xhz-card-lift group bg-white rounded-2xl border border-[#E7E2DA] hover:border-[#C83E37] p-5 text-left cursor-pointer flex flex-col justify-between gap-4"
         >
           <div className="flex items-start justify-between">
             <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#15803D] flex items-center justify-center">

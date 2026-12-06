@@ -16,6 +16,10 @@ import LessonVocabTab from './LessonVocabTab';
 import LessonGrammarTab from './LessonGrammarTab';
 import LessonDialogueTab from './LessonDialogueTab';
 import LessonQuizTab from './LessonQuizTab';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../layout/PageTransition';
 
 type LessonStepId = 'vocab' | 'grammar' | 'dialogue' | 'quiz';
 
@@ -61,6 +65,8 @@ export default function LessonDetailView({
   }, [lesson.grammarIds]);
 
   const completed = isLessonCompleted(lesson.id);
+  const stepIndex = STEPS.findIndex((s) => s.id === activeStep);
+  const stepDirection = useTransitionDirection(stepIndex >= 0 ? stepIndex : 0);
 
   return (
     <div className="space-y-6">
@@ -170,7 +176,10 @@ export default function LessonDetailView({
       </div>
 
       {/* Step Content */}
-      <div key={activeStep} className="xhz-panel-fade">
+      <SubViewTransition
+        transitionKey={activeStep}
+        direction={stepDirection}
+      >
         {activeStep === 'vocab' && (
           <LessonVocabTab
             words={words}
@@ -207,7 +216,7 @@ export default function LessonDetailView({
             onNextLesson={onNextLesson}
           />
         )}
-      </div>
+      </SubViewTransition>
     </div>
   );
 }

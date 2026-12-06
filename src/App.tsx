@@ -5,17 +5,27 @@ import { SettingsProvider } from './store/useSettingsStore';
 import { getDailySuggestedWords } from './utils/dailyTrayWords';
 import Layout from './components/layout/Layout';
 import DashboardPage from './pages/DashboardPage';
-import VocabPage from './pages/VocabPage';
-import ReadingPage from './pages/ReadingPage';
-import RadicalsPage from './pages/RadicalsPage';
-import GrammarPage from './pages/GrammarPage';
-import WritingPage from './pages/WritingPage';
-import QuizPage from './pages/QuizPage';
-import QuickDictModal from './components/dictionary/QuickDictModal';
 
 const LessonsPage = lazy(() => import('./pages/LessonsPage'));
+const VocabPage = lazy(() => import('./pages/VocabPage'));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage'));
 const ListeningPage = lazy(() => import('./pages/ListeningPage'));
+const ReadingPage = lazy(() => import('./pages/ReadingPage'));
+const RadicalsPage = lazy(() => import('./pages/RadicalsPage'));
+const GrammarPage = lazy(() => import('./pages/GrammarPage'));
+const WritingPage = lazy(() => import('./pages/WritingPage'));
+const QuizPage = lazy(() => import('./pages/QuizPage'));
+const QuickDictModal = lazy(
+  () => import('./components/dictionary/QuickDictModal'),
+);
+
+function PageLoadingFallback({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center py-20 text-sm text-stone-500">
+      {label}
+    </div>
+  );
+}
 
 function AppShell() {
   const [currentPage, setCurrentPage] = useState<AppPage>('dashboard');
@@ -25,10 +35,26 @@ function AppShell() {
     'hsk30' | 'daily-life' | null
   >(null);
   const [isQuickDictOpen, setIsQuickDictOpen] = useState(false);
+  const [quickDictMounted, setQuickDictMounted] = useState(false);
   const [dictInitialQuery, setDictInitialQuery] = useState<string>('');
   const [showLevelSetup, setShowLevelSetup] = useState(false);
   const [showPlacementTest, setShowPlacementTest] = useState(false);
   const [examLevel, setExamLevel] = useState<HskLevel | null>(null);
+
+  useEffect(() => {
+    if (isQuickDictOpen) {
+      setQuickDictMounted(true);
+      return;
+    }
+    if (!quickDictMounted) return;
+    const timer = window.setTimeout(() => {
+      setQuickDictMounted(false);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [isQuickDictOpen, quickDictMounted]);
+
+  const handleOpenQuickDict = useCallback(() => setIsQuickDictOpen(true), []);
+  const handleCloseQuickDict = useCallback(() => setIsQuickDictOpen(false), []);
 
   const handleOpenLevelSetup = useCallback(() => setShowLevelSetup(true), []);
   const handleCloseLevelSetup = useCallback(() => setShowLevelSetup(false), []);
@@ -108,6 +134,14 @@ function AppShell() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleQuickDictPracticeWriting = useCallback(
+    (wordId: string) => {
+      setIsQuickDictOpen(false);
+      handlePracticeWriting(wordId);
+    },
+    [handlePracticeWriting],
+  );
+
   const handleStartQuiz = useCallback(() => {
     setCurrentPage('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -117,7 +151,7 @@ function AppShell() {
     <Layout
       currentPage={currentPage}
       onNavigate={handleNavigate}
-      onOpenQuickDict={() => setIsQuickDictOpen(true)}
+      onOpenQuickDict={handleOpenQuickDict}
       showLevelSetup={showLevelSetup}
       onOpenLevelSetup={handleOpenLevelSetup}
       onCloseLevelSetup={handleCloseLevelSetup}
@@ -140,11 +174,7 @@ function AppShell() {
       )}
       {currentPage === 'lessons' && (
         <Suspense
-          fallback={
-            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
-              Đang tải khóa học HSK 3.0...
-            </div>
-          }
+          fallback={<PageLoadingFallback label="Đang tải khóa học HSK 3.0..." />}
         >
           <LessonsPage
             onNavigate={handleNavigate}
@@ -153,22 +183,22 @@ function AppShell() {
         </Suspense>
       )}
       {currentPage === 'vocab' && (
-        <VocabPage
-          onPracticeWriting={handlePracticeWriting}
-          onStartQuiz={handleStartQuiz}
-          initialSrsMode={vocabInitialSrs}
-          onConsumeInitialSrs={handleConsumeInitialSrs}
-          initialSource={vocabInitialSource}
-          onConsumeInitialSource={handleConsumeInitialSource}
-        />
+        <Suspense
+          fallback={<PageLoadingFallback label="Đang tải từ vựng HSK 3.0..." />}
+        >
+          <VocabPage
+            onPracticeWriting={handlePracticeWriting}
+            onStartQuiz={handleStartQuiz}
+            initialSrsMode={vocabInitialSrs}
+            onConsumeInitialSrs={handleConsumeInitialSrs}
+            initialSource={vocabInitialSource}
+            onConsumeInitialSource={handleConsumeInitialSource}
+          />
+        </Suspense>
       )}
       {currentPage === 'dictionary' && (
         <Suspense
-          fallback={
-            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
-              Đang tải từ điển Trung ↔ Việt...
-            </div>
-          }
+          fallback={<PageLoadingFallback label="Đang tải từ điển Trung ↔ Việt..." />}
         >
           <DictionaryPage
             initialQuery={dictInitialQuery}
@@ -180,43 +210,66 @@ function AppShell() {
       {currentPage === 'listening' && (
         <Suspense
           fallback={
-            <div className="flex items-center justify-center py-20 text-sm text-stone-500">
-              Đang tải phòng Luyện nghe HSK 3.0...
-            </div>
+            <PageLoadingFallback label="Đang tải phòng Luyện nghe HSK 3.0..." />
           }
         >
           <ListeningPage onNavigate={handleNavigate} />
         </Suspense>
       )}
       {currentPage === 'reading' && (
-        <ReadingPage
-          onPracticeWriting={handlePracticeWriting}
-          onNavigate={handleNavigate}
-        />
+        <Suspense
+          fallback={<PageLoadingFallback label="Đang tải bài đọc HSK 3.0..." />}
+        >
+          <ReadingPage
+            onPracticeWriting={handlePracticeWriting}
+            onNavigate={handleNavigate}
+          />
+        </Suspense>
       )}
       {currentPage === 'radicals' && (
-        <RadicalsPage
-          onPracticeWriting={handlePracticeWriting}
-          onNavigate={handleNavigate}
-        />
+        <Suspense
+          fallback={<PageLoadingFallback label="Đang tải bảng bộ thủ..." />}
+        >
+          <RadicalsPage
+            onPracticeWriting={handlePracticeWriting}
+            onNavigate={handleNavigate}
+          />
+        </Suspense>
       )}
-      {currentPage === 'grammar' && <GrammarPage onNavigate={handleNavigate} />}
+      {currentPage === 'grammar' && (
+        <Suspense
+          fallback={<PageLoadingFallback label="Đang tải ngữ pháp HSK 3.0..." />}
+        >
+          <GrammarPage onNavigate={handleNavigate} />
+        </Suspense>
+      )}
       {currentPage === 'writing' && (
-        <WritingPage
-          initialWordId={writingWordId}
-          onNavigate={handleNavigate}
-        />
+        <Suspense
+          fallback={<PageLoadingFallback label="Đang tải phòng tập viết..." />}
+        >
+          <WritingPage
+            initialWordId={writingWordId}
+            onNavigate={handleNavigate}
+          />
+        </Suspense>
       )}
-      {currentPage === 'quiz' && <QuizPage onNavigate={handleNavigate} />}
-      <QuickDictModal
-        isOpen={isQuickDictOpen}
-        onClose={() => setIsQuickDictOpen(false)}
-        onOpenFullDictionary={handleOpenFullDictionary}
-        onPracticeWriting={(wordId) => {
-          setIsQuickDictOpen(false);
-          handlePracticeWriting(wordId);
-        }}
-      />
+      {currentPage === 'quiz' && (
+        <Suspense
+          fallback={<PageLoadingFallback label="Đang tải phòng kiểm tra..." />}
+        >
+          <QuizPage onNavigate={handleNavigate} />
+        </Suspense>
+      )}
+      {(isQuickDictOpen || quickDictMounted) && (
+        <Suspense fallback={null}>
+          <QuickDictModal
+            isOpen={isQuickDictOpen}
+            onClose={handleCloseQuickDict}
+            onOpenFullDictionary={handleOpenFullDictionary}
+            onPracticeWriting={handleQuickDictPracticeWriting}
+          />
+        </Suspense>
+      )}
     </Layout>
   );
 }

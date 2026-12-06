@@ -85,7 +85,7 @@ const HOLD_MS: Record<Exclude<IntroAnimationId, 'off'>, number> = {
   calligraphy: 1480,
   modern: 1150,
   scroll: 1450,
-  'ink-wash': 1750,
+  'ink-wash': 2150,
   christmas: 1550,
   'new-year': 1550,
   'lunar-new-year': 1550,
@@ -244,7 +244,7 @@ export default function AppIntroOverlay({
           : style === 'ink-wash'
             ? {
                 background:
-                  'radial-gradient(circle at 50% 44%, #FAF7F0 0%, #F3EEE3 56%, #E9E2D3 100%)',
+                  'radial-gradient(circle at 50% 48%, #FAF7F0 0%, #F5F1E8 62%, #EDE7D9 100%)',
               }
             : undefined;
 
@@ -257,7 +257,7 @@ export default function AppIntroOverlay({
         isSeasonalDark
           ? ''
           : style === 'ink-wash'
-            ? 'bg-[#F3EEE3]'
+            ? 'bg-[#F5F1E8]'
             : 'bg-[#FAF8F5]'
       } ${exiting ? exitClass : ''}`}
     >
@@ -465,199 +465,126 @@ export default function AppIntroOverlay({
 
       {style === 'ink-wash' && (
         <>
-          {/* Subtle Xuan Paper Fiber Texture */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.048] mix-blend-multiply"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <filter id="xhz-intro-xuan-grain" x="0%" y="0%" width="100%" height="100%">
-                <feTurbulence
-                  type="fractalNoise"
-                  baseFrequency="0.72"
-                  numOctaves="3"
-                  stitchTiles="stitch"
-                />
-                <feColorMatrix type="saturate" values="0" />
-              </filter>
-            </defs>
-            <rect width="100%" height="100%" filter="url(#xhz-intro-xuan-grain)" />
-          </svg>
-
-          {/* 3 Organic Layered Ink-Wash Blooms spreading softly from center */}
+          {/* Phase 2: Expanding radial clip-path blooms outward revealing the painted Shan-Shui landscape */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+            className="xhz-ink-painting-reveal pointer-events-none absolute inset-0 overflow-hidden"
           >
-            <svg
-              viewBox="0 0 640 640"
-              className="xhz-ink-bloom-1 absolute w-[540px] h-[540px] sm:w-[680px] sm:h-[680px]"
-            >
-              <defs>
-                <radialGradient id="xhz-intro-bloom-grad-1" cx="50%" cy="48%" r="50%">
-                  <stop offset="0%" stopColor="#1B1917" stopOpacity="0.16" />
-                  <stop offset="48%" stopColor="#3B3D40" stopOpacity="0.085" />
-                  <stop offset="82%" stopColor="#57524B" stopOpacity="0.025" />
-                  <stop offset="100%" stopColor="#57524B" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <path
-                d="M324,58 C432,52 536,124 570,224 C604,324 568,448 486,518 C404,588 266,596 172,534 C78,472 44,352 72,244 C100,136 216,64 324,58 Z"
-                fill="url(#xhz-intro-bloom-grad-1)"
-              />
-            </svg>
-
-            <svg
-              viewBox="0 0 560 560"
-              className="xhz-ink-bloom-2 absolute w-[430px] h-[430px] sm:w-[540px] sm:h-[540px]"
-            >
-              <defs>
-                <radialGradient id="xhz-intro-bloom-grad-2" cx="46%" cy="52%" r="50%">
-                  <stop offset="0%" stopColor="#262523" stopOpacity="0.18" />
-                  <stop offset="52%" stopColor="#3F3E3A" stopOpacity="0.09" />
-                  <stop offset="100%" stopColor="#3F3E3A" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <path
-                d="M276,72 C368,60 458,118 486,204 C514,290 472,394 398,448 C324,502 204,506 132,442 C60,378 52,256 98,174 C144,92 184,84 276,72 Z"
-                fill="url(#xhz-intro-bloom-grad-2)"
-              />
-            </svg>
-
-            <svg
-              viewBox="0 0 420 420"
-              className="xhz-ink-bloom-3 absolute w-[300px] h-[300px] sm:w-[380px] sm:h-[380px]"
-            >
-              <defs>
-                <radialGradient id="xhz-intro-bloom-grad-3" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#1B1917" stopOpacity="0.14" />
-                  <stop offset="45%" stopColor="#B8332A" stopOpacity="0.055" />
-                  <stop offset="100%" stopColor="#1B1917" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="210" cy="210" r="185" fill="url(#xhz-intro-bloom-grad-3)" />
-            </svg>
+            <img
+              src="./assets/ink-wash-bg.jpg"
+              alt=""
+              decoding="async"
+              draggable={false}
+              className="w-full h-full object-cover object-center select-none"
+            />
+            {/* Soft warm ivory-mist cushion so the central logo & title float cleanly */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 64% 60% at 50% 50%, rgba(248, 245, 238, 0.72) 0%, rgba(248, 245, 238, 0.30) 56%, rgba(248, 245, 238, 0) 100%)',
+              }}
+            />
           </div>
 
-          {/* Distant Translucent Shan-Shui Mountains & Drifting Mist */}
+          {/* Phase 1 & 2 Impact Anchor: centered at 50% 48% to match clip-path reveal origin */}
           <div
             aria-hidden="true"
-            className="xhz-ink-mountain-rise pointer-events-none absolute bottom-0 inset-x-0 h-[190px] sm:h-[220px] w-full"
+            className="pointer-events-none absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
           >
+            {/* Concentric wet-ink ripple rings */}
+            <span className="xhz-ink-impact-ring absolute w-28 h-28 rounded-full border-[1.5px] border-[#1F1E1C]/50" />
+            <span
+              className="xhz-ink-impact-ring absolute w-24 h-24 rounded-full border border-[#4A4640]/35"
+              style={{ animationDelay: '550ms' }}
+            />
+
+            {/* Organic sumi-e ink impact splash */}
             <svg
-              viewBox="0 0 1440 220"
-              preserveAspectRatio="none"
-              className="h-full w-full block"
+              viewBox="0 0 220 220"
+              className="xhz-ink-impact-splash absolute w-56 h-56 sm:w-64 sm:h-64"
             >
               <defs>
-                <linearGradient id="xhz-intro-mt-far" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#3B3D40" stopOpacity="0.16" />
-                  <stop offset="70%" stopColor="#3B3D40" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#F3EEE3" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="xhz-intro-mt-mid" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#262523" stopOpacity="0.20" />
-                  <stop offset="76%" stopColor="#262523" stopOpacity="0.07" />
-                  <stop offset="100%" stopColor="#F3EEE3" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="xhz-intro-mt-near" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#1B1917" stopOpacity="0.18" />
-                  <stop offset="85%" stopColor="#1B1917" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#1B1917" stopOpacity="0.02" />
-                </linearGradient>
-                <linearGradient id="xhz-intro-mist" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#F3EEE3" stopOpacity="0" />
-                  <stop offset="30%" stopColor="#FAF7F0" stopOpacity="0.72" />
-                  <stop offset="60%" stopColor="#FAF7F0" stopOpacity="0.38" />
-                  <stop offset="85%" stopColor="#FAF7F0" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#F3EEE3" stopOpacity="0" />
-                </linearGradient>
+                <radialGradient id="xhz-ink-splash-core" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#141312" stopOpacity="0.88" />
+                  <stop offset="46%" stopColor="#262421" stopOpacity="0.52" />
+                  <stop offset="78%" stopColor="#3F3C37" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#3F3C37" stopOpacity="0" />
+                </radialGradient>
               </defs>
-
+              {/* Soft blooming wet-ink puddle */}
               <path
-                d="M0,220 L0,148 C110,126 196,62 308,76 C418,90 488,142 612,130 C724,118 806,46 926,60 C1044,74 1126,134 1248,112 C1336,96 1392,76 1440,88 L1440,220 Z"
-                fill="url(#xhz-intro-mt-far)"
+                d="M112,42 C136,40 162,56 172,78 C184,104 180,136 160,158 C140,180 104,186 78,172 C52,158 38,128 44,98 C50,68 82,44 112,42 Z"
+                fill="url(#xhz-ink-splash-core)"
               />
-
-              <g className="xhz-ink-mist-drift">
-                <ellipse cx="440" cy="144" rx="380" ry="24" fill="url(#xhz-intro-mist)" />
-                <ellipse cx="1060" cy="134" rx="350" ry="22" fill="url(#xhz-intro-mist)" />
+              {/* Expressive radial ink tendrils & micro-droplets */}
+              <g fill="#1B1917" opacity="0.72">
+                <path d="M110,72 C116,46 122,34 118,24 C112,34 106,50 104,72 Z" />
+                <path d="M142,88 C164,74 178,66 190,64 C178,74 162,84 146,96 Z" />
+                <path d="M144,126 C168,136 184,146 192,156 C178,150 160,142 140,134 Z" />
+                <path d="M108,148 C104,172 98,186 92,196 C100,184 108,170 116,148 Z" />
+                <path d="M74,126 C52,138 36,148 26,154 C40,142 56,130 72,118 Z" />
+                <path d="M76,88 C56,74 42,64 32,56 C46,66 62,76 80,82 Z" />
+                <circle cx="152" cy="48" r="3.4" />
+                <circle cx="182" cy="110" r="2.8" />
+                <circle cx="154" cy="176" r="3.1" />
+                <circle cx="64" cy="172" r="2.7" />
+                <circle cx="36" cy="108" r="3.2" />
+                <circle cx="64" cy="46" r="2.6" />
               </g>
+            </svg>
 
+            {/* Phase 1: Falling glossy dark-ink teardrop SVG */}
+            <svg
+              viewBox="0 0 36 52"
+              className="xhz-ink-drop-fall w-7 h-10 sm:w-8 sm:h-11 drop-shadow-[0_6px_10px_rgba(20,19,18,0.28)]"
+            >
+              <defs>
+                <radialGradient id="xhz-ink-drop-fill" cx="38%" cy="62%" r="60%">
+                  <stop offset="0%" stopColor="#3B3834" />
+                  <stop offset="48%" stopColor="#191816" />
+                  <stop offset="100%" stopColor="#0C0B0A" />
+                </radialGradient>
+              </defs>
               <path
-                d="M0,220 L0,174 C128,144 236,102 362,122 C486,142 586,174 720,152 C832,134 918,94 1044,116 C1154,136 1256,168 1368,144 C1402,136 1424,132 1440,136 L1440,220 Z"
-                fill="url(#xhz-intro-mt-mid)"
+                d="M18 3 C18 3 31 21 31 33.5 C31 41.5 25.2 48 18 48 C10.8 48 5 41.5 5 33.5 C5 21 18 3 18 3 Z"
+                fill="url(#xhz-ink-drop-fill)"
               />
-
+              {/* Wet liquid sheen highlight */}
               <path
-                d="M0,220 L0,192 C164,168 292,182 454,196 C616,210 756,178 920,188 C1084,198 1228,174 1440,182 L1440,220 Z"
-                fill="url(#xhz-intro-mt-near)"
+                d="M13.2 26.5 C10.8 30.8 10.6 36.2 12.8 40.2"
+                fill="none"
+                stroke="#FAF7F0"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                opacity="0.48"
               />
+              <circle cx="14.4" cy="22.4" r="1.35" fill="#FAF7F0" opacity="0.4" />
             </svg>
           </div>
 
-          {/* Center Thủy Mặc Focal Stage */}
+          {/* Phase 3: Calligraphic Ink-Wash Emblem, Title & Vermilion Seal emerging through central mist */}
           <div className="relative z-10 flex flex-col items-center px-6">
-            <div className="relative w-40 h-40 flex items-center justify-center mb-5">
-              {/* Soft diffusing ink rings */}
+            <div className="xhz-ink-logo-emerge relative w-36 h-36 flex items-center justify-center mb-4">
+              {/* Organic ink-wash halo behind the Thủy Mặc emblem */}
               <span
                 aria-hidden="true"
-                className="xhz-intro-ring-1 pointer-events-none absolute inset-4 rounded-full border border-[#1B1917]/30"
+                className="pointer-events-none absolute -inset-3 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(24, 23, 22, 0.14) 0%, rgba(24, 23, 22, 0.05) 48%, transparent 74%)',
+                }}
               />
-              <span
-                aria-hidden="true"
-                className="xhz-intro-ring-2 pointer-events-none absolute inset-3 rounded-full border border-[#57524B]/20"
-              />
-
-              {/* Expressive Calligraphic Enso Ink Brush Circle */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 140 140"
-                className="pointer-events-none absolute inset-0 w-full h-full -rotate-90"
-              >
-                <defs>
-                  <linearGradient id="xhz-enso-ink-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#1B1917" stopOpacity="0.82" />
-                    <stop offset="55%" stopColor="#3F3E3A" stopOpacity="0.56" />
-                    <stop offset="100%" stopColor="#1B1917" stopOpacity="0.16" />
-                  </linearGradient>
-                </defs>
-                {/* Outer feathered wash stroke */}
-                <circle
-                  cx="70"
-                  cy="70"
-                  r="60"
-                  fill="none"
-                  stroke="#1B1917"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  className="xhz-intro-brush"
-                  opacity="0.14"
-                />
-                {/* Primary calligraphic Enso stroke */}
-                <circle
-                  cx="70"
-                  cy="70"
-                  r="58"
-                  fill="none"
-                  stroke="url(#xhz-enso-ink-grad)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  className="xhz-intro-brush"
-                />
-              </svg>
-
-              {/* Carved Cinnabar Stone Seal stamping down */}
-              <div className="xhz-intro-seal relative flex items-center justify-center">
-                <SeasonalLogo inkWash size="xl" />
-              </div>
+              <SeasonalLogo inkWash size="xl" />
             </div>
 
-            {/* Title + Traditional Vertical Artist Seal Pill (水墨) */}
-            <div className="xhz-intro-title flex items-center gap-3">
+            {/* Title + Traditional Vertical Artist Seal (水墨) */}
+            <div
+              className="xhz-ink-logo-emerge flex items-center gap-3"
+              style={{ animationDelay: '960ms' }}
+            >
               <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1B1917]">
+                <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#181716]">
                   XueHanzi
                 </span>
                 <span className="font-kai text-2xl sm:text-3xl font-bold text-[#B8332A]">
@@ -667,15 +594,18 @@ export default function AppIntroOverlay({
 
               <span
                 aria-label="Ấn triện Thủy Mặc"
-                className="inline-flex flex-col items-center justify-center px-1.5 py-1 rounded-md border border-[#B8332A]/65 bg-[#B8332A]/[0.07] text-[#B8332A] font-kai text-[11px] font-bold leading-[1.08] shadow-2xs"
+                className="inline-flex flex-col items-center justify-center px-1.5 py-1 rounded-md border border-[#B8332A]/70 bg-[#F8F4EA]/85 text-[#B8332A] font-kai text-[11px] font-bold leading-[1.08] shadow-2xs"
               >
                 <span>水</span>
                 <span>墨</span>
               </span>
             </div>
 
-            <p className="xhz-intro-sub mt-3 text-sm sm:text-[15px] font-medium text-[#57524B] tracking-wide text-center">
-              Thủy Mặc · 笔墨生香 · Học tiếng Trung mỗi ngày
+            <p
+              className="xhz-ink-logo-emerge mt-3 text-sm sm:text-[15px] font-medium text-[#4D4841] tracking-wide text-center"
+              style={{ animationDelay: '1120ms' }}
+            >
+              Thủy Mặc · 笔墨山水 · Học tiếng Trung mỗi ngày
             </p>
           </div>
         </>

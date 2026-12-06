@@ -18,6 +18,10 @@ import SentenceOrderQuestion from '../components/quiz/SentenceOrderQuestion';
 import QuizSummary from '../components/quiz/QuizSummary';
 import QuizFeedbackFx, { type QuizFeedbackEvent } from '../components/quiz/QuizFeedbackFx';
 import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
+import {
   QUIZ_MODE_MAP,
   SUB_MODE_LABELS,
   buildQuestions,
@@ -32,6 +36,8 @@ import {
 } from '../components/quiz/quizHelpers';
 
 type QuizPhase = 'setup' | 'playing' | 'summary';
+
+const PHASE_ORDER: QuizPhase[] = ['setup', 'playing', 'summary'];
 
 const DEFAULT_CONFIG: QuizConfig = {
   mode: 'hanzi-to-vi',
@@ -317,13 +323,17 @@ export default function QuizPage({
       ? liveScore.correct + liveScore.wrong
       : Math.min(currentIndex + (results.length > currentIndex ? 1 : 0), totalSteps);
   const progressPercent = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+  const phaseDirection = useTransitionDirection(PHASE_ORDER.indexOf(phase));
 
   return (
     <div className="mx-auto max-w-5xl pb-10">
       <QuizFeedbackFx event={fxEvent} />
 
-      {phase === 'setup' && (
-        <div key="quiz-setup" className="xhz-view-enter">
+      <SubViewTransition
+        transitionKey={phase === 'setup' ? 'quiz-setup' : `quiz-${phase}-${sessionId}`}
+        direction={phaseDirection}
+      >
+        {phase === 'setup' && (
           <QuizSetup
             config={config}
             onChangeConfig={setConfig}
@@ -335,143 +345,147 @@ export default function QuizPage({
             onStartVocabQuiz={handleStartVocabQuiz}
             onStartSentenceOrderQuiz={handleStartSentenceOrderQuiz}
           />
-        </div>
-      )}
+        )}
 
-      {phase === 'playing' && (
-        <div key={`quiz-playing-${sessionId}`} className="xhz-view-enter space-y-5">
-          {/* Active Quiz Header Bar */}
-          <div className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleExitToSetup}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Thoát</span>
-                </button>
+        {phase === 'playing' && (
+          <div className="space-y-5">
+            {/* Active Quiz Header Bar */}
+            <div className="rounded-2xl border border-[#E7E5E4] bg-white p-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleExitToSetup}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E7E5E4] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#57534E] transition hover:border-[#C83E37]/40 hover:text-[#C83E37]"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Thoát</span>
+                  </button>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-[#1C1917]">
-                    {QUIZ_MODE_MAP[activeMode].title}
-                  </span>
-                  {activeMode === 'mixed' && currentQuestion && (
-                    <span className="rounded-full bg-[#C83E37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#C83E37]">
-                      {SUB_MODE_LABELS[currentQuestion.mode]}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-[#1C1917]">
+                      {QUIZ_MODE_MAP[activeMode].title}
                     </span>
-                  )}
+                    {activeMode === 'mixed' && currentQuestion && (
+                      <span className="rounded-full bg-[#C83E37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#C83E37]">
+                        {SUB_MODE_LABELS[currentQuestion.mode]}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Progress Count + Live Score + Timer */}
+                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                  <span className="rounded-lg border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1.5 text-[#1C1917]">
+                    {activeMode === 'matching'
+                      ? `Vòng ${matchingRoundInfo.current + 1} / ${matchingRoundInfo.total}`
+                      : `Câu ${Math.min(currentIndex + 1, totalSteps)} / ${totalSteps}`}
+                  </span>
+
+                  <div className="flex items-center gap-2 rounded-lg border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1.5">
+                    <span className="inline-flex items-center gap-1 text-[#15803D]">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {liveScore.correct}
+                    </span>
+                    <span className="text-[#D6D3D1]">|</span>
+                    <span className="inline-flex items-center gap-1 text-[#C83E37]">
+                      <XCircle className="h-3.5 w-3.5" />
+                      {liveScore.wrong}
+                    </span>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1.5 font-mono text-[#57534E]">
+                    <Clock className="h-3.5 w-3.5 text-[#C83E37]" />
+                    {formatTimer(elapsedSec)}
+                  </span>
                 </div>
               </div>
 
-              {/* Progress Count + Live Score + Timer */}
-              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-                <span className="rounded-lg border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1.5 text-[#1C1917]">
-                  {activeMode === 'matching'
-                    ? `Vòng ${matchingRoundInfo.current + 1} / ${matchingRoundInfo.total}`
-                    : `Câu ${Math.min(currentIndex + 1, totalSteps)} / ${totalSteps}`}
-                </span>
-
-                <div className="flex items-center gap-2 rounded-lg border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1.5">
-                  <span className="inline-flex items-center gap-1 text-[#15803D]">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    {liveScore.correct}
-                  </span>
-                  <span className="text-[#D6D3D1]">|</span>
-                  <span className="inline-flex items-center gap-1 text-[#C83E37]">
-                    <XCircle className="h-3.5 w-3.5" />
-                    {liveScore.wrong}
-                  </span>
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1.5 font-mono text-[#57534E]">
-                  <Clock className="h-3.5 w-3.5 text-[#C83E37]" />
-                  {formatTimer(elapsedSec)}
-                </span>
+              {/* Progress Bar */}
+              <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#F0ECE6]">
+                <div
+                  className="h-full rounded-full bg-[#C83E37] transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-[#F0ECE6]">
-              <div
-                className="h-full rounded-full bg-[#C83E37] transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
+            {/* Active Question / Matching / Sentence Order Renderer */}
+            {activeMode === 'matching' ? (
+              <MatchingRound
+                key={`matching-${sessionId}`}
+                words={matchingWords}
+                onPairResult={handleMatchingPairResult}
+                onMismatch={handleMatchingMismatch}
+                onCompleteAll={handleMatchingComplete}
+                onRoundChange={handleRoundChange}
               />
-            </div>
+            ) : activeMode === 'sentence-order' && currentSentenceItem ? (
+              <SubViewTransition
+                transitionKey={`sentence-wrap-${sessionId}-${currentSentenceItem.id}`}
+                direction="forward"
+              >
+                <SentenceOrderQuestion
+                  item={currentSentenceItem}
+                  isLast={currentIndex >= sentenceItems.length - 1}
+                  onAnswer={handleSentenceOrderAnswer}
+                  onNext={handleNextQuestion}
+                />
+              </SubViewTransition>
+            ) : currentQuestion ? (
+              <SubViewTransition
+                transitionKey={`q-wrap-${sessionId}-${currentQuestion.id}`}
+                direction="forward"
+              >
+                {(currentQuestion.mode === 'hanzi-to-vi' ||
+                  currentQuestion.mode === 'vi-to-hanzi' ||
+                  currentQuestion.mode === 'listening') && (
+                  <MultipleChoiceQuestion
+                    mode={currentQuestion.mode}
+                    word={currentQuestion.word}
+                    options={currentQuestion.options ?? [currentQuestion.word]}
+                    showPinyin={config.showPinyin}
+                    isLast={currentIndex >= questions.length - 1}
+                    onAnswer={handleQuestionAnswer}
+                    onNext={handleNextQuestion}
+                  />
+                )}
+
+                {currentQuestion.mode === 'fill-blank' && (
+                  <FillBlankQuestion
+                    word={currentQuestion.word}
+                    options={currentQuestion.options ?? [currentQuestion.word]}
+                    showPinyin={config.showPinyin}
+                    isLast={currentIndex >= questions.length - 1}
+                    onAnswer={handleQuestionAnswer}
+                    onNext={handleNextQuestion}
+                  />
+                )}
+
+                {currentQuestion.mode === 'pinyin-input' && (
+                  <PinyinInputQuestion
+                    word={currentQuestion.word}
+                    strictTones={config.strictTones}
+                    isLast={currentIndex >= questions.length - 1}
+                    onAnswer={handleQuestionAnswer}
+                    onNext={handleNextQuestion}
+                  />
+                )}
+
+                {currentQuestion.mode === 'writing-recall' && (
+                  <WritingRecallQuestion
+                    word={currentQuestion.word}
+                    isLast={currentIndex >= questions.length - 1}
+                    onAnswer={handleQuestionAnswer}
+                    onNext={handleNextQuestion}
+                  />
+                )}
+              </SubViewTransition>
+            ) : null}
           </div>
+        )}
 
-          {/* Active Question / Matching / Sentence Order Renderer */}
-          {activeMode === 'matching' ? (
-            <MatchingRound
-              key={`matching-${sessionId}`}
-              words={matchingWords}
-              onPairResult={handleMatchingPairResult}
-              onMismatch={handleMatchingMismatch}
-              onCompleteAll={handleMatchingComplete}
-              onRoundChange={handleRoundChange}
-            />
-          ) : activeMode === 'sentence-order' && currentSentenceItem ? (
-            <div key={`sentence-wrap-${sessionId}-${currentSentenceItem.id}`} className="xhz-step-next">
-              <SentenceOrderQuestion
-                item={currentSentenceItem}
-                isLast={currentIndex >= sentenceItems.length - 1}
-                onAnswer={handleSentenceOrderAnswer}
-                onNext={handleNextQuestion}
-              />
-            </div>
-          ) : currentQuestion ? (
-            <div key={`q-wrap-${sessionId}-${currentQuestion.id}`} className="xhz-step-next">
-              {(currentQuestion.mode === 'hanzi-to-vi' ||
-                currentQuestion.mode === 'vi-to-hanzi' ||
-                currentQuestion.mode === 'listening') && (
-                <MultipleChoiceQuestion
-                  mode={currentQuestion.mode}
-                  word={currentQuestion.word}
-                  options={currentQuestion.options ?? [currentQuestion.word]}
-                  showPinyin={config.showPinyin}
-                  isLast={currentIndex >= questions.length - 1}
-                  onAnswer={handleQuestionAnswer}
-                  onNext={handleNextQuestion}
-                />
-              )}
-
-              {currentQuestion.mode === 'fill-blank' && (
-                <FillBlankQuestion
-                  word={currentQuestion.word}
-                  options={currentQuestion.options ?? [currentQuestion.word]}
-                  showPinyin={config.showPinyin}
-                  isLast={currentIndex >= questions.length - 1}
-                  onAnswer={handleQuestionAnswer}
-                  onNext={handleNextQuestion}
-                />
-              )}
-
-              {currentQuestion.mode === 'pinyin-input' && (
-                <PinyinInputQuestion
-                  word={currentQuestion.word}
-                  strictTones={config.strictTones}
-                  isLast={currentIndex >= questions.length - 1}
-                  onAnswer={handleQuestionAnswer}
-                  onNext={handleNextQuestion}
-                />
-              )}
-
-              {currentQuestion.mode === 'writing-recall' && (
-                <WritingRecallQuestion
-                  word={currentQuestion.word}
-                  isLast={currentIndex >= questions.length - 1}
-                  onAnswer={handleQuestionAnswer}
-                  onNext={handleNextQuestion}
-                />
-              )}
-            </div>
-          ) : null}
-        </div>
-      )}
-
-      {phase === 'summary' && (
-        <div key={`summary-${sessionId}`} className="xhz-view-enter">
+        {phase === 'summary' && (
           <QuizSummary
             mode={activeMode}
             levels={config.levels}
@@ -482,8 +496,8 @@ export default function QuizPage({
             onNewQuiz={handleExitToSetup}
             onNavigate={onNavigate}
           />
-        </div>
-      )}
+        )}
+      </SubViewTransition>
     </div>
   );
 }

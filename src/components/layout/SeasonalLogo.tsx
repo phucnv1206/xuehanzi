@@ -263,54 +263,122 @@ export default function SeasonalLogo({
   }
 
   if (!season && inkWash) {
+    const chopSizeClass =
+      size === 'xl'
+        ? 'w-6 h-6 -bottom-1 -right-1'
+        : size === 'lg'
+          ? 'w-4 h-4 -bottom-0.5 -right-0.5'
+          : size === 'md'
+            ? 'w-3.5 h-3.5 -bottom-[2px] -right-[2px]'
+            : 'w-3 h-3 -bottom-[2px] -right-[2px]';
+
+    const inkGlyphClass =
+      size === 'xl'
+        ? 'text-[40px]'
+        : size === 'lg'
+          ? 'text-[23px]'
+          : size === 'md'
+            ? 'text-[17px]'
+            : 'text-[15px]';
+
     return (
       <span
         className={`relative inline-flex items-center justify-center shrink-0 overflow-visible select-none ${box} ${className}`}
       >
-        {/* Soft diffused ink-wash halo aura behind stone seal */}
+        {/* Warm luminous Xuan paper badge with calligraphic black-ink Enso circle */}
         <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-[18%] rounded-full bg-[radial-gradient(circle,rgba(27,25,23,0.20)_0%,rgba(27,25,23,0.06)_54%,transparent_78%)] blur-[2px]"
-        />
-
-        {/* Carved cinnabar stone seal (Ấn triện Thủy Mặc) */}
-        <span
-          className={`relative flex h-full w-full items-center justify-center ${radius} bg-gradient-to-br from-[#C43B31] via-[#B8332A] to-[#98261E] ring-1 ring-[#7E1F18]/50 shadow-sm shadow-[#1B1917]/20`}
+          className={`relative flex h-full w-full items-center justify-center ${radius} bg-gradient-to-br from-[#FCF9F2] via-[#F7F3E9] to-[#EDE5D3] ring-1 ring-[#1F1E1C]/18 shadow-[0_2px_8px_rgba(24,23,22,0.12)]`}
         >
-          {/* Organic stone-carved double inner border */}
+          {/* Delicate misty charcoal ink-wash aura behind character */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[14%] rounded-full"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(24, 23, 22, 0.14) 0%, rgba(44, 42, 39, 0.06) 52%, transparent 76%)',
+            }}
+          />
+
+          {/* Hand-drawn organic black-ink Enso brush circle SVG */}
           <svg
-            viewBox="0 0 36 36"
+            viewBox="0 0 48 48"
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full"
           >
-            {/* Outer carved groove */}
+            {/* Soft diluted outer ink-wash halo arc */}
             <path
-              d="M4.2 5.2 Q18 3.6 31.8 4.9 Q32.4 18 31.6 31.2 Q18 32.3 4.6 31.4 Q3.7 18 4.2 5.2 Z"
+              d="M12.2 10.6 C19.4 4.2 31.8 4.8 38.2 12.2 C44.2 19.2 43.8 31.2 36.8 37.8 C29.6 44.4 17.6 44.2 10.8 37.2 C4.4 30.6 4.4 18.6 10.8 12.2"
               fill="none"
-              stroke="#FAF6EE"
-              strokeWidth="1.05"
-              strokeOpacity="0.62"
-            />
-            {/* Inner stone hairline with gentle chisel breaks */}
-            <path
-              d="M6.8 7.5 Q18 6.6 29.2 7.4 M29.3 9.2 Q29.7 18 29.1 28.6 M27.5 29.1 Q18 29.6 7.4 28.9 M6.9 27.1 Q6.5 18 7.0 9.4"
-              fill="none"
-              stroke="#FAF6EE"
-              strokeWidth="0.7"
+              stroke="#1F1E1C"
+              strokeWidth="4.6"
               strokeLinecap="round"
-              strokeOpacity="0.42"
+              opacity="0.11"
             />
-            {/* Subtle aged-stone vermilion specks */}
-            <circle cx="8.2" cy="8.4" r="0.65" fill="#FAF6EE" opacity="0.35" />
-            <circle cx="28.1" cy="27.8" r="0.6" fill="#FAF6EE" opacity="0.3" />
+            {/* Main expressive tapered Enso brush sweep */}
+            <path
+              d="M11.6 11.4 C17.8 5.2 29.8 4.4 37.2 10.8 C43.4 16.2 44.4 27.6 38.8 35.4 C33.2 43.2 20.8 44.8 12.4 39.2 C5.2 34.4 3.4 23.6 7.4 15.6 C8.4 13.6 9.8 12.2 11.4 11.6 C10.4 13.6 9.4 15.8 8.9 18.2 C7.4 25.0 9.6 32.8 15.2 36.6 C22.0 41.2 31.8 39.8 36.4 33.4 C40.8 27.2 40.0 17.6 34.6 13.0 C28.6 7.8 18.8 8.2 13.2 13.0 C12.2 13.8 10.8 12.2 11.6 11.4 Z"
+              fill="#1F1E1C"
+              opacity="0.9"
+            />
+            {/* Dry-brush feibai accent stroke along upper-right opening */}
+            <path
+              d="M14.2 9.4 C21.2 5.4 31.0 6.2 36.8 11.6"
+              fill="none"
+              stroke="#1F1E1C"
+              strokeWidth="1.25"
+              strokeLinecap="round"
+              strokeDasharray="11 3 5 2"
+              opacity="0.48"
+            />
+            {/* Secondary inner wet-ink whisper */}
+            <path
+              d="M39.4 25.4 C39.0 32.6 33.2 38.8 25.4 39.8"
+              fill="none"
+              stroke="#2C2A27"
+              strokeWidth="1.0"
+              strokeLinecap="round"
+              opacity="0.34"
+            />
           </svg>
 
+          {/* Expressive pine-soot black calligraphy character 学 */}
           <span
-            className={`font-kai font-bold leading-none text-[#FAF6EE] drop-shadow-[0_1px_1px_rgba(68,14,10,0.38)] ${glyph}`}
+            className={`relative z-10 font-kai font-bold leading-none text-[#181716] -translate-y-[0.5px] ${inkGlyphClass}`}
           >
             学
           </span>
         </span>
+
+        {/* Miniature traditional vermilion artist chop seal (印) perched at bottom-right */}
+        <svg
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          className={`pointer-events-none absolute z-20 rounded-[3px] shadow-[0_1px_2px_rgba(24,23,22,0.28)] ring-[1.5px] ring-[#F7F3E9] ${chopSizeClass}`}
+        >
+          <rect x="0" y="0" width="20" height="20" rx="3" fill="#B8332A" />
+          <rect
+            x="2"
+            y="2"
+            width="16"
+            height="16"
+            rx="1.6"
+            fill="none"
+            stroke="#FAF6EE"
+            strokeWidth="0.95"
+            strokeOpacity="0.65"
+          />
+          <text
+            x="10"
+            y="14.2"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="700"
+            fill="#FAF6EE"
+            fontFamily="'KaiTi', 'STKaiti', 'BiauKai', serif"
+          >
+            印
+          </text>
+        </svg>
       </span>
     );
   }

@@ -49,44 +49,44 @@ html[data-theme="paper"] body {
 html[data-theme="ink-wash"],
 html[data-theme="ink-wash"] body {
   --app-accent: #B8332A;
-  background-color: #F3EEE3;
+  background-color: #F4F0E6;
   background-image:
-    radial-gradient(circle at 8% 6%, rgba(36, 38, 42, 0.065), transparent 44%),
-    radial-gradient(circle at 92% 94%, rgba(42, 46, 52, 0.075), transparent 46%),
-    radial-gradient(circle at 88% 12%, rgba(58, 62, 68, 0.04), transparent 38%),
+    radial-gradient(circle at 8% 6%, rgba(36, 38, 42, 0.055), transparent 44%),
+    radial-gradient(circle at 92% 94%, rgba(42, 46, 52, 0.065), transparent 46%),
     radial-gradient(circle at 50% 30%, rgba(255, 253, 248, 0.42), transparent 62%);
   background-attachment: fixed;
   color: #1B1917;
 }
 html[data-theme="ink-wash"] .bg-\[\#FAF8F5\] {
-  background-color: #F3EEE3;
+  background-color: #F4F0E6;
 }
-html[data-theme="ink-wash"] > body .min-h-screen.bg-\[\#FAF8F5\] {
+html[data-theme="ink-wash"] > body .min-h-screen.bg-\[\#FAF8F5\],
+html[data-theme="ink-wash"] .min-h-screen.bg-\[\#FAF8F5\] {
   background-color: transparent;
 }
 html[data-theme="ink-wash"] .bg-\[\#FAF8F5\]\/95 {
-  background-color: rgba(243, 238, 227, 0.94);
+  background-color: rgba(244, 240, 230, 0.94);
 }
 html[data-theme="ink-wash"] .bg-\[\#FAF8F5\]\/85,
 html[data-theme="ink-wash"] .bg-\[\#FAF8F5\]\/80 {
-  background-color: rgba(243, 238, 227, 0.86);
+  background-color: rgba(244, 240, 230, 0.86);
 }
 html[data-theme="ink-wash"] .bg-white {
-  background-color: #FAF7F0;
+  background-color: #FCF9F2;
 }
 html[data-theme="ink-wash"] .bg-white\/95,
 html[data-theme="ink-wash"] .bg-white\/90 {
-  background-color: rgba(250, 247, 240, 0.92);
+  background-color: rgba(252, 249, 242, 0.92);
 }
 html[data-theme="ink-wash"] .bg-white\/85,
 html[data-theme="ink-wash"] .bg-white\/80,
 html[data-theme="ink-wash"] .bg-white\/70 {
-  background-color: rgba(250, 247, 240, 0.82);
+  background-color: rgba(252, 249, 242, 0.82);
 }
 html[data-theme="ink-wash"] .bg-\[\#F5F1EB\],
 html[data-theme="ink-wash"] .bg-\[\#F5F2EC\],
 html[data-theme="ink-wash"] .bg-\[\#F0ECE6\] {
-  background-color: #E9E2D3;
+  background-color: #EBE5D6;
 }
 html[data-theme="ink-wash"] .border-\[\#E7E2DA\],
 html[data-theme="ink-wash"] .border-\[\#EDE8E0\],
@@ -94,12 +94,66 @@ html[data-theme="ink-wash"] .border-\[\#F0ECE6\],
 html[data-theme="ink-wash"] .border-\[\#E7E5E4\],
 html[data-theme="ink-wash"] .border-stone-200,
 html[data-theme="ink-wash"] .border-stone-200\/80 {
-  border-color: #DDD5C5;
+  border-color: #D8D0BF;
+}
+/* Bespoke Header, Nav Track & Vermilion Seal Active Pill */
+html[data-theme="ink-wash"] header.sticky {
+  background-color: rgba(249, 246, 238, 0.90);
+  border-bottom-color: #D6CEBC;
+  box-shadow: 0 1px 0 rgba(63, 59, 54, 0.08), 0 4px 14px -8px rgba(27, 25, 23, 0.10);
+}
+html[data-theme="ink-wash"] nav.bg-\[\#F5F1EB\] {
+  background-color: rgba(235, 229, 214, 0.78);
+  border-color: #D6CEBC;
+}
+html[data-theme="ink-wash"] header nav > span.bg-white.rounded-lg {
+  background-color: #FCF9F2;
+  box-shadow: 0 1px 3px rgba(27, 25, 23, 0.08), inset 0 -2px 0 #B8332A;
+  --tw-ring-color: #D6CEBC;
+}
+html[data-theme="ink-wash"] nav.fixed.bottom-0 {
+  background-color: rgba(249, 246, 238, 0.94);
+  border-top-color: #D6CEBC;
+}
+/* Bespoke Xuan Paper Cards with 4-Corner Traditional Ink Brackets (pure CSS, zero blur) */
+html[data-theme="ink-wash"] .bg-white.rounded-2xl,
+html[data-theme="ink-wash"] .bg-white.rounded-3xl {
+  background-color: rgba(252, 249, 242, 0.86);
+  border-color: #D8D0BF;
+  background-image:
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30)),
+    linear-gradient(rgba(63, 59, 54, 0.30), rgba(63, 59, 54, 0.30));
+  background-size:
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px;
+  background-position:
+    top 6px left 6px, top 6px left 6px,
+    top 6px right 6px, top 6px right 6px,
+    bottom 6px left 6px, bottom 6px left 6px,
+    bottom 6px right 6px, bottom 6px right 6px;
+  background-repeat: no-repeat;
+  box-shadow: 0 3px 14px -5px rgba(27, 25, 23, 0.08), 0 1px 3px rgba(27, 25, 23, 0.05);
 }
 html[data-theme="ink-wash"] .bg-white.border,
 html[data-theme="ink-wash"] .bg-white\/95.border,
 html[data-theme="ink-wash"] .bg-white\/90.border {
-  box-shadow: 0 2px 12px -4px rgba(27, 25, 23, 0.06), 0 1px 3px rgba(27, 25, 23, 0.04);
+  box-shadow: 0 2px 12px -4px rgba(27, 25, 23, 0.07), 0 1px 3px rgba(27, 25, 23, 0.04);
+}
+/* Progress Bars — Ink Stone Track & Vermilion Seal Fill */
+html[data-theme="ink-wash"] .rounded-full.overflow-hidden.bg-\[\#E7E2DA\],
+html[data-theme="ink-wash"] .rounded-full.overflow-hidden.bg-\[\#F5F1EB\] {
+  background-color: #E2DAC9;
+}
+html[data-theme="ink-wash"] .rounded-full.overflow-hidden > .bg-\[\#C83E37\] {
+  background-image: linear-gradient(90deg, #3F3B36 0%, #B8332A 100%);
 }
 html[data-theme="ink-wash"] .text-\[\#1C1917\] {
   color: #1B1917;
@@ -1464,6 +1518,159 @@ html[data-theme-mode="dark"] .xhz-brush-veil-backward {
   );
 }
 
+/* --- Snappy Sub-View Transitions (Inner Tabs / Filters / Modes, 220-280ms) --- */
+@keyframes xhz-sub-slide-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xhz-sub-slide-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xhz-sub-fade-scale-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0) scale(0.982);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xhz-sub-blur-fade-in {
+  0% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate3d(0, 6px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xhz-sub-slide-up-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes xhz-sub-flip-right {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(5deg) translate3d(14px, 0, 0) scale(0.986);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xhz-sub-flip-left {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-5deg) translate3d(-14px, 0, 0) scale(0.986);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0deg) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes xhz-sub-ink-brush-right {
+  0% {
+    opacity: 0.18;
+    clip-path: inset(0 12% 0 0);
+    transform: translate3d(12px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes xhz-sub-ink-brush-left {
+  0% {
+    opacity: 0.18;
+    clip-path: inset(0 0 0 12%);
+    transform: translate3d(-12px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.xhz-sub-smart-forward {
+  will-change: transform, opacity;
+  animation: xhz-sub-slide-right 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-smart-backward {
+  will-change: transform, opacity;
+  animation: xhz-sub-slide-left 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-fade-scale {
+  will-change: transform, opacity;
+  animation: xhz-sub-fade-scale-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-blur-fade {
+  will-change: transform, opacity, filter;
+  animation: xhz-sub-blur-fade-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-slide-up {
+  will-change: transform, opacity;
+  animation: xhz-sub-slide-up-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-flip-forward {
+  will-change: transform, opacity;
+  transform-origin: center center;
+  animation: xhz-sub-flip-right 270ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-flip-backward {
+  will-change: transform, opacity;
+  transform-origin: center center;
+  animation: xhz-sub-flip-left 270ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-ink-brush-forward {
+  will-change: transform, opacity, clip-path;
+  animation: xhz-sub-ink-brush-right 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.xhz-sub-ink-brush-backward {
+  will-change: transform, opacity, clip-path;
+  animation: xhz-sub-ink-brush-left 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* --- In-Page View, Panel & Directional Step Transitions --- */
 @keyframes xhz-view-enter {
   0% {
@@ -1946,6 +2153,115 @@ html[data-theme-mode="dark"] .xhz-brush-veil-backward {
   animation: xhz-bamboo-sway 6s ease-in-out infinite;
 }
 
+/* --- Falling-Ink-to-Painting Intro Keyframes (Thủy Mặc Splash Sequence) --- */
+@keyframes xhz-ink-drop-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -44vh, 0) scaleY(1.35) scaleX(0.75);
+  }
+  14% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, -1vh, 0) scaleY(1.16) scaleX(0.86);
+  }
+  94% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scaleY(0.75) scaleX(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleY(0.6) scaleX(1.45);
+  }
+}
+
+@keyframes xhz-ink-impact-splash {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-6deg);
+  }
+  22% {
+    opacity: 0.85;
+    transform: scale(1.06) rotate(2deg);
+  }
+  62% {
+    opacity: 0.42;
+    transform: scale(1.45) rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65) rotate(10deg);
+  }
+}
+
+@keyframes xhz-ink-impact-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  12% {
+    opacity: 0.65;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@keyframes xhz-ink-painting-reveal {
+  0% {
+    clip-path: circle(0% at 50% 48%);
+    transform: scale(1.04);
+    opacity: 0.86;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(135% at 50% 48%);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes xhz-ink-logo-emerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.xhz-ink-drop-fall {
+  will-change: transform, opacity;
+  animation: xhz-ink-drop-fall 440ms cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
+}
+
+.xhz-ink-impact-splash {
+  will-change: transform, opacity;
+  animation: xhz-ink-impact-splash 620ms cubic-bezier(0.16, 1, 0.3, 1) 420ms both;
+}
+
+.xhz-ink-impact-ring {
+  will-change: transform, opacity;
+  animation: xhz-ink-impact-ring 950ms cubic-bezier(0.16, 1, 0.3, 1) 430ms both;
+}
+
+.xhz-ink-painting-reveal {
+  will-change: clip-path, transform, opacity;
+  animation: xhz-ink-painting-reveal 1100ms cubic-bezier(0.22, 1, 0.36, 1) 430ms both;
+}
+
+.xhz-ink-logo-emerge {
+  will-change: transform, opacity;
+  animation: xhz-ink-logo-emerge 620ms cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
+}
+
 /* --- Disable transitions cleanly when user selects "none" or prefers-reduced-motion --- */
 html[data-transition="none"] .xhz-page-smart-forward,
 html[data-transition="none"] .xhz-page-smart-backward,
@@ -1956,6 +2272,15 @@ html[data-transition="none"] .xhz-page-blur-fade,
 html[data-transition="none"] .xhz-page-slide-up,
 html[data-transition="none"] .xhz-page-flip-forward,
 html[data-transition="none"] .xhz-page-flip-backward,
+html[data-transition="none"] .xhz-sub-smart-forward,
+html[data-transition="none"] .xhz-sub-smart-backward,
+html[data-transition="none"] .xhz-sub-fade-scale,
+html[data-transition="none"] .xhz-sub-blur-fade,
+html[data-transition="none"] .xhz-sub-slide-up,
+html[data-transition="none"] .xhz-sub-flip-forward,
+html[data-transition="none"] .xhz-sub-flip-backward,
+html[data-transition="none"] .xhz-sub-ink-brush-forward,
+html[data-transition="none"] .xhz-sub-ink-brush-backward,
 html[data-transition="none"] .xhz-ink-mist-drift,
 html[data-transition="none"] .xhz-bamboo-sway,
 html[data-transition="none"] .xhz-view-enter,
@@ -1975,7 +2300,9 @@ html[data-transition="none"] .xhz-backdrop-out {
 html[data-transition="none"] .xhz-ink-bloom-1,
 html[data-transition="none"] .xhz-ink-bloom-2,
 html[data-transition="none"] .xhz-ink-bloom-3,
-html[data-transition="none"] .xhz-ink-mountain-rise {
+html[data-transition="none"] .xhz-ink-mountain-rise,
+html[data-transition="none"] .xhz-ink-painting-reveal,
+html[data-transition="none"] .xhz-ink-logo-emerge {
   animation-duration: 1ms !important;
   animation-delay: 0ms !important;
 }
@@ -1984,7 +2311,10 @@ html[data-transition="none"] .xhz-brush-veil-forward,
 html[data-transition="none"] .xhz-brush-veil-backward,
 html[data-transition="none"] .xhz-ink-drop-blot,
 html[data-transition="none"] .xhz-ink-drop-ring,
-html[data-transition="none"] .xhz-ink-drop-speck {
+html[data-transition="none"] .xhz-ink-drop-speck,
+html[data-transition="none"] .xhz-ink-drop-fall,
+html[data-transition="none"] .xhz-ink-impact-splash,
+html[data-transition="none"] .xhz-ink-impact-ring {
   animation: none !important;
   opacity: 0 !important;
 }
@@ -2006,10 +2336,21 @@ html[data-transition="none"] .xhz-card-lift:active {
   .xhz-page-slide-up,
   .xhz-page-flip-forward,
   .xhz-page-flip-backward,
+  .xhz-sub-smart-forward,
+  .xhz-sub-smart-backward,
+  .xhz-sub-fade-scale,
+  .xhz-sub-blur-fade,
+  .xhz-sub-slide-up,
+  .xhz-sub-flip-forward,
+  .xhz-sub-flip-backward,
+  .xhz-sub-ink-brush-forward,
+  .xhz-sub-ink-brush-backward,
   .xhz-ink-bloom-1,
   .xhz-ink-bloom-2,
   .xhz-ink-bloom-3,
   .xhz-ink-mountain-rise,
+  .xhz-ink-painting-reveal,
+  .xhz-ink-logo-emerge,
   .xhz-view-enter,
   .xhz-panel-fade,
   .xhz-step-next,
@@ -2023,7 +2364,10 @@ html[data-transition="none"] .xhz-card-lift:active {
   .xhz-brush-veil-backward,
   .xhz-ink-drop-blot,
   .xhz-ink-drop-ring,
-  .xhz-ink-drop-speck {
+  .xhz-ink-drop-speck,
+  .xhz-ink-drop-fall,
+  .xhz-ink-impact-splash,
+  .xhz-ink-impact-ring {
     animation: none !important;
     opacity: 0 !important;
   }
@@ -2076,13 +2420,55 @@ html[data-theme="christmas"] .bg-white\/70 {
 html[data-theme="christmas"] .bg-\[\#F5F1EB\],
 html[data-theme="christmas"] .bg-\[\#F5F2EC\],
 html[data-theme="christmas"] .bg-\[\#F0ECE6\] {
-  background-color: #E4F0E8;
+  background-color: #E5F0EA;
 }
 html[data-theme="christmas"] .border-\[\#E7E2DA\],
 html[data-theme="christmas"] .border-\[\#EDE8E0\],
 html[data-theme="christmas"] .border-\[\#F0ECE6\],
 html[data-theme="christmas"] .border-\[\#E7E5E4\] {
-  border-color: #D4E4DA;
+  border-color: #CBE0D3;
+}
+/* Bespoke Festive Header, Icy-Mint Nav Track & Evergreen-Crimson Pill */
+html[data-theme="christmas"] header.sticky {
+  background-color: rgba(250, 253, 251, 0.94);
+  border-bottom-color: #CBE0D3;
+  background-image: linear-gradient(90deg, #B91C1C 0%, #15803D 34%, #D97706 66%, #B91C1C 100%);
+  background-size: 100% 2.5px;
+  background-position: top left;
+  background-repeat: no-repeat;
+  box-shadow: 0 2px 12px -4px rgba(21, 128, 61, 0.10);
+}
+html[data-theme="christmas"] nav.bg-\[\#F5F1EB\] {
+  background-color: #E5F0EA;
+  border-color: #CBE0D3;
+}
+html[data-theme="christmas"] header nav > span.bg-white.rounded-lg {
+  background-color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(185, 28, 28, 0.14), inset 0 -2px 0 #15803D;
+  --tw-ring-color: rgba(21, 128, 61, 0.28);
+}
+html[data-theme="christmas"] nav.fixed.bottom-0 {
+  background-color: rgba(250, 253, 251, 0.96);
+  border-top-color: #CBE0D3;
+}
+/* Bespoke Frosted Snow Cards with Festive Crimson-Evergreen-Gold Top Ribbon */
+html[data-theme="christmas"] .bg-white.rounded-2xl,
+html[data-theme="christmas"] .bg-white.rounded-3xl {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: #CBE0D3;
+  background-image: linear-gradient(90deg, #B91C1C 0%, #15803D 50%, #D97706 100%);
+  background-size: calc(100% - 28px) 2.5px;
+  background-position: top center;
+  background-repeat: no-repeat;
+  box-shadow: 0 4px 16px -6px rgba(21, 128, 61, 0.11), 0 1px 3px rgba(185, 28, 28, 0.06);
+}
+/* Progress Bars — Frosted Mint Track & Crimson-Pine Fill */
+html[data-theme="christmas"] .rounded-full.overflow-hidden.bg-\[\#E7E2DA\],
+html[data-theme="christmas"] .rounded-full.overflow-hidden.bg-\[\#F5F1EB\] {
+  background-color: #DCECE2;
+}
+html[data-theme="christmas"] .rounded-full.overflow-hidden > .bg-\[\#C83E37\] {
+  background-image: linear-gradient(90deg, #B91C1C 0%, #15803D 100%);
 }
 html[data-theme="christmas"] .text-\[\#1C1917\] {
   color: #15251D;
@@ -2133,6 +2519,47 @@ html[data-theme="new-year"] body {
 }
 html[data-theme="new-year"] > body .min-h-screen.bg-\[\#FAF8F5\] {
   background-color: transparent;
+}
+/* Bespoke Royal Midnight Header, Deep Sapphire Nav & Champagne-Gold Gleam Pill */
+html[data-theme="new-year"] header.sticky {
+  background-color: rgba(10, 15, 36, 0.94);
+  border-bottom-color: rgba(250, 204, 21, 0.32);
+  box-shadow: 0 2px 18px -4px rgba(250, 204, 21, 0.14);
+}
+html[data-theme="new-year"] nav.bg-\[\#F5F1EB\] {
+  background-color: #111A38;
+  border-color: rgba(250, 204, 21, 0.24);
+}
+html[data-theme="new-year"] header nav > span.bg-white.rounded-lg {
+  background-color: #1F2E5E;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.18), inset 0 -2px 0 #FACC15;
+  --tw-ring-color: rgba(250, 204, 21, 0.42);
+}
+html[data-theme="new-year"] nav.fixed.bottom-0 {
+  background-color: rgba(10, 15, 36, 0.96);
+  border-top-color: rgba(250, 204, 21, 0.28);
+}
+/* Bespoke Deep Sapphire Cards with Golden Starlight Top Hairline & Corner Glints */
+html[data-theme="new-year"] .bg-white.rounded-2xl,
+html[data-theme="new-year"] .bg-white.rounded-3xl {
+  background-color: rgba(20, 29, 61, 0.92);
+  border-color: rgba(250, 204, 21, 0.25);
+  background-image:
+    linear-gradient(90deg, transparent 4%, rgba(250, 204, 21, 0.52) 50%, transparent 96%),
+    radial-gradient(circle at 12px 12px, rgba(254, 240, 138, 0.48) 0, rgba(254, 240, 138, 0.48) 1.25px, transparent 2px),
+    radial-gradient(circle at calc(100% - 12px) 12px, rgba(254, 240, 138, 0.48) 0, rgba(254, 240, 138, 0.48) 1.25px, transparent 2px);
+  background-size: 100% 2px, 100% 100%, 100% 100%;
+  background-position: top left, top left, top left;
+  background-repeat: no-repeat;
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(250, 204, 21, 0.06);
+}
+/* Progress Bars — Midnight Sapphire Track & Crimson-Champagne Gold Fill */
+html[data-theme="new-year"] .rounded-full.overflow-hidden.bg-\[\#E7E2DA\],
+html[data-theme="new-year"] .rounded-full.overflow-hidden.bg-\[\#F5F1EB\] {
+  background-color: #1B2750;
+}
+html[data-theme="new-year"] .rounded-full.overflow-hidden > .bg-\[\#C83E37\] {
+  background-image: linear-gradient(90deg, #DC2626 0%, #FACC15 100%);
 }
 html[data-theme="new-year"] .bg-\[\#C83E37\] {
   background-color: #DC2626;
@@ -2191,13 +2618,71 @@ html[data-theme="lunar-new-year"] .bg-white\/70 {
 html[data-theme="lunar-new-year"] .bg-\[\#F5F1EB\],
 html[data-theme="lunar-new-year"] .bg-\[\#F5F2EC\],
 html[data-theme="lunar-new-year"] .bg-\[\#F0ECE6\] {
-  background-color: #F6E6DA;
+  background-color: #F7E8DE;
 }
 html[data-theme="lunar-new-year"] .border-\[\#E7E2DA\],
 html[data-theme="lunar-new-year"] .border-\[\#EDE8E0\],
 html[data-theme="lunar-new-year"] .border-\[\#F0ECE6\],
 html[data-theme="lunar-new-year"] .border-\[\#E7E5E4\] {
   border-color: #F0D7C5;
+}
+/* Bespoke Auspicious Silk Header, Peach-Silk Nav & Imperial Crimson-Gold Pill */
+html[data-theme="lunar-new-year"] header.sticky {
+  background-color: rgba(255, 251, 245, 0.94);
+  border-bottom-color: rgba(200, 30, 30, 0.28);
+  background-image: linear-gradient(90deg, #C81E1E 0%, #D97706 50%, #C81E1E 100%);
+  background-size: 100% 2px;
+  background-position: top left;
+  background-repeat: no-repeat;
+  box-shadow: 0 2px 12px -4px rgba(200, 30, 30, 0.10);
+}
+html[data-theme="lunar-new-year"] nav.bg-\[\#F5F1EB\] {
+  background-color: #F7E8DE;
+  border-color: rgba(217, 119, 6, 0.30);
+}
+html[data-theme="lunar-new-year"] header nav > span.bg-white.rounded-lg {
+  background-color: #FFFDF7;
+  box-shadow: 0 2px 8px rgba(200, 30, 30, 0.14), inset 0 -2px 0 #C81E1E;
+  --tw-ring-color: rgba(217, 119, 6, 0.42);
+}
+html[data-theme="lunar-new-year"] nav.fixed.bottom-0 {
+  background-color: rgba(255, 251, 245, 0.96);
+  border-top-color: rgba(200, 30, 30, 0.24);
+}
+/* Bespoke Silk-Ivory Cards with Imperial Crimson-Gold 4-Corner Auspicious Brackets */
+html[data-theme="lunar-new-year"] .bg-white.rounded-2xl,
+html[data-theme="lunar-new-year"] .bg-white.rounded-3xl {
+  background-color: rgba(255, 252, 245, 0.94);
+  border-color: rgba(217, 119, 6, 0.32);
+  background-image:
+    linear-gradient(rgba(200, 30, 30, 0.35), rgba(200, 30, 30, 0.35)),
+    linear-gradient(rgba(217, 119, 6, 0.36), rgba(217, 119, 6, 0.36)),
+    linear-gradient(rgba(200, 30, 30, 0.35), rgba(200, 30, 30, 0.35)),
+    linear-gradient(rgba(217, 119, 6, 0.36), rgba(217, 119, 6, 0.36)),
+    linear-gradient(rgba(200, 30, 30, 0.35), rgba(200, 30, 30, 0.35)),
+    linear-gradient(rgba(217, 119, 6, 0.36), rgba(217, 119, 6, 0.36)),
+    linear-gradient(rgba(200, 30, 30, 0.35), rgba(200, 30, 30, 0.35)),
+    linear-gradient(rgba(217, 119, 6, 0.36), rgba(217, 119, 6, 0.36));
+  background-size:
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px,
+    11px 1.5px, 1.5px 11px;
+  background-position:
+    top 6px left 6px, top 6px left 6px,
+    top 6px right 6px, top 6px right 6px,
+    bottom 6px left 6px, bottom 6px left 6px,
+    bottom 6px right 6px, bottom 6px right 6px;
+  background-repeat: no-repeat;
+  box-shadow: 0 4px 16px -6px rgba(200, 30, 30, 0.11), 0 1px 3px rgba(217, 119, 6, 0.08);
+}
+/* Progress Bars — Warm Peach-Silk Track & Imperial Red-Gold Fill */
+html[data-theme="lunar-new-year"] .rounded-full.overflow-hidden.bg-\[\#E7E2DA\],
+html[data-theme="lunar-new-year"] .rounded-full.overflow-hidden.bg-\[\#F5F1EB\] {
+  background-color: #F4E0D2;
+}
+html[data-theme="lunar-new-year"] .rounded-full.overflow-hidden > .bg-\[\#C83E37\] {
+  background-image: linear-gradient(90deg, #C81E1E 0%, #D97706 100%);
 }
 html[data-theme="lunar-new-year"] .text-\[\#1C1917\] {
   color: #2A1512;

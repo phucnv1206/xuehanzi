@@ -20,6 +20,10 @@ import RadicalExplorerSidebar from '../components/radicals/RadicalExplorerSideba
 import RadicalWordCard from '../components/radicals/RadicalWordCard';
 import SpecialNotesCard from '../components/radicals/SpecialNotesCard';
 import { normalizeSearchText } from '../components/writing/utils';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
 
 type LevelFilter = 'all' | HskLevel;
 type StatusFilter = 'all' | 'unmastered' | 'learning' | 'mastered';
@@ -158,6 +162,19 @@ export default function RadicalsPage({
   const visibleWords = filteredWords.slice(0, visibleWordsCount);
   const hasMoreWords = filteredWords.length > visibleWordsCount;
 
+  const activeGroupIndex = useMemo(
+    () => (activeGroup ? radicalGroups.findIndex((g) => g.key === activeGroup.key) : 0),
+    [radicalGroups, activeGroup],
+  );
+  const groupDirection = useTransitionDirection(
+    activeGroupIndex >= 0 ? activeGroupIndex : 0,
+  );
+
+  const filterOrder =
+    Math.max(0, LEVEL_TABS.findIndex((t) => t.key === levelFilter)) * 10 +
+    Math.max(0, STATUS_TABS.findIndex((t) => t.key === statusFilter));
+  const wordListDirection = useTransitionDirection(filterOrder);
+
   const handlePracticeChar = (ch: string) => {
     if (!activeGroup) return;
     // Prefer an exact 1-char HSK word match, otherwise first word containing this char
@@ -227,7 +244,11 @@ export default function RadicalsPage({
         </div>
 
         {/* Right: Associative Learning Workspace */}
-        <div className="min-w-0 space-y-4">
+        <SubViewTransition
+          transitionKey={activeGroup.key}
+          direction={groupDirection}
+          className="min-w-0 space-y-4"
+        >
           {/* Radical Hero Card */}
           <section className="rounded-2xl border border-[#E7E0D6] bg-white p-5 shadow-xs">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -381,8 +402,12 @@ export default function RadicalsPage({
             </div>
 
             {/* Spotlight detail card when a character chip is selected */}
-            {selectedCharInfo && (
-              <div className="mt-4 rounded-xl border border-[#C83E37]/30 bg-[#FAF8F5] p-4">
+            <SubViewTransition
+              transitionKey={selectedCharInfo ? selectedCharInfo.char : 'none'}
+              direction={selectedCharInfo ? 'forward' : 'backward'}
+            >
+              {selectedCharInfo && (
+                <div className="mt-4 rounded-xl border border-[#C83E37]/30 bg-[#FAF8F5] p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-[#C83E37]/25 bg-white shadow-2xs">
@@ -438,7 +463,8 @@ export default function RadicalsPage({
                   </div>
                 )}
               </div>
-            )}
+              )}
+            </SubViewTransition>
           </section>
 
           {/* Associated Vocabulary Cluster (Chùm từ vựng HSK 1–4 liên tưởng) */}
@@ -538,7 +564,11 @@ export default function RadicalsPage({
             </div>
 
             {/* Word Cards List */}
-            {visibleWords.length === 0 ? (
+            <SubViewTransition
+              transitionKey={`${selectedChar ?? 'all'}-${levelFilter}-${statusFilter}`}
+              direction={wordListDirection}
+            >
+              {visibleWords.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[#DFD7CB] bg-[#FAF8F5]/60 px-4 py-10 text-center">
                 <p className="text-sm font-medium text-stone-600">
                   Không có từ nào khớp bộ lọc hiện tại
@@ -580,8 +610,9 @@ export default function RadicalsPage({
                 )}
               </div>
             )}
+            </SubViewTransition>
           </section>
-        </div>
+        </SubViewTransition>
       </div>
     </div>
   );

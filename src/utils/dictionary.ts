@@ -113,7 +113,6 @@ interface IndexedEntry {
   entry: DictEntry;
   pinyinPlain: string;
   meaningNorm: string;
-  meaningSegments: string[];
   hanVietNorm: string;
 }
 
@@ -121,19 +120,20 @@ let cachedIndex: IndexedEntry[] | null = null;
 let cachedExactPinyinSet: Set<string> | null = null;
 
 function buildIndexedEntry(entry: DictEntry): IndexedEntry {
-  const meaningNorm = stripVietnamese(entry.meaningVi);
-  const meaningSegments = entry.meaningVi
-    .split(/[,;/()]+/)
-    .map((s) => stripVietnamese(s))
-    .filter(Boolean);
-
   return {
     entry,
     pinyinPlain: normalizePinyinPlain(entry.pinyin),
-    meaningNorm,
-    meaningSegments,
-    hanVietNorm: stripVietnamese(entry.hanViet ?? ''),
+    meaningNorm: stripVietnamese(entry.meaningVi),
+    hanVietNorm: entry.hanViet ? stripVietnamese(entry.hanViet) : '',
   };
+}
+
+function hasExactMeaningSegment(meaningNorm: string, qVi: string): boolean {
+  const parts = meaningNorm.split(/[,;/()]+/);
+  for (let i = 0; i < parts.length; i += 1) {
+    if (parts[i].trim() === qVi) return true;
+  }
+  return false;
 }
 
 function ensureDictIndex(): IndexedEntry[] {
@@ -264,6 +264,7 @@ export function searchDictionary(
 
   const index = ensureDictIndex();
   const qCjk = trimmed;
+  const hasCjkQuery = CJK_REGEX.test(qCjk);
   const qPinyinPlain = normalizePinyinPlain(trimmed);
   const qVi = stripVietnamese(trimmed);
   const viBoundaryRegex = qVi
@@ -276,16 +277,15 @@ export function searchDictionary(
   const scored: { entry: DictEntry; score: number }[] = [];
 
   for (const item of index) {
-    const { entry, pinyinPlain, meaningNorm, meaningSegments, hanVietNorm } =
-      item;
+    const { entry, pinyinPlain, meaningNorm, hanVietNorm } = item;
     let best = 0;
 
     if (allowZh) {
       if (entry.hanzi === qCjk) {
         best = Math.max(best, 1000);
-      } else if (CJK_REGEX.test(qCjk) && entry.hanzi.startsWith(qCjk)) {
+      } else if (hasCjkQuery && entry.hanzi.startsWith(qCjk)) {
         best = Math.max(best, 800);
-      } else if (CJK_REGEX.test(qCjk) && entry.hanzi.includes(qCjk)) {
+      } else if (hasCjkQuery && entry.hanzi.includes(qCjk)) {
         best = Math.max(best, 500);
       }
 
@@ -302,12 +302,16 @@ export function searchDictionary(
     }
 
     if (allowVi && qVi) {
-      if (meaningNorm === qVi || meaningSegments.includes(qVi)) {
+      if (meaningNorm === qVi) {
         best = Math.max(best, 700);
-      } else if (viBoundaryRegex && viBoundaryRegex.test(meaningNorm)) {
-        best = Math.max(best, 550);
       } else if (meaningNorm.includes(qVi)) {
-        best = Math.max(best, 300);
+        if (hasExactMeaningSegment(meaningNorm, qVi)) {
+          best = Math.max(best, 700);
+        } else if (viBoundaryRegex && viBoundaryRegex.test(meaningNorm)) {
+          best = Math.max(best, 550);
+        } else {
+          best = Math.max(best, 300);
+        }
       }
 
       if (

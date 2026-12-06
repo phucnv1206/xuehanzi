@@ -14,6 +14,10 @@ import type { AppPage, HskLevel } from '../types';
 import { GRAMMAR_POINTS, getGrammarByLevel } from '../data';
 import { useProgressStore } from '../store/useProgressStore';
 import { speakChinese } from '../utils/tts';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
 
 interface GrammarPageProps {
   onNavigate?: (page: AppPage, wordId?: string) => void;
@@ -101,6 +105,11 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
     scopePoints.length > 0
       ? Math.round((scopeMasteredCount / scopePoints.length) * 100)
       : 0;
+
+  const filterOrder =
+    (selectedLevel === 'all' ? 0 : selectedLevel) * 10 +
+    (masteryFilter === 'all' ? 0 : masteryFilter === 'unmastered' ? 1 : 2);
+  const listDirection = useTransitionDirection(filterOrder);
 
   return (
     <div className="space-y-6">
@@ -239,7 +248,11 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
       </div>
 
       {/* Grammar Cards */}
-      {filteredPoints.length === 0 ? (
+      <SubViewTransition
+        transitionKey={`${selectedLevel}-${masteryFilter}`}
+        direction={listDirection}
+      >
+        {filteredPoints.length === 0 ? (
         <div data-tour="tour-grammar-list" className="bg-white rounded-2xl border border-[#E7E2DA] p-12 text-center">
           <BookText className="w-10 h-10 text-stone-300 mx-auto mb-3" />
           <p className="text-stone-600 font-medium">
@@ -366,6 +379,7 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
           })}
         </div>
       )}
+      </SubViewTransition>
     </div>
   );
 }

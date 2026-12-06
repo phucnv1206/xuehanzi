@@ -45,6 +45,15 @@ if (process.platform === 'win32') {
   app.setAppUserModelId('com.xuehanzi.desktop');
 }
 
+// Chromium & V8 memory-reduction switches (must run before app.whenReady)
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256');
+app.commandLine.appendSwitch(
+  'disable-features',
+  'Translate,MediaRouter,CalculateNativeWinOcclusion,SpareRendererForSitePerProcess,BackForwardCache',
+);
+app.commandLine.appendSwitch('disk-cache-size', '20971520');
+app.commandLine.appendSwitch('renderer-process-limit', '2');
+
 // Register privileged custom protocol BEFORE app is ready so localStorage is
 // always bound to the fixed origin app://xuehanzi (persisted in %APPDATA%\XueHanzi)
 protocol.registerSchemesAsPrivileged([
@@ -1028,6 +1037,7 @@ function registerTtsIpc() {
 const DICT_TIMEOUT_MS = 6000;
 const DICT_MAX_STROKES = 40;
 const DICT_MAX_TRANSLATE_CHARS = 300;
+const DICT_TRANSLATE_CACHE_MAX = 80;
 const dictTranslateCache = new Map();
 
 function registerDictIpc() {
@@ -1193,9 +1203,10 @@ function registerDictIpc() {
     const cacheAndReturn = (result) => {
       if (result.ok && result.translated) {
         dictTranslateCache.set(cacheKey, result);
-        if (dictTranslateCache.size > 200) {
+        while (dictTranslateCache.size > DICT_TRANSLATE_CACHE_MAX) {
           const oldest = dictTranslateCache.keys().next().value;
-          if (oldest !== undefined) dictTranslateCache.delete(oldest);
+          if (oldest === undefined) break;
+          dictTranslateCache.delete(oldest);
         }
       }
       return result;
@@ -1644,6 +1655,23 @@ function destroySplash() {
   splashWindow = null;
 }
 
+function trimWindowMemory(win) {
+  if (
+    !win ||
+    win.isDestroyed() ||
+    !win.webContents ||
+    win.webContents.isDestroyed()
+  ) {
+    return;
+  }
+  const ses = win.webContents.session;
+  if (!ses) return;
+  ses.clearCache().catch(() => {});
+  if (typeof ses.clearCodeCaches === 'function') {
+    ses.clearCodeCaches({}).catch(() => {});
+  }
+}
+
 function createSplashWindow() {
   const splash = new BrowserWindow({
     width: 420,
@@ -1660,6 +1688,9 @@ function createSplashWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      spellcheck: false,
+      enableWebSQL: false,
+      backgroundThrottling: true,
     },
   });
 
@@ -1699,6 +1730,9 @@ function createMainWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      spellcheck: false,
+      enableWebSQL: false,
+      backgroundThrottling: true,
     },
   });
 
@@ -1767,6 +1801,14 @@ function createMainWindow() {
         shell.openExternal(url);
       }
     }
+  });
+
+  win.on('minimize', () => {
+    trimWindowMemory(win);
+  });
+
+  win.on('hide', () => {
+    trimWindowMemory(win);
   });
 
   win.on('closed', () => {

@@ -7,6 +7,10 @@ import ReadingLibrary, {
   type ReadStatusFilter,
 } from '../components/reading/ReadingLibrary';
 import ReadingRoom from '../components/reading/ReadingRoom';
+import {
+  SubViewTransition,
+  useTransitionDirection,
+} from '../components/layout/PageTransition';
 
 export default function ReadingPage({
   onPracticeWriting,
@@ -52,10 +56,22 @@ export default function ReadingPage({
       ? READING_PASSAGES[(activeIndex + 1) % READING_PASSAGES.length]
       : null;
 
+  const roomDirection = useTransitionDirection(
+    activePassage ? activeIndex + 1 : 0,
+  );
+  const readFilterOrder =
+    readFilter === 'all' ? 0 : readFilter === 'unread' ? 1 : 2;
+  const libraryDirection = useTransitionDirection(
+    (levelFilter === 'all' ? 0 : levelFilter) * 10 + readFilterOrder,
+  );
+
   return (
     <div className="mx-auto max-w-6xl pb-10">
-      {activePassage ? (
-        <div key={activePassage.id} className="xhz-view-enter">
+      <SubViewTransition
+        transitionKey={activePassage ? activePassage.id : 'reading-library'}
+        direction={roomDirection}
+      >
+        {activePassage ? (
           <ReadingRoom
             passage={activePassage}
             nextPassage={nextPassage}
@@ -72,28 +88,31 @@ export default function ReadingPage({
               onPracticeWriting(wordId);
             }}
           />
-        </div>
-      ) : (
-        <div key="reading-library" className="xhz-view-enter">
-          <ReadingLibrary
-            passages={READING_PASSAGES}
-            readPassageIds={readPassageIds}
-            isPassageRead={isPassageRead}
-            levelFilter={levelFilter}
-            categoryFilter={categoryFilter}
-            readFilter={readFilter}
-            searchQuery={searchQuery}
-            onChangeLevelFilter={setLevelFilter}
-            onChangeCategoryFilter={setCategoryFilter}
-            onChangeReadFilter={setReadFilter}
-            onChangeSearchQuery={setSearchQuery}
-            onOpenPassage={(id) => {
-              setActivePassageId(id);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        </div>
-      )}
+        ) : (
+          <SubViewTransition
+            transitionKey={`${levelFilter}-${categoryFilter}-${readFilter}`}
+            direction={libraryDirection}
+          >
+            <ReadingLibrary
+              passages={READING_PASSAGES}
+              readPassageIds={readPassageIds}
+              isPassageRead={isPassageRead}
+              levelFilter={levelFilter}
+              categoryFilter={categoryFilter}
+              readFilter={readFilter}
+              searchQuery={searchQuery}
+              onChangeLevelFilter={setLevelFilter}
+              onChangeCategoryFilter={setCategoryFilter}
+              onChangeReadFilter={setReadFilter}
+              onChangeSearchQuery={setSearchQuery}
+              onOpenPassage={(id) => {
+                setActivePassageId(id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </SubViewTransition>
+        )}
+      </SubViewTransition>
     </div>
   );
 }
