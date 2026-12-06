@@ -32,6 +32,7 @@ import {
   Trash2,
   Volume2,
   X,
+  Zap,
 } from 'lucide-react';
 import type { AppPage, HskLevel } from '../types';
 import {
@@ -46,12 +47,26 @@ import {
   stopSpeaking,
 } from '../utils/tts';
 import {
-  encodeBlobTo16kMonoWav,
+  encodeBlobTo16kMonoWavDetailed,
   extractCjkChars,
   normalizeSimplifiedChinese,
   scoreChineseSpeech,
+  type AudioQualityReport,
   type SpeechScoreResult,
 } from '../utils/speechScoring';
+import {
+  acquireOptimizedMicStream,
+  createOptimizedMediaRecorder,
+  getSavedMicDeviceId,
+  isDspFilterEnabled,
+  listAudioInputDevices,
+  loadSavedSpeechModelId,
+  pickPreferredInstalledModel,
+  saveMicDeviceId,
+  saveSpeechModelId,
+  setDspFilterEnabled,
+  type MicDeviceOption,
+} from '../utils/micDevice';
 import {
   SubViewTransition,
   useTransitionDirection,
@@ -66,17 +81,6 @@ type SpeakingMode = 'passage' | 'sentence' | 'free' | 'guide';
 type SentenceSource = 'hsk30' | 'daily';
 
 const HSK_LEVELS: HskLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-const SPEECH_MODEL_STORAGE_KEY = 'xuehanzi_speech_model_v1';
-
-function loadSavedModelId(): SpeechModelId {
-  try {
-    const raw = window.localStorage.getItem(SPEECH_MODEL_STORAGE_KEY);
-    if (raw === 'tiny' || raw === 'base' || raw === 'small') return raw;
-  } catch {
-    // ignore
-  }
-  return 'base';
-}
 
 function formatTimer(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -109,12 +113,21 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
   const [speechStatus, setSpeechStatus] = useState<SpeechStatusResult | null>(
     null,
   );
-  const [selectedModel, setSelectedModel] =
-    useState<SpeechModelId>(loadSavedModelId);
+  const [selectedModel, setSelectedModel] = useState<SpeechModelId>(
+    loadSavedSpeechModelId,
+  );
   const [showModelPanel, setShowModelPanel] = useState(false);
   const [setupProgress, setSetupProgress] =
     useState<SpeechSetupProgressPayload | null>(null);
   const [isSettingUp, setIsSettingUp] = useState(false);
+
+  // Audio DSP filter & Microphone device selection
+  const [dspEnabled, setDspEnabled] = useState<boolean>(isDspFilterEnabled);
+  const [micDevices, setMicDevices] = useState<MicDeviceOption[]>([]);
+  const [selectedMicId, setSelectedMicId] = useState<string>(getSavedMicDeviceId);
+  const [audioQuality, setAudioQuality] = useState<AudioQualityReport | null>(
+    null,
+  );
 
   // Recording & transcription state
   const [isRecording, setIsRecording] = useState(false);
@@ -281,19 +294,15 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
         st.installedModels.length > 0 &&
         !st.installedModels.includes(selectedModelRef.current)
       ) {
-        const preferred: SpeechModelId = st.installedModels.includes('base')
-          ? 'base'
-          : st.installedModels.includes('small')
-            ? 'small'
-            : st.installedModels[0];
+        const preferred = pickPreferredInstalledModel(st.installedModels);
         setSelectedModel(preferred);
-        try {
-          window.localStorage.setItem(SPEECH_MODEL_STORAGE_KEY, preferred);
-        } catch {
-          // ignore
-        }
+        saveSpeechModelId(preferred);
       }
-      if (!st.engineInstalled || st.installedModels.length === 0) {
+      if (
+        !st.engineInstalled ||
+        st.installedModels.length === 0 ||
+        st.engineAccelerated === false
+      ) {
         setShowModelPanel(true);
       }
     } catch {
@@ -347,16 +356,20 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     setLastSegments([]);
     setLastDurationMs(0);
     setScoreResult(null);
+    setAudioQuality(null);
     setErrorMsg(null);
     setTranscribeProgress(null);
     setRecordingSeconds(0);
     setShowSegments(false);
   }, [revokeRecordedBlob]);
 
-  // Initial status load + IPC progress subscriptions + strict unmount cleanup
+  // Initial status load + mic list + IPC progress subscriptions + strict unmount cleanup
   useEffect(() => {
     mountedRef.current = true;
     refreshStatus();
+    void listAudioInputDevices().then((list) => {
+      if (mountedRef.current) setMicDevices(list);
+    });
 
     const unsubSetup = window.xuehanziSpeech?.onSetupProgress((payload) => {
       if (!mountedRef.current) return;
@@ -391,10 +404,43 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
 
   const handleSelectModel = (modelId: SpeechModelId) => {
     setSelectedModel(modelId);
+    saveSpeechModelId(modelId);
+  };
+
+  const handleToggleDsp = () => {
+    const next = !dspEnabled;
+    setDspEnabled(next);
+    setDspFilterEnabled(next);
+  };
+
+  const handleChangeMic = (deviceId: string) => {
+    setSelectedMicId(deviceId);
+    saveMicDeviceId(deviceId);
+  };
+
+  const handleUpgradeOpenBlas = async () => {
+    if (!window.xuehanziSpeech || isSettingUp) return;
+    setErrorMsg(null);
+    setIsSettingUp(true);
+    setSetupProgress({
+      stage: 'downloading-engine',
+      percent: 0,
+      transferred: 0,
+      total: 22 * 1024 * 1024,
+      message: 'Đang tải bộ tăng tốc OpenBLAS (~21 MB)...',
+    });
     try {
-      window.localStorage.setItem(SPEECH_MODEL_STORAGE_KEY, modelId);
-    } catch {
-      // ignore
+      const res = await window.xuehanziSpeech.setup(undefined, {
+        upgradeEngine: true,
+      });
+      if (!mountedRef.current) return;
+      if (!res.ok) {
+        setErrorMsg(res.error || 'Nâng cấp bộ tăng tốc thất bại.');
+      } else {
+        await refreshStatus();
+      }
+    } finally {
+      if (mountedRef.current) setIsSettingUp(false);
     }
   };
 
@@ -530,13 +576,27 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     setIsTranscribing(true);
     setErrorMsg(null);
     setTranscribeProgress({
-      percent: 3,
-      message: 'Đang chuẩn hóa âm thanh 16 kHz...',
+      percent: 4,
+      message: dspEnabled
+        ? 'Đang lọc nhiễu, tăng rõ âm giọng nói (DSP)...'
+        : 'Đang chuẩn hóa âm thanh 16 kHz...',
     });
 
     try {
-      const wavBytes = await encodeBlobTo16kMonoWav(blob);
+      const { wav: wavBytes, quality } = await encodeBlobTo16kMonoWavDetailed(
+        blob,
+        240,
+        dspEnabled,
+      );
       if (!mountedRef.current) return;
+      setAudioQuality(quality);
+
+      if (quality.snrHint === 'silent') {
+        setErrorMsg(
+          'Không phát hiện thấy tiếng nói trong bản ghi. Hãy kiểm tra Micro đầu vào hoặc nói gần mic hơn.',
+        );
+        return;
+      }
 
       const res = await window.xuehanziSpeech.transcribe(
         wavBytes,
@@ -591,18 +651,15 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
     clearEvaluation();
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await acquireOptimizedMicStream();
       if (!mountedRef.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
+      // Refresh device labels now that microphone permission is granted
+      void listAudioInputDevices().then((list) => {
+        if (mountedRef.current && list.length > 0) setMicDevices(list);
+      });
 
       mediaStreamRef.current = stream;
 
@@ -620,20 +677,8 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       analyserCtxRef.current = ctx;
       analyserRef.current = analyser;
 
-      const mimeCandidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/ogg;codecs=opus',
-      ];
-      const chosenMime =
-        mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
-
-      const recorder = chosenMime
-        ? new MediaRecorder(stream, {
-            mimeType: chosenMime,
-            audioBitsPerSecond: 48000,
-          })
-        : new MediaRecorder(stream);
+      const { recorder, mimeType: chosenMime } =
+        createOptimizedMediaRecorder(stream);
 
       audioChunksRef.current = [];
       recorder.ondataavailable = (ev) => {
@@ -815,7 +860,79 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {/* Upgrade banner for existing non-OpenBLAS users */}
+              {speechStatus?.engineInstalled &&
+                speechStatus?.engineAccelerated === false && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-xs text-amber-900 leading-relaxed">
+                      <div className="font-bold flex items-center gap-1.5">
+                        <Zap className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Có bản tăng tốc OpenBLAS & Giữ nóng phiên nói</span>
+                      </div>
+                      <p className="mt-0.5 text-amber-800">
+                        Giúp mô hình <strong>Small</strong> và <strong>Base</strong> nhận diện nhanh gấp 3–5 lần mà vẫn giữ nguyên các mô hình bạn đã tải.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isSettingUp}
+                      onClick={handleUpgradeOpenBlas}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
+                    >
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>Nâng cấp ngay (~21 MB)</span>
+                    </button>
+                  </div>
+                )}
+
+              {/* Audio DSP Filter & Microphone Selector Bar */}
+              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EDE8E0] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handleToggleDsp}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      dspEnabled
+                        ? 'bg-emerald-50 text-[#15803D] border-emerald-200'
+                        : 'bg-white text-stone-500 border-[#E7E2DA]'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>
+                      Bộ lọc âm thanh DSP: {dspEnabled ? 'Đang bật' : 'Tắt'}
+                    </span>
+                  </button>
+                  <span className="text-[11px] text-stone-500">
+                    Cắt tiếng quạt/ù 85 Hz · Làm rõ phụ âm xì · Cắt khoảng lặng · Cân bằng âm lượng
+                  </span>
+                </div>
+
+                {micDevices.length > 0 && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <label
+                      htmlFor="xhz-mic-select"
+                      className="text-[11px] font-semibold text-stone-500 whitespace-nowrap"
+                    >
+                      Micro:
+                    </label>
+                    <select
+                      id="xhz-mic-select"
+                      value={selectedMicId}
+                      onChange={(e) => handleChangeMic(e.target.value)}
+                      className="max-w-[230px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white border border-[#E7E2DA] text-[#1C1917] focus:outline-none focus:border-[#C83E37]"
+                    >
+                      <option value="">Mặc định của Windows</option>
+                      {micDevices.map((d) => (
+                        <option key={d.deviceId} value={d.deviceId}>
+                          {d.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {(speechStatus?.models ?? []).map((m) => {
                   const isActive = selectedModel === m.id;
                   const canUse = Boolean(speechStatus?.engineInstalled && m.installed);
@@ -880,9 +997,9 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                             <Download className="w-3.5 h-3.5" />
                             <span>
                               Tải & Cài (~
-                              {speechStatus?.engineInstalled
+                              {speechStatus?.engineAccelerated
                                 ? m.sizeMB
-                                : m.sizeMB + 9}{' '}
+                                : m.sizeMB + 21}{' '}
                               MB)
                             </span>
                           </button>
@@ -1619,13 +1736,33 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                   </div>
                 </div>
 
+                {/* Audio Quality Hint (when mic was quiet or noisy) */}
+                {audioQuality &&
+                  (audioQuality.snrHint === 'quiet' ||
+                    audioQuality.snrHint === 'noisy') && (
+                    <div className="px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/80 text-[11px] text-amber-900 flex items-center gap-2">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                      <span>
+                        {audioQuality.snrHint === 'quiet'
+                          ? 'Âm lượng micro hơi nhỏ — hãy nói gần micro hơn hoặc đổi micro trong mục Cài đặt bộ nhận diện.'
+                          : 'Phát hiện tiếng ồn nền khá lớn — hãy nói rõ sát micro để tăng độ chính xác.'}
+                      </span>
+                    </div>
+                  )}
+
                 {/* Mini Stats */}
-                <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="grid grid-cols-4 gap-2 text-center">
                   <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200/70">
                     <div className="text-base font-bold text-[#15803D]">
                       {scoreResult.correctCount + scoreResult.homophoneCount}
                     </div>
                     <div className="text-[11px] text-emerald-800">Đúng</div>
+                  </div>
+                  <div className="p-2 rounded-xl bg-orange-50 border border-orange-200/70">
+                    <div className="text-base font-bold text-orange-600">
+                      {scoreResult.toneMismatchCount}
+                    </div>
+                    <div className="text-[11px] text-orange-800">Lệch thanh</div>
                   </div>
                   <div className="p-2 rounded-xl bg-red-50 border border-red-200/70">
                     <div className="text-base font-bold text-[#C83E37]">
@@ -1676,6 +1813,24 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                           </span>
                         );
                       }
+                      if (tok.status === 'tone-mismatch') {
+                        const pyDiff =
+                          tok.expectedPinyin && tok.heardPinyin
+                            ? `${tok.expectedPinyin} ≠ ${tok.heardPinyin}`
+                            : tok.heard;
+                        return (
+                          <span
+                            key={idx}
+                            title={`Đúng âm nhưng lệch thanh điệu (${pyDiff})`}
+                            className="inline-flex flex-col items-center px-1 mx-0.5 rounded bg-orange-100/80 text-orange-700 font-semibold leading-tight"
+                          >
+                            <span>{tok.expected}</span>
+                            <span className="text-[10px] font-medium text-orange-600">
+                              {tok.heardPinyin || tok.heard}
+                            </span>
+                          </span>
+                        );
+                      }
                       if (tok.status === 'substituted') {
                         return (
                           <span
@@ -1714,8 +1869,12 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                     Đồng âm chuẩn
                   </span>
                   <span className="inline-flex items-center gap-1">
+                    <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+                    Đúng âm · Lệch thanh điệu
+                  </span>
+                  <span className="inline-flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#C83E37]" />
-                    Đọc nhầm (chữ nghe được ở dưới)
+                    Đọc nhầm
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />

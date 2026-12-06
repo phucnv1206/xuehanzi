@@ -117,7 +117,7 @@ interface XuehanziTrayBridge {
   ) => () => void;
 }
 
-type SpeechModelId = 'tiny' | 'base' | 'small';
+type SpeechModelId = 'tiny' | 'base' | 'small' | 'large-v3-turbo';
 
 interface SpeechModelInfo {
   id: SpeechModelId;
@@ -129,6 +129,7 @@ interface SpeechModelInfo {
 
 interface SpeechStatusResult {
   engineInstalled: boolean;
+  engineAccelerated?: boolean;
   engineVersion: string;
   installedModels: SpeechModelId[];
   downloading: boolean;
@@ -171,7 +172,8 @@ interface SpeechTranscribeResult {
 interface XueHanziSpeechBridge {
   getStatus: () => Promise<SpeechStatusResult>;
   setup: (
-    modelId: SpeechModelId,
+    modelId?: SpeechModelId,
+    options?: { upgradeEngine?: boolean },
   ) => Promise<{
     ok: boolean;
     modelId?: SpeechModelId;

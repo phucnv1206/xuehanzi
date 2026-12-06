@@ -1,9 +1,11 @@
 import { lookupWordByHanzi } from '../data';
+import { isDspFilterEnabled } from './micDevice';
 import { stripPinyinTones } from './pinyin';
 
 export type SpeechCharStatus =
   | 'correct'
   | 'homophone'
+  | 'tone-mismatch'
   | 'substituted'
   | 'missing'
   | 'punctuation';
@@ -11,6 +13,8 @@ export type SpeechCharStatus =
 export interface SpeechAlignedToken {
   expected: string;
   heard?: string;
+  expectedPinyin?: string;
+  heardPinyin?: string;
   status: SpeechCharStatus;
 }
 
@@ -19,6 +23,7 @@ export interface SpeechScoreResult {
   completion: number;
   correctCount: number;
   homophoneCount: number;
+  toneMismatchCount: number;
   substitutedCount: number;
   missingCount: number;
   extraCount: number;
@@ -27,6 +32,19 @@ export interface SpeechScoreResult {
   charsPerMinute: number;
   tokens: SpeechAlignedToken[];
   normalizedSpoken: string;
+}
+
+export interface AudioQualityReport {
+  snrHint: 'good' | 'quiet' | 'noisy' | 'silent';
+  speechSec: number;
+  originalSec: number;
+  rmsDb: number;
+  filtered: boolean;
+}
+
+export interface EncodedWavResult {
+  wav: Uint8Array;
+  quality: AudioQualityReport;
 }
 
 const CJK_CHAR_RE = /[\u4e00-\u9fff\u3400-\u4dbf]/;
@@ -86,6 +104,11 @@ function getNormalizedPinyinList(char: string): string[] {
     .filter(Boolean);
 }
 
+function getPrimaryPinyin(char: string): string | undefined {
+  const list = getNormalizedPinyinList(char);
+  return list[0];
+}
+
 function isExactToneHomophone(a: string, b: string): boolean {
   if (a === b) return true;
   for (const grp of COMMON_HOMOPHONE_GROUPS) {
@@ -97,10 +120,20 @@ function isExactToneHomophone(a: string, b: string): boolean {
   for (const x of pa) {
     if (pb.includes(x)) return true;
   }
-  // Common neutral-tone / grammar homophones (的/地/得, 他/她/它)
   const plainA = pa.map((x) => stripPinyinTones(x));
   const plainB = pb.map((x) => stripPinyinTones(x));
-  const neutralGroup = new Set(['的', '地', '得', '他', '她', '它', '那', '哪', '在', '再']);
+  const neutralGroup = new Set([
+    '的',
+    '地',
+    '得',
+    '他',
+    '她',
+    '它',
+    '那',
+    '哪',
+    '在',
+    '再',
+  ]);
   if (neutralGroup.has(a) && neutralGroup.has(b)) {
     return plainA.some((x) => plainB.includes(x));
   }
@@ -108,9 +141,28 @@ function isExactToneHomophone(a: string, b: string): boolean {
 }
 
 /**
+ * Detects when two Chinese characters share the exact same base Pinyin syllable
+ * (e.g. `xiè` vs `xiě`, `mā` vs `mǎ`) so we can distinguish tone-only slips
+ * from completely mispronounced syllables.
+ */
+function isSameSyllableDifferentTone(a: string, b: string): boolean {
+  if (a === b) return false;
+  const pa = getNormalizedPinyinList(a);
+  const pb = getNormalizedPinyinList(b);
+  if (pa.length === 0 || pb.length === 0) return false;
+  const plainA = new Set(pa.map((x) => stripPinyinTones(x)));
+  for (const y of pb) {
+    if (plainA.has(stripPinyinTones(y))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Aligns expected Chinese text (including long multi-sentence passages) against
  * Whisper transcription using character-level edit-distance alignment with
- * Mandarin homophone recognition.
+ * Mandarin homophone & tone-mismatch recognition.
  */
 export function scoreChineseSpeech(
   expectedText: string,
@@ -125,18 +177,18 @@ export function scoreChineseSpeech(
   const n = expChars.length;
   const m = spkChars.length;
 
-  // DP edit distance table (for passages up to ~1200 chars, Int32Array flat buffer is fast & low-RAM)
   const stride = m + 1;
   const dp = new Int32Array((n + 1) * stride);
-  const bt = new Uint8Array((n + 1) * stride); // 0=diag-match, 1=diag-homophone, 2=diag-sub, 3=up(missing), 4=left(extra)
+  // 0=exact, 1=homophone, 2=tone-mismatch, 3=substituted, 4=up(missing), 5=left(extra)
+  const bt = new Uint8Array((n + 1) * stride);
 
   for (let i = 1; i <= n; i += 1) {
     dp[i * stride] = i * 2;
-    bt[i * stride] = 3;
+    bt[i * stride] = 4;
   }
   for (let j = 1; j <= m; j += 1) {
     dp[j] = j * 2;
-    bt[j] = 4;
+    bt[j] = 5;
   }
 
   for (let i = 1; i <= n; i += 1) {
@@ -151,11 +203,14 @@ export function scoreChineseSpeech(
         diagCost = dp[prevRow + j - 1];
         diagCode = 0;
       } else if (isExactToneHomophone(ec, sc)) {
-        diagCost = dp[prevRow + j - 1] + 0;
+        diagCost = dp[prevRow + j - 1];
         diagCode = 1;
+      } else if (isSameSyllableDifferentTone(ec, sc)) {
+        diagCost = dp[prevRow + j - 1] + 1;
+        diagCode = 2;
       } else {
         diagCost = dp[prevRow + j - 1] + 3;
-        diagCode = 2;
+        diagCode = 3;
       }
 
       const upCost = dp[prevRow + j] + 2; // missing expected char
@@ -166,15 +221,14 @@ export function scoreChineseSpeech(
         bt[row + j] = diagCode;
       } else if (upCost <= leftCost) {
         dp[row + j] = upCost;
-        bt[row + j] = 3;
+        bt[row + j] = 4;
       } else {
         dp[row + j] = leftCost;
-        bt[row + j] = 4;
+        bt[row + j] = 5;
       }
     }
   }
 
-  // Backtrack alignment for each expected character
   const alignedExp: SpeechAlignedToken[] = new Array(n);
   let i = n;
   let j = m;
@@ -182,15 +236,29 @@ export function scoreChineseSpeech(
 
   while (i > 0 || j > 0) {
     const op = bt[i * stride + j];
-    if (i > 0 && j > 0 && (op === 0 || op === 1 || op === 2)) {
+    if (i > 0 && j > 0 && op <= 3) {
+      const expCh = expChars[i - 1];
+      const spkCh = spkChars[j - 1];
+      const status: SpeechCharStatus =
+        op === 0
+          ? 'correct'
+          : op === 1
+            ? 'homophone'
+            : op === 2
+              ? 'tone-mismatch'
+              : 'substituted';
       alignedExp[i - 1] = {
-        expected: expChars[i - 1],
-        heard: spkChars[j - 1],
-        status: op === 0 ? 'correct' : op === 1 ? 'homophone' : 'substituted',
+        expected: expCh,
+        heard: spkCh,
+        expectedPinyin:
+          status === 'tone-mismatch' ? getPrimaryPinyin(expCh) : undefined,
+        heardPinyin:
+          status === 'tone-mismatch' ? getPrimaryPinyin(spkCh) : undefined,
+        status,
       };
       i -= 1;
       j -= 1;
-    } else if (i > 0 && (op === 3 || j === 0)) {
+    } else if (i > 0 && (op === 4 || j === 0)) {
       alignedExp[i - 1] = {
         expected: expChars[i - 1],
         status: 'missing',
@@ -202,7 +270,6 @@ export function scoreChineseSpeech(
     }
   }
 
-  // Re-weave punctuation and newlines from expectedText for crisp display
   const tokens: SpeechAlignedToken[] = [];
   let cjkIdx = 0;
   for (const ch of expectedNorm) {
@@ -216,18 +283,21 @@ export function scoreChineseSpeech(
 
   let correctCount = 0;
   let homophoneCount = 0;
+  let toneMismatchCount = 0;
   let substitutedCount = 0;
   let missingCount = 0;
   for (const t of alignedExp) {
     if (t.status === 'correct') correctCount += 1;
     else if (t.status === 'homophone') homophoneCount += 1;
+    else if (t.status === 'tone-mismatch') toneMismatchCount += 1;
     else if (t.status === 'substituted') substitutedCount += 1;
     else if (t.status === 'missing') missingCount += 1;
   }
 
   const matched = correctCount + homophoneCount;
-  const accuracy = n > 0 ? Math.round((matched / n) * 100) : 0;
-  const spokenCovered = matched + substitutedCount;
+  const weightedCorrect = matched + toneMismatchCount * 0.5;
+  const accuracy = n > 0 ? Math.round((weightedCorrect / n) * 100) : 0;
+  const spokenCovered = matched + toneMismatchCount + substitutedCount;
   const completion = n > 0 ? Math.round((spokenCovered / n) * 100) : 0;
   const charsPerMinute =
     recordingSeconds >= 1 && m > 0
@@ -239,6 +309,7 @@ export function scoreChineseSpeech(
     completion,
     correctCount,
     homophoneCount,
+    toneMismatchCount,
     substitutedCount,
     missingCount,
     extraCount,
@@ -251,14 +322,195 @@ export function scoreChineseSpeech(
 }
 
 /**
- * Decodes a recorded browser Blob (WebM/Opus/Ogg) and encodes it into a clean
- * 16 kHz mono 16-bit PCM WAV Uint8Array suitable for Whisper.cpp.
- * Explicitly closes AudioContext immediately to avoid retaining audio RAM.
+ * Adaptive 16 kHz Speech DSP Post-Processing:
+ * - Estimates room noise floor (15th percentile of 20ms frame RMS)
+ * - Soft-gates steady background fan noise between words (preserves consonant tails)
+ * - Trims dead silence at start & end (keeps crisp margin so Whisper locks onto speech faster)
+ * - Normalizes active speech by RMS (-17 dBFS) with soft tanh limiter so clicks never crush voice
  */
-export async function encodeBlobTo16kMonoWav(
+function applySpeechVadAndRmsNormalize(
+  input: Float32Array,
+  sampleRate: number,
+  enableFilter: boolean,
+): { samples: Float32Array; quality: AudioQualityReport } {
+  const originalSec = input.length / sampleRate;
+  const frameSize = Math.round(sampleRate * 0.02); // 20ms = 320 samples
+  const numFrames = Math.max(1, Math.floor(input.length / frameSize));
+  const frameRms = new Float32Array(numFrames);
+
+  // Remove any tiny residual DC offset first
+  let mean = 0;
+  for (let i = 0; i < input.length; i += 1) mean += input[i];
+  mean /= Math.max(1, input.length);
+
+  const centered = new Float32Array(input.length);
+  for (let i = 0; i < input.length; i += 1) {
+    centered[i] = input[i] - mean;
+  }
+
+  for (let f = 0; f < numFrames; f += 1) {
+    const start = f * frameSize;
+    const end = Math.min(centered.length, start + frameSize);
+    let sumSq = 0;
+    for (let i = start; i < end; i += 1) {
+      const s = centered[i];
+      sumSq += s * s;
+    }
+    frameRms[f] = Math.sqrt(sumSq / Math.max(1, end - start));
+  }
+
+  // Sort frame energies to estimate noise floor (15th pct) & speech level (85th pct)
+  const sorted = Float32Array.from(frameRms).sort();
+  const noiseFloor = sorted[Math.floor(sorted.length * 0.15)] ?? 0;
+  const speechHigh = sorted[Math.floor(sorted.length * 0.85)] ?? 0;
+  const speechThreshold = Math.max(0.008, noiseFloor * 2.4, speechHigh * 0.18);
+
+  let firstActive = -1;
+  let lastActive = -1;
+  let activeFrames = 0;
+  let activeSumSq = 0;
+
+  for (let f = 0; f < numFrames; f += 1) {
+    if (frameRms[f] >= speechThreshold) {
+      if (firstActive === -1) firstActive = f;
+      lastActive = f;
+      activeFrames += 1;
+      activeSumSq += frameRms[f] * frameRms[f];
+    }
+  }
+
+  if (firstActive === -1 || activeFrames === 0 || speechHigh < 0.003) {
+    return {
+      samples: centered,
+      quality: {
+        snrHint: 'silent',
+        speechSec: 0,
+        originalSec,
+        rmsDb: -60,
+        filtered: enableFilter,
+      },
+    };
+  }
+
+  const activeRms = Math.sqrt(activeSumSq / activeFrames);
+  const rmsDb = Math.round(20 * Math.log10(Math.max(1e-5, activeRms)));
+  const snrRatio = activeRms / Math.max(1e-5, noiseFloor);
+  const snrHint: AudioQualityReport['snrHint'] =
+    activeRms < 0.012
+      ? 'quiet'
+      : snrRatio < 2.2 && noiseFloor > 0.015
+        ? 'noisy'
+        : 'good';
+
+  // Trim dead leading/trailing silence (keep 8 frames = 160ms pre-speech & 10 frames = 200ms post-speech)
+  const trimStartFrame = enableFilter ? Math.max(0, firstActive - 8) : 0;
+  const trimEndFrame = enableFilter
+    ? Math.min(numFrames - 1, lastActive + 10)
+    : numFrames - 1;
+  const startSample = trimStartFrame * frameSize;
+  const endSample = Math.min(centered.length, (trimEndFrame + 1) * frameSize);
+  const trimmed = centered.subarray(startSample, endSample);
+  const out = new Float32Array(trimmed.length);
+
+  // Target speech RMS = 0.14 (-17 dBFS) — ideal sweet spot for Whisper Mel spectrogram
+  const targetRms = 0.14;
+  const normGain =
+    activeRms > 0.004 ? Math.min(6.0, Math.max(0.6, targetRms / activeRms)) : 1;
+
+  // Smooth soft noise gate with 5-frame (100ms) hangover so initial/final consonants stay intact
+  let hangover = 0;
+  let smoothGate = 1.0;
+
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const f = trimStartFrame + Math.floor(i / frameSize);
+    if (enableFilter && f < numFrames) {
+      if (frameRms[f] >= speechThreshold * 0.72) {
+        hangover = 5 * frameSize;
+      } else if (hangover > 0) {
+        hangover -= 1;
+      }
+      const desiredGate = hangover > 0 ? 1.0 : 0.22;
+      smoothGate += (desiredGate - smoothGate) * 0.015;
+    } else {
+      smoothGate = 1.0;
+    }
+
+    const scaled = trimmed[i] * normGain * smoothGate;
+    // Soft-clip peaks gently above 0.90 so clicks never clip harshly
+    out[i] =
+      Math.abs(scaled) > 0.9
+        ? Math.sign(scaled) * (0.9 + 0.095 * Math.tanh((Math.abs(scaled) - 0.9) * 5))
+        : scaled;
+  }
+
+  return {
+    samples: out,
+    quality: {
+      snrHint,
+      speechSec: Number((activeFrames * 0.02).toFixed(1)),
+      originalSec: Number(originalSec.toFixed(1)),
+      rmsDb,
+      filtered: enableFilter,
+    },
+  };
+}
+
+function encodeSamplesToWavUint8(
+  samples: Float32Array,
+  sampleRate: number,
+  padSilenceMs: number,
+): Uint8Array {
+  const padSamples = Math.max(0, Math.round((padSilenceMs / 1000) * sampleRate));
+  const numSamples = samples.length + padSamples * 2;
+  const wavBuf = new ArrayBuffer(44 + numSamples * 2);
+  const view = new DataView(wavBuf);
+
+  const writeStr = (offset: number, s: string) => {
+    for (let i = 0; i < s.length; i += 1) {
+      view.setUint8(offset + i, s.charCodeAt(i));
+    }
+  };
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + numSamples * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, numSamples * 2, true);
+
+  let offset = 44 + padSamples * 2;
+  for (let i = 0; i < samples.length; i += 1) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    offset += 2;
+  }
+
+  return new Uint8Array(wavBuf);
+}
+
+/**
+ * Decodes a recorded browser Blob and runs a 5-stage Web Audio Mandarin Speech
+ * DSP Filter Chain before encoding a clean 16 kHz mono 16-bit PCM WAV for Whisper:
+ * 1) High-Pass 85 Hz (cuts fan rumble, 50/60 Hz hum, desk vibrations)
+ * 2) Presence EQ +2.5 dB @ 2.8 kHz (sharpens Mandarin zh/ch/sh/j/q/x/z/c/s & aspiration)
+ * 3) Low-Pass 7.4 kHz (removes high-frequency mic hiss)
+ * 4) Dynamics Compressor (tames mouse clicks/plosives & levels soft syllables)
+ * 5) Adaptive Soft Noise Gate + Leading/Trailing Silence Trim (VAD) + RMS Normalization
+ */
+export async function encodeBlobTo16kMonoWavDetailed(
   blob: Blob,
-  padSilenceMs = 260,
-): Promise<Uint8Array> {
+  padSilenceMs = 240,
+  forceFilter?: boolean,
+): Promise<EncodedWavResult> {
+  const enableFilter =
+    typeof forceFilter === 'boolean' ? forceFilter : isDspFilterEnabled();
   const arrayBuf = await blob.arrayBuffer();
   const AudioCtx =
     window.AudioContext ||
@@ -274,55 +526,61 @@ export async function encodeBlobTo16kMonoWav(
   }
 
   const targetRate = 16000;
-  const padSamples = Math.max(0, Math.round((padSilenceMs / 1000) * targetRate));
   const targetLength = Math.max(1, Math.ceil(decoded.duration * targetRate));
   const offline = new OfflineAudioContext(1, targetLength, targetRate);
   const src = offline.createBufferSource();
   src.buffer = decoded;
-  src.connect(offline.destination);
+
+  if (enableFilter) {
+    const hp = offline.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 85;
+    hp.Q.value = 0.707;
+
+    const presence = offline.createBiquadFilter();
+    presence.type = 'peaking';
+    presence.frequency.value = 2800;
+    presence.Q.value = 0.9;
+    presence.gain.value = 2.5;
+
+    const lp = offline.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 7400;
+    lp.Q.value = 0.707;
+
+    const comp = offline.createDynamicsCompressor();
+    comp.threshold.value = -24;
+    comp.knee.value = 18;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.15;
+
+    src.connect(hp);
+    hp.connect(presence);
+    presence.connect(lp);
+    lp.connect(comp);
+    comp.connect(offline.destination);
+  } else {
+    src.connect(offline.destination);
+  }
+
   src.start(0);
-
   const rendered = await offline.startRendering();
-  const samples = rendered.getChannelData(0);
+  const rawSamples = rendered.getChannelData(0);
 
-  // Gentle peak normalization for quiet laptop microphones
-  let peak = 0;
-  for (let i = 0; i < samples.length; i += 1) {
-    const a = Math.abs(samples[i]);
-    if (a > peak) peak = a;
-  }
-  const gain = peak > 0.008 && peak < 0.4 ? Math.min(4, 0.75 / peak) : 1;
+  const { samples, quality } = applySpeechVadAndRmsNormalize(
+    rawSamples,
+    targetRate,
+    enableFilter,
+  );
+  const wav = encodeSamplesToWavUint8(samples, targetRate, padSilenceMs);
+  return { wav, quality };
+}
 
-  const numSamples = samples.length + padSamples * 2;
-  const wavBuf = new ArrayBuffer(44 + numSamples * 2);
-  const view = new DataView(wavBuf);
-
-  const writeStr = (offset: number, s: string) => {
-    for (let i = 0; i < s.length; i += 1) {
-      view.setUint8(offset + i, s.charCodeAt(i));
-    }
-  };
-
-  writeStr(0, 'RIFF');
-  view.setUint32(4, 36 + numSamples * 2, true);
-  writeStr(8, 'WAVE');
-  writeStr(12, 'fmt ');
-  view.setUint32(16, 16, true); // PCM chunk size
-  view.setUint16(20, 1, true); // PCM format
-  view.setUint16(22, 1, true); // mono
-  view.setUint32(24, targetRate, true);
-  view.setUint32(28, targetRate * 2, true); // byte rate
-  view.setUint16(32, 2, true); // block align
-  view.setUint16(34, 16, true); // bits per sample
-  writeStr(36, 'data');
-  view.setUint32(40, numSamples * 2, true);
-
-  let offset = 44 + padSamples * 2;
-  for (let i = 0; i < samples.length; i += 1) {
-    const s = Math.max(-1, Math.min(1, samples[i] * gain));
-    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    offset += 2;
-  }
-
-  return new Uint8Array(wavBuf);
+export async function encodeBlobTo16kMonoWav(
+  blob: Blob,
+  padSilenceMs = 240,
+): Promise<Uint8Array> {
+  const { wav } = await encodeBlobTo16kMonoWavDetailed(blob, padSilenceMs);
+  return wav;
 }

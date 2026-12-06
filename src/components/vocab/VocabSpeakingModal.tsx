@@ -19,6 +19,11 @@ import {
   scoreChineseSpeech,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
+import {
+  acquireOptimizedMicStream,
+  createOptimizedMediaRecorder,
+  pickPreferredInstalledModel,
+} from '../../utils/micDevice';
 import type { VocabDisplayItem } from './VocabListView';
 
 interface VocabSpeakingModalProps {
@@ -26,25 +31,7 @@ interface VocabSpeakingModalProps {
   onClose: () => void;
 }
 
-const SPEECH_MODEL_STORAGE_KEY = 'xuehanzi_speech_model_v1';
-
-function getPreferredModel(installed: SpeechModelId[]): SpeechModelId {
-  try {
-    const saved = window.localStorage.getItem(SPEECH_MODEL_STORAGE_KEY);
-    if (
-      (saved === 'tiny' || saved === 'base' || saved === 'small') &&
-      installed.includes(saved)
-    ) {
-      return saved;
-    }
-  } catch {
-    // ignore
-  }
-  if (installed.includes('base')) return 'base';
-  if (installed.includes('small')) return 'small';
-  if (installed.includes('tiny')) return 'tiny';
-  return 'base';
-}
+const getPreferredModel = pickPreferredInstalledModel;
 
 export default function VocabSpeakingModal({
   word,
@@ -206,28 +193,15 @@ export default function VocabSpeakingModal({
     clearResult();
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await acquireOptimizedMicStream();
       if (!mountedRef.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
 
       mediaStreamRef.current = stream;
-      const mime =
-        ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(
-          (m) => MediaRecorder.isTypeSupported(m),
-        ) ?? '';
-
-      const rec = mime
-        ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 48000 })
-        : new MediaRecorder(stream);
+      const { recorder: rec, mimeType: mime } =
+        createOptimizedMediaRecorder(stream);
 
       chunksRef.current = [];
       rec.ondataavailable = (ev) => {
@@ -546,6 +520,20 @@ export default function VocabSpeakingModal({
                         className="text-teal-700 font-bold px-0.5 underline decoration-dotted decoration-teal-400"
                       >
                         {tok.expected}
+                      </span>
+                    );
+                  }
+                  if (tok.status === 'tone-mismatch') {
+                    return (
+                      <span
+                        key={i}
+                        title={`Đúng âm, lệch thanh điệu (${tok.expectedPinyin || tok.expected} ≠ ${tok.heardPinyin || tok.heard})`}
+                        className="inline-flex flex-col items-center px-1 rounded bg-orange-100/80 text-orange-700 font-bold leading-tight"
+                      >
+                        <span>{tok.expected}</span>
+                        <span className="text-[10px] font-medium text-orange-600">
+                          {tok.heardPinyin || tok.heard}
+                        </span>
                       </span>
                     );
                   }

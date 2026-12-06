@@ -24,6 +24,10 @@ import {
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
 import {
+  acquireOptimizedMicStream,
+  createOptimizedMediaRecorder,
+} from '../../utils/micDevice';
+import {
   SubViewTransition,
   useTransitionDirection,
 } from '../layout/PageTransition';
@@ -1520,35 +1524,15 @@ export default function PronunciationGuidePanel({
     setScoreResult(null);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await acquireOptimizedMicStream();
       if (!mountedRef.current || sessionId !== sessionSeqRef.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
 
       mediaStreamRef.current = stream;
-
-      const mimeCandidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/ogg;codecs=opus',
-      ];
-      const chosenMime =
-        mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
-
-      const recorder = chosenMime
-        ? new MediaRecorder(stream, {
-            mimeType: chosenMime,
-            audioBitsPerSecond: 48000,
-          })
-        : new MediaRecorder(stream);
+      const { recorder, mimeType: chosenMime } =
+        createOptimizedMediaRecorder(stream);
 
       audioChunksRef.current = [];
       recorder.ondataavailable = (ev) => {
@@ -3103,9 +3087,11 @@ export default function PronunciationGuidePanel({
                         ? 'bg-emerald-50 text-[#15803D] border-emerald-200'
                         : tok.status === 'homophone'
                           ? 'bg-sky-50 text-sky-700 border-sky-200'
-                          : tok.status === 'substituted'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : 'bg-red-50 text-[#C83E37] border-red-200 border-dashed';
+                          : tok.status === 'tone-mismatch'
+                            ? 'bg-orange-50 text-orange-700 border-orange-200'
+                            : tok.status === 'substituted'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-red-50 text-[#C83E37] border-red-200 border-dashed';
                     return (
                       <span
                         key={i}
@@ -3114,13 +3100,20 @@ export default function PronunciationGuidePanel({
                             ? 'Phát âm chính xác'
                             : tok.status === 'homophone'
                               ? `Đồng âm đúng thanh (nghe thành "${tok.heard}")`
-                              : tok.status === 'substituted'
-                                ? `Nghe thành "${tok.heard}"`
-                                : 'Chưa nghe thấy chữ này'
+                              : tok.status === 'tone-mismatch'
+                                ? `Đúng âm, lệch thanh điệu (${tok.expectedPinyin || tok.expected} ≠ ${tok.heardPinyin || tok.heard})`
+                                : tok.status === 'substituted'
+                                  ? `Nghe thành "${tok.heard}"`
+                                  : 'Chưa nghe thấy chữ này'
                         }
                         className={`inline-flex flex-col items-center px-2 py-1 rounded-lg border text-base font-bold leading-none ${cls}`}
                       >
                         <span>{tok.expected}</span>
+                        {tok.status === 'tone-mismatch' && (tok.heardPinyin || tok.heard) && (
+                          <span className="text-[10px] font-medium mt-0.5 opacity-90">
+                            {tok.heardPinyin || tok.heard}
+                          </span>
+                        )}
                         {tok.status === 'substituted' && tok.heard && (
                           <span className="text-[10px] font-normal mt-0.5 opacity-80">
                             →{tok.heard}

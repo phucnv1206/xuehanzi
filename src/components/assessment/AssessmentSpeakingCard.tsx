@@ -49,6 +49,12 @@ export interface AssessmentSpeakingCardProps {
   onComplete: (result: AssessmentSpeakingResult) => void;
 }
 
+import {
+  acquireOptimizedMicStream,
+  createOptimizedMediaRecorder,
+  loadSavedSpeechModelId,
+} from '../../utils/micDevice';
+
 const SPEECH_MODEL_STORAGE_KEY = 'xuehanzi_speech_model_v1';
 
 const PROMPT_TYPE_LABELS: Record<SpeakingPromptType, string> = {
@@ -57,15 +63,7 @@ const PROMPT_TYPE_LABELS: Record<SpeakingPromptType, string> = {
   passage: 'Đọc đoạn văn',
 };
 
-function loadPreferredModelId(): SpeechModelId {
-  try {
-    const raw = window.localStorage.getItem(SPEECH_MODEL_STORAGE_KEY);
-    if (raw === 'tiny' || raw === 'base' || raw === 'small') return raw;
-  } catch {
-    // ignore storage errors
-  }
-  return 'base';
-}
+const loadPreferredModelId = loadSavedSpeechModelId;
 
 function formatTimer(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
@@ -104,6 +102,18 @@ function renderDiffToken(token: SpeechAlignedToken, idx: number) {
         key={idx}
         className="text-emerald-700 bg-emerald-500/12 border-b border-dashed border-emerald-500 rounded px-0.5 mx-[0.5px]"
         title={`Đồng âm đạt chuẩn (nghe ra "${token.heard ?? ''}")`}
+      >
+        {token.expected}
+      </span>
+    );
+  }
+
+  if (token.status === 'tone-mismatch') {
+    return (
+      <span
+        key={idx}
+        className="text-orange-700 bg-orange-100/80 rounded px-0.5 mx-[0.5px] underline decoration-orange-400"
+        title={`Đúng âm, lệch thanh điệu (${token.expectedPinyin || token.expected} ≠ ${token.heardPinyin || token.heard})`}
       >
         {token.expected}
       </span>
@@ -527,14 +537,7 @@ export default function AssessmentSpeakingCard({
     const runId = activeRunIdRef.current;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await acquireOptimizedMicStream();
 
       if (!mountedRef.current || activeRunIdRef.current !== runId) {
         stream.getTracks().forEach((t) => t.stop());
@@ -556,20 +559,8 @@ export default function AssessmentSpeakingCard({
       analyserCtxRef.current = ctx;
       analyserRef.current = analyser;
 
-      const mimeCandidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/ogg;codecs=opus',
-      ];
-      const chosenMime =
-        mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
-
-      const recorder = chosenMime
-        ? new MediaRecorder(stream, {
-            mimeType: chosenMime,
-            audioBitsPerSecond: 48000,
-          })
-        : new MediaRecorder(stream);
+      const { recorder, mimeType: chosenMime } =
+        createOptimizedMediaRecorder(stream);
 
       audioChunksRef.current = [];
       recorder.ondataavailable = (ev) => {

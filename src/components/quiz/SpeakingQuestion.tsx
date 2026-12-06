@@ -23,6 +23,12 @@ import {
   scoreChineseSpeech,
   type SpeechScoreResult,
 } from '../../utils/speechScoring';
+import {
+  acquireOptimizedMicStream,
+  createOptimizedMediaRecorder,
+  loadSavedSpeechModelId,
+  saveSpeechModelId,
+} from '../../utils/micDevice';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
 import FeedbackCard from './FeedbackCard';
 import { formatTimer, formatWordBadge } from './quizHelpers';
@@ -37,25 +43,8 @@ interface SpeakingQuestionProps {
   onNext: () => void;
 }
 
-const SPEECH_MODEL_STORAGE_KEY = 'xuehanzi_speech_model_v1';
-
-function loadSavedModelId(): SpeechModelId {
-  try {
-    const raw = window.localStorage.getItem(SPEECH_MODEL_STORAGE_KEY);
-    if (raw === 'tiny' || raw === 'base' || raw === 'small') return raw;
-  } catch {
-    // ignore storage errors
-  }
-  return 'base';
-}
-
-function saveModelId(modelId: SpeechModelId): void {
-  try {
-    window.localStorage.setItem(SPEECH_MODEL_STORAGE_KEY, modelId);
-  } catch {
-    // ignore storage errors
-  }
-}
+const loadSavedModelId = loadSavedSpeechModelId;
+const saveModelId = saveSpeechModelId;
 
 export default function SpeakingQuestion({
   word,
@@ -391,14 +380,7 @@ export default function SpeakingQuestion({
     const token = questionTokenRef.current;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await acquireOptimizedMicStream();
 
       if (!mountedRef.current || token !== questionTokenRef.current) {
         stream.getTracks().forEach((t) => {
@@ -412,21 +394,8 @@ export default function SpeakingQuestion({
       }
 
       mediaStreamRef.current = stream;
-
-      const mimeCandidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/ogg;codecs=opus',
-      ];
-      const chosenMime =
-        mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
-
-      const recorder = chosenMime
-        ? new MediaRecorder(stream, {
-            mimeType: chosenMime,
-            audioBitsPerSecond: 48000,
-          })
-        : new MediaRecorder(stream);
+      const { recorder, mimeType: chosenMime } =
+        createOptimizedMediaRecorder(stream);
 
       audioChunksRef.current = [];
       recorder.ondataavailable = (ev) => {
@@ -960,6 +929,20 @@ export default function SpeakingQuestion({
                       className="px-0.5 font-bold text-teal-700 underline decoration-dotted decoration-teal-400"
                     >
                       {tok.expected}
+                    </span>
+                  );
+                }
+                if (tok.status === 'tone-mismatch') {
+                  return (
+                    <span
+                      key={idx}
+                      title={`Đúng âm, lệch thanh điệu (${tok.expectedPinyin || tok.expected} ≠ ${tok.heardPinyin || tok.heard})`}
+                      className="mx-0.5 inline-flex flex-col items-center rounded-md bg-orange-100/80 px-1.5 py-0.5 font-bold leading-tight text-orange-700"
+                    >
+                      <span>{tok.expected}</span>
+                      <span className="text-[11px] font-medium text-orange-600">
+                        {tok.heardPinyin || tok.heard}
+                      </span>
                     </span>
                   );
                 }

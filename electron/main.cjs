@@ -12,6 +12,8 @@ const {
 } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
+const http = require('node:http');
+const nodeNet = require('node:net');
 const os = require('node:os');
 const origFs = (() => {
   try {
@@ -1593,47 +1595,68 @@ function registerTrayIpc() {
 }
 
 // ============================================================================
-// Offline Speech Recognition (Whisper.cpp child process — 0 MB idle RAM)
+// Offline Speech Recognition (Whisper.cpp OpenBLAS + Ephemeral Warm Server)
 // ============================================================================
-const SPEECH_ENGINE_VERSION = 'b5907';
-const SPEECH_ENGINE_ZIP_URL = `https://github.com/ggml-org/whisper.cpp/releases/download/${SPEECH_ENGINE_VERSION}/whisper-bin-x64.zip`;
+const SPEECH_ENGINE_RELEASE = 'b5907';
+const SPEECH_ENGINE_VERSION = 'b5907-blas';
+const SPEECH_ENGINE_ZIP_URL = `https://github.com/ggml-org/whisper.cpp/releases/download/${SPEECH_ENGINE_RELEASE}/whisper-blas-bin-x64.zip`;
 const SPEECH_MAX_WAV_BYTES = 26 * 1024 * 1024; // ~13.5 minutes at 16 kHz mono 16-bit PCM
+const SPEECH_WARM_IDLE_MS = 90 * 1000;
+const SPEECH_SIMPLIFIED_PROMPT =
+  '以下是普通话简体中文朗读内容，请准确输出简体中文。';
 
 const SPEECH_MODELS = {
   tiny: {
     id: 'tiny',
-    name: 'Nhẹ & Siêu nhanh (Tiny)',
+    name: 'Siêu nhẹ (Tiny)',
     fileName: 'ggml-tiny-q5_1.bin',
     sizeMB: 31,
     minBytes: 20 * 1024 * 1024,
     url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny-q5_1.bin',
-    description: 'Phù hợp máy cấu hình thấp, nhận diện từ & câu ngắn rất nhanh.',
+    description: 'Phù hợp máy cấu hình thấp, nhận diện cực nhanh.',
   },
   base: {
     id: 'base',
-    name: 'Cân bằng · Khuyên dùng (Base)',
+    name: 'Nhanh · Từ & Câu ngắn (Base)',
     fileName: 'ggml-base-q5_1.bin',
     sizeMB: 57,
     minBytes: 40 * 1024 * 1024,
     url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin',
-    description: 'Cân bằng tốt giữa tốc độ xử lý và độ chính xác tiếng Trung phổ thông.',
+    description: 'Tốc độ rất nhanh, gọn nhẹ cho luyện đọc từ đơn & câu ngắn.',
   },
   small: {
     id: 'small',
-    name: 'Chuẩn cao · Đoạn dài (Small)',
+    name: 'Khuyên dùng · Nhanh & Chuẩn (Small)',
     fileName: 'ggml-small-q5_1.bin',
     sizeMB: 181,
     minBytes: 140 * 1024 * 1024,
     url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin',
-    description: 'Độ chính xác cao nhất cho bài đọc dài & hội thoại nhiều câu.',
+    description: 'Tăng tốc OpenBLAS + giữ nóng phiên nói, chuẩn xác cao cho cả từ ngắn lẫn đoạn dài.',
+  },
+  'large-v3-turbo': {
+    id: 'large-v3-turbo',
+    name: 'Chuẩn bản xứ (Large-v3 Turbo)',
+    fileName: 'ggml-large-v3-turbo-q5_0.bin',
+    sizeMB: 547,
+    minBytes: 480 * 1024 * 1024,
+    url: 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin',
+    description: 'Độ chính xác tiếng Trung cao nhất (dòng Large v3 Turbo), nhanh gấp nhiều lần bản Medium.',
   },
 };
 
 let activeSpeechProc = null;
+let activeSpeechHttpReq = null;
 let activeSpeechDownloadAbort = null;
 let speechSetupInFlight = false;
 let speechTranscribeInFlight = false;
 let lastMemoryTrimAt = 0;
+
+// Ephemeral warm whisper-server.exe state (auto-killed after idle or tab leave -> 0 MB idle RAM)
+let warmServerProc = null;
+let warmServerPort = 0;
+let warmServerModelId = null;
+let warmServerIdleTimer = null;
+let warmServerStartingPromise = null;
 
 function getSpeechBaseDir() {
   return path.join(app.getPath('userData'), 'speech');
@@ -1647,16 +1670,18 @@ function getSpeechModelsDir() {
   return path.join(getSpeechBaseDir(), 'models');
 }
 
-function findWhisperCliExe(rootDir) {
+function findWhisperBinary(rootDir, candidateNames) {
   if (!fs.existsSync(rootDir)) return null;
-  const directCandidates = [
-    path.join(rootDir, 'whisper-cli.exe'),
-    path.join(rootDir, 'Release', 'whisper-cli.exe'),
-    path.join(rootDir, 'main.exe'),
-  ];
-  for (const c of directCandidates) {
-    if (fs.existsSync(c)) return c;
+  for (const name of candidateNames) {
+    const direct = [
+      path.join(rootDir, name),
+      path.join(rootDir, 'Release', name),
+    ];
+    for (const c of direct) {
+      if (fs.existsSync(c)) return c;
+    }
   }
+  const lowerSet = new Set(candidateNames.map((n) => n.toLowerCase()));
   const stack = [rootDir];
   while (stack.length > 0) {
     const dir = stack.pop();
@@ -1670,15 +1695,369 @@ function findWhisperCliExe(rootDir) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         stack.push(full);
-      } else if (
-        entry.name.toLowerCase() === 'whisper-cli.exe' ||
-        entry.name.toLowerCase() === 'main.exe'
-      ) {
+      } else if (lowerSet.has(entry.name.toLowerCase())) {
         return full;
       }
     }
   }
   return null;
+}
+
+function findWhisperCliExe(rootDir) {
+  return findWhisperBinary(rootDir, ['whisper-cli.exe', 'main.exe']);
+}
+
+function findWhisperServerExe(rootDir) {
+  return findWhisperBinary(rootDir, ['whisper-server.exe']);
+}
+
+function isEngineBlasAccelerated(binDir) {
+  const cli = findWhisperCliExe(binDir);
+  if (!cli) return false;
+  const dir = path.dirname(cli);
+  return (
+    fs.existsSync(path.join(dir, 'ggml-blas.dll')) &&
+    fs.existsSync(path.join(dir, 'libopenblas.dll')) &&
+    fs.existsSync(path.join(dir, 'whisper-server.exe'))
+  );
+}
+
+function pruneUnusedWhisperBinaries(binDir) {
+  const removeExact = new Set([
+    'bench.exe',
+    'command.exe',
+    'main.exe',
+    'stream.exe',
+    'wchess.exe',
+    'llama.dll',
+    'sdl2.dll',
+    'parakeet-cli.exe',
+    'parakeet-quantize.exe',
+    'parakeet.dll',
+    'whisper-bench.exe',
+    'whisper-command.exe',
+    'whisper-lsp.exe',
+    'whisper-quantize.exe',
+    'whisper-stream.exe',
+    'whisper-talk-llama.exe',
+    'whisper-vad-speech-segments.exe',
+  ]);
+  const stack = [binDir];
+  while (stack.length > 0) {
+    const dir = stack.pop();
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stack.push(full);
+      } else {
+        const lower = entry.name.toLowerCase();
+        if (removeExact.has(lower) || lower.startsWith('test-')) {
+          try {
+            fs.unlinkSync(full);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+  }
+}
+
+function stopWarmWhisperServer() {
+  if (warmServerIdleTimer) {
+    clearTimeout(warmServerIdleTimer);
+    warmServerIdleTimer = null;
+  }
+  warmServerStartingPromise = null;
+  warmServerPort = 0;
+  warmServerModelId = null;
+  if (warmServerProc) {
+    const proc = warmServerProc;
+    warmServerProc = null;
+    try {
+      proc.kill('SIGKILL');
+    } catch {
+      try {
+        proc.kill();
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+function scheduleWarmServerIdleShutdown() {
+  if (warmServerIdleTimer) clearTimeout(warmServerIdleTimer);
+  warmServerIdleTimer = setTimeout(() => {
+    if (!speechTranscribeInFlight) {
+      stopWarmWhisperServer();
+    }
+  }, SPEECH_WARM_IDLE_MS);
+}
+
+function getFreeLocalPort() {
+  return new Promise((resolve, reject) => {
+    const srv = nodeNet.createServer();
+    srv.unref();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+function waitForWhisperServerReady(port, proc, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const deadline = Date.now() + timeoutMs;
+    let settled = false;
+
+    const onExit = (code) => {
+      if (!settled) {
+        settled = true;
+        reject(new Error(`whisper-server thoát sớm (mã ${code})`));
+      }
+    };
+    proc.once('exit', onExit);
+
+    const probe = () => {
+      if (settled) return;
+      if (Date.now() > deadline) {
+        settled = true;
+        proc.removeListener('exit', onExit);
+        reject(new Error('Khởi động whisper-server quá thời gian chờ.'));
+        return;
+      }
+      const req = http.get(
+        { host: '127.0.0.1', port, path: '/', timeout: 1000 },
+        (res) => {
+          res.resume();
+          if (!settled) {
+            settled = true;
+            proc.removeListener('exit', onExit);
+            resolve();
+          }
+        },
+      );
+      req.on('error', () => {
+        if (!settled) setTimeout(probe, 90);
+      });
+      req.on('timeout', () => {
+        req.destroy();
+        if (!settled) setTimeout(probe, 90);
+      });
+    };
+
+    setTimeout(probe, 100);
+  });
+}
+
+async function ensureWarmWhisperServer(modelId, modelPath) {
+  const serverExe = findWhisperServerExe(getSpeechBinDir());
+  if (!serverExe) return null;
+
+  if (
+    warmServerProc &&
+    !warmServerProc.killed &&
+    warmServerPort > 0 &&
+    warmServerModelId === modelId
+  ) {
+    scheduleWarmServerIdleShutdown();
+    return { port: warmServerPort };
+  }
+
+  if (warmServerStartingPromise && warmServerModelId === modelId) {
+    return warmServerStartingPromise;
+  }
+
+  stopWarmWhisperServer();
+  warmServerModelId = modelId;
+
+  const startPromise = (async () => {
+    const port = await getFreeLocalPort();
+    const cpuCount = Math.max(2, os.cpus().length || 4);
+    const threads = Math.max(2, Math.min(8, Math.floor(cpuCount * 0.75)));
+
+    const args = [
+      '-m',
+      modelPath,
+      '-l',
+      'zh',
+      '-t',
+      String(threads),
+      '-mc',
+      '64',
+      '-et',
+      '2.4',
+      '-lpt',
+      '-1.0',
+      '-nth',
+      '0.6',
+      '-bs',
+      '3',
+      '-bo',
+      '3',
+      '-sns',
+      '-fa',
+      '-pp',
+      '--prompt',
+      SPEECH_SIMPLIFIED_PROMPT,
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(port),
+    ];
+
+    const proc = spawn(serverExe, args, {
+      cwd: path.dirname(serverExe),
+      windowsHide: true,
+    });
+    warmServerProc = proc;
+    warmServerPort = port;
+
+    proc.stderr.on('data', (chunk) => {
+      if (!speechTranscribeInFlight) return;
+      const text = chunk.toString('utf8');
+      const matches = text.match(/progress\s*=\s*(\d+)%/gi);
+      if (matches && matches.length > 0) {
+        const last = matches[matches.length - 1];
+        const numMatch = last.match(/(\d+)/);
+        if (numMatch) {
+          const pct = Math.max(10, Math.min(99, Number(numMatch[1])));
+          emitSpeechProgress('speech:transcribe-progress', {
+            percent: pct,
+            message: `Đang nhận diện giọng nói (${pct}%)...`,
+          });
+        }
+      }
+    });
+
+    proc.on('exit', () => {
+      if (warmServerProc === proc) {
+        warmServerProc = null;
+        warmServerPort = 0;
+        warmServerModelId = null;
+      }
+    });
+
+    await waitForWhisperServerReady(port, proc);
+    scheduleWarmServerIdleShutdown();
+    return { port };
+  })();
+
+  warmServerStartingPromise = startPromise;
+  try {
+    return await startPromise;
+  } catch {
+    stopWarmWhisperServer();
+    return null;
+  } finally {
+    if (warmServerStartingPromise === startPromise) {
+      warmServerStartingPromise = null;
+    }
+  }
+}
+
+function formatSecondsToTimestamp(sec) {
+  const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = Math.floor(safe % 60);
+  const ms = Math.floor((safe - Math.floor(safe)) * 1000);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+}
+
+function transcribeViaWarmServer(port, wavBuffer) {
+  return new Promise((resolve, reject) => {
+    const boundary = `----XueHanziWhisper${Date.now().toString(16)}`;
+    const fields = [
+      ['response_format', 'verbose_json'],
+      ['language', 'zh'],
+      ['temperature', '0.0'],
+      ['temperature_inc', '0.2'],
+      ['prompt', SPEECH_SIMPLIFIED_PROMPT],
+    ];
+
+    const parts = [];
+    for (const [k, v] of fields) {
+      parts.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`,
+          'utf8',
+        ),
+      );
+    }
+    parts.push(
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="speech.wav"\r\nContent-Type: audio/wav\r\n\r\n`,
+        'utf8',
+      ),
+    );
+    parts.push(wavBuffer);
+    parts.push(Buffer.from(`\r\n--${boundary}--\r\n`, 'utf8'));
+    const body = Buffer.concat(parts);
+
+    const req = http.request(
+      {
+        host: '127.0.0.1',
+        port,
+        path: '/inference',
+        method: 'POST',
+        headers: {
+          'Content-Type': `multipart/form-data; boundary=${boundary}`,
+          'Content-Length': body.byteLength,
+        },
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          activeSpeechHttpReq = null;
+          const raw = Buffer.concat(chunks).toString('utf8');
+          if (res.statusCode !== 200) {
+            reject(new Error(`Server trả lỗi HTTP ${res.statusCode}`));
+            return;
+          }
+          try {
+            const parsed = JSON.parse(raw);
+            const rawSegs = Array.isArray(parsed?.segments)
+              ? parsed.segments
+              : [];
+            const segments = rawSegs
+              .map((seg) => ({
+                from: formatSecondsToTimestamp(Number(seg?.start ?? 0)),
+                to: formatSecondsToTimestamp(Number(seg?.end ?? 0)),
+                text: String(seg?.text || '').trim(),
+              }))
+              .filter((s) => s.text.length > 0);
+            const fullText = (
+              segments.length > 0
+                ? segments.map((s) => s.text).join('')
+                : String(parsed?.text || '')
+            ).trim();
+            resolve({ text: fullText, segments });
+          } catch (err) {
+            reject(err);
+          }
+        });
+      },
+    );
+
+    activeSpeechHttpReq = req;
+    req.on('error', (err) => {
+      activeSpeechHttpReq = null;
+      reject(err);
+    });
+    req.write(body);
+    req.end();
+  });
 }
 
 function isAllowedSpeechHost(rawUrl) {
@@ -1722,7 +2101,7 @@ function emitSpeechProgress(channel, payload) {
   }
 }
 
-function killActiveSpeechWork() {
+function killActiveSpeechWork(keepWarmServer = false) {
   if (activeSpeechDownloadAbort) {
     try {
       activeSpeechDownloadAbort.abort();
@@ -1730,6 +2109,14 @@ function killActiveSpeechWork() {
       // ignore
     }
     activeSpeechDownloadAbort = null;
+  }
+  if (activeSpeechHttpReq) {
+    try {
+      activeSpeechHttpReq.destroy(new Error('CANCELLED'));
+    } catch {
+      // ignore
+    }
+    activeSpeechHttpReq = null;
   }
   if (activeSpeechProc) {
     try {
@@ -1742,6 +2129,9 @@ function killActiveSpeechWork() {
       }
     }
     activeSpeechProc = null;
+  }
+  if (!keepWarmServer) {
+    stopWarmWhisperServer();
   }
 }
 
@@ -1889,10 +2279,13 @@ function registerMediaPermissions() {
 
 function registerSpeechIpc() {
   ipcMain.handle('speech:status', async () => {
-    const exePath = findWhisperCliExe(getSpeechBinDir());
+    const binDir = getSpeechBinDir();
+    const exePath = findWhisperCliExe(binDir);
+    const engineAccelerated = isEngineBlasAccelerated(binDir);
     const installedModels = getInstalledSpeechModels();
     return {
       engineInstalled: Boolean(exePath),
+      engineAccelerated,
       engineVersion: SPEECH_ENGINE_VERSION,
       installedModels,
       downloading: speechSetupInFlight,
@@ -1908,10 +2301,12 @@ function registerSpeechIpc() {
   });
 
   ipcMain.handle('speech:setup', async (_event, payload) => {
-    const modelId =
+    const requestedModel =
       payload && typeof payload.modelId === 'string' && SPEECH_MODELS[payload.modelId]
         ? payload.modelId
-        : 'base';
+        : null;
+    const upgradeEngineOnly = Boolean(payload && payload.upgradeEngine && !requestedModel);
+    const modelId = requestedModel || 'small';
     const modelSpec = SPEECH_MODELS[modelId];
 
     if (speechSetupInFlight) {
@@ -1925,15 +2320,20 @@ function registerSpeechIpc() {
     try {
       const binDir = getSpeechBinDir();
       let exePath = findWhisperCliExe(binDir);
+      const needsBlasEngine =
+        !exePath ||
+        Boolean(payload && payload.upgradeEngine) ||
+        !isEngineBlasAccelerated(binDir);
 
-      if (!exePath) {
+      if (needsBlasEngine) {
+        stopWarmWhisperServer();
         const zipPath = path.join(getSpeechBaseDir(), `whisper-bin-${SPEECH_ENGINE_VERSION}.zip`);
         emitSpeechProgress('speech:setup-progress', {
           stage: 'downloading-engine',
           percent: 0,
           transferred: 0,
-          total: 0,
-          message: 'Đang tải bộ xử lý giọng nói Whisper (~9 MB)...',
+          total: 22 * 1024 * 1024,
+          message: 'Đang tải bộ xử lý tăng tốc OpenBLAS (~21 MB)...',
         });
 
         await downloadFileWithProgress(
@@ -1946,7 +2346,7 @@ function registerSpeechIpc() {
               percent,
               transferred,
               total,
-              message: `Đang tải bộ xử lý Whisper (${percent}%)...`,
+              message: `Đang tải bộ xử lý tăng tốc OpenBLAS (${percent}%)...`,
             });
           },
         );
@@ -1956,10 +2356,11 @@ function registerSpeechIpc() {
           percent: 100,
           transferred: 0,
           total: 0,
-          message: 'Đang giải nén bộ xử lý Whisper...',
+          message: 'Đang giải nén bộ xử lý OpenBLAS...',
         });
 
         await extractZipWithPowerShell(zipPath, binDir);
+        pruneUnusedWhisperBinaries(binDir);
         try {
           if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
         } catch {
@@ -1972,41 +2373,43 @@ function registerSpeechIpc() {
         }
       }
 
-      const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);
-      const hasModel =
-        fs.existsSync(modelPath) && fs.statSync(modelPath).size >= modelSpec.minBytes;
+      if (!upgradeEngineOnly) {
+        const modelPath = path.join(getSpeechModelsDir(), modelSpec.fileName);
+        const hasModel =
+          fs.existsSync(modelPath) && fs.statSync(modelPath).size >= modelSpec.minBytes;
 
-      if (!hasModel) {
-        emitSpeechProgress('speech:setup-progress', {
-          stage: 'downloading-model',
-          percent: 0,
-          transferred: 0,
-          total: modelSpec.sizeMB * 1024 * 1024,
-          message: `Đang tải mô hình ${modelSpec.name} (~${modelSpec.sizeMB} MB)...`,
-        });
+        if (!hasModel) {
+          emitSpeechProgress('speech:setup-progress', {
+            stage: 'downloading-model',
+            percent: 0,
+            transferred: 0,
+            total: modelSpec.sizeMB * 1024 * 1024,
+            message: `Đang tải mô hình ${modelSpec.name} (~${modelSpec.sizeMB} MB)...`,
+          });
 
-        const bytes = await downloadFileWithProgress(
-          modelSpec.url,
-          modelPath,
-          ac.signal,
-          (percent, transferred, total) => {
-            emitSpeechProgress('speech:setup-progress', {
-              stage: 'downloading-model',
-              percent,
-              transferred,
-              total,
-              message: `Đang tải mô hình ${modelSpec.name} (${percent}%)...`,
-            });
-          },
-        );
+          const bytes = await downloadFileWithProgress(
+            modelSpec.url,
+            modelPath,
+            ac.signal,
+            (percent, transferred, total) => {
+              emitSpeechProgress('speech:setup-progress', {
+                stage: 'downloading-model',
+                percent,
+                transferred,
+                total,
+                message: `Đang tải mô hình ${modelSpec.name} (${percent}%)...`,
+              });
+            },
+          );
 
-        if (bytes < modelSpec.minBytes) {
-          try {
-            fs.unlinkSync(modelPath);
-          } catch {
-            // ignore
+          if (bytes < modelSpec.minBytes) {
+            try {
+              fs.unlinkSync(modelPath);
+            } catch {
+              // ignore
+            }
+            throw new Error('Tệp mô hình tải về không đầy đủ, vui lòng thử lại.');
           }
-          throw new Error('Tệp mô hình tải về không đầy đủ, vui lòng thử lại.');
         }
       }
 
@@ -2020,7 +2423,7 @@ function registerSpeechIpc() {
 
       return {
         ok: true,
-        modelId,
+        modelId: upgradeEngineOnly ? undefined : modelId,
         installedModels: getInstalledSpeechModels(),
       };
     } catch (err) {
@@ -2050,6 +2453,9 @@ function registerSpeechIpc() {
         ? payload.modelId
         : null;
     if (!modelId) return { ok: false, error: 'invalid_model' };
+    if (warmServerModelId === modelId) {
+      stopWarmWhisperServer();
+    }
     const p = path.join(getSpeechModelsDir(), SPEECH_MODELS[modelId].fileName);
     try {
       if (fs.existsSync(p)) fs.unlinkSync(p);
@@ -2063,7 +2469,7 @@ function registerSpeechIpc() {
   });
 
   ipcMain.handle('speech:cancel', async () => {
-    killActiveSpeechWork();
+    killActiveSpeechWork(false);
     return { ok: true };
   });
 
@@ -2105,9 +2511,9 @@ function registerSpeechIpc() {
       return { ok: false, text: '', segments: [], error: 'Định dạng WAV không hợp lệ.' };
     }
 
-    // Terminate any stale previous whisper process before spawning a new one
-    if (activeSpeechProc) {
-      killActiveSpeechWork();
+    // Abort any stale previous transcription while keeping warm server alive if same model
+    if (activeSpeechProc || activeSpeechHttpReq) {
+      killActiveSpeechWork(true);
     }
 
     speechTranscribeInFlight = true;
@@ -2118,10 +2524,45 @@ function registerSpeechIpc() {
     const startedAt = Date.now();
 
     try {
+      emitSpeechProgress('speech:transcribe-progress', {
+        percent: 8,
+        message: 'Đang phân tích giọng nói...',
+      });
+
+      // Fast path: ephemeral warm whisper-server.exe (OpenBLAS + 0ms model reload)
+      const warmSrv = await ensureWarmWhisperServer(modelId, modelPath);
+      if (warmSrv && warmSrv.port > 0) {
+        try {
+          emitSpeechProgress('speech:transcribe-progress', {
+            percent: 25,
+            message: 'Đang nhận diện giọng nói...',
+          });
+          const srvRes = await transcribeViaWarmServer(warmSrv.port, buf);
+          scheduleWarmServerIdleShutdown();
+          emitSpeechProgress('speech:transcribe-progress', {
+            percent: 100,
+            message: 'Hoàn tất nhận diện!',
+          });
+          return {
+            ok: true,
+            text: srvRes.text,
+            segments: srvRes.segments,
+            durationMs: Date.now() - startedAt,
+          };
+        } catch (srvErr) {
+          if (srvErr && srvErr.message === 'CANCELLED') {
+            throw srvErr;
+          }
+          // Reset server and fall through cleanly to CLI fallback
+          stopWarmWhisperServer();
+        }
+      }
+
+      // Fallback path: direct whisper-cli.exe with Beam Search + Flash Attention + Suppress NST
       await fs.promises.writeFile(wavPath, buf);
 
       const cpuCount = Math.max(2, os.cpus().length || 4);
-      const threads = Math.max(2, Math.min(6, Math.floor(cpuCount * 0.75)));
+      const threads = Math.max(2, Math.min(8, Math.floor(cpuCount * 0.75)));
 
       const args = [
         '-m',
@@ -2131,7 +2572,7 @@ function registerSpeechIpc() {
         '-l',
         'zh',
         '--prompt',
-        '以下是普通话简体中文朗读内容，请准确输出简体中文。',
+        SPEECH_SIMPLIFIED_PROMPT,
         '-t',
         String(threads),
         '-mc',
@@ -2140,16 +2581,19 @@ function registerSpeechIpc() {
         '2.4',
         '-lpt',
         '-1.0',
+        '-nth',
+        '0.6',
+        '-bs',
+        '3',
+        '-bo',
+        '3',
+        '-sns',
+        '-fa',
         '-pp',
         '-oj',
         '-of',
         tmpBase,
       ];
-
-      emitSpeechProgress('speech:transcribe-progress', {
-        percent: 5,
-        message: 'Đang phân tích giọng nói...',
-      });
 
       const exitCode = await new Promise((resolve, reject) => {
         const proc = spawn(exePath, args, {

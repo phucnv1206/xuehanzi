@@ -58,7 +58,11 @@ contextBridge.exposeInMainWorld('xuehanziTray', {
 
 contextBridge.exposeInMainWorld('xuehanziSpeech', {
   getStatus: () => ipcRenderer.invoke('speech:status'),
-  setup: (modelId) => ipcRenderer.invoke('speech:setup', { modelId }),
+  setup: (modelId, options) =>
+    ipcRenderer.invoke('speech:setup', {
+      modelId: modelId || undefined,
+      upgradeEngine: Boolean(options && options.upgradeEngine),
+    }),
   deleteModel: (modelId) =>
     ipcRenderer.invoke('speech:delete-model', { modelId }),
   cancel: () => ipcRenderer.invoke('speech:cancel'),
