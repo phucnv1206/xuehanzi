@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowDownToLine,
+  Check,
   CheckCircle2,
   ChevronRight,
+  Coffee,
   Compass,
+  Copy,
   Database,
+  Heart,
   Info,
+  Mail,
   Monitor,
   Palette,
   Play,
@@ -62,7 +67,8 @@ type SettingsCategoryId =
   | 'quiz-fx'
   | 'audio'
   | 'system'
-  | 'data';
+  | 'data'
+  | 'support';
 
 interface SettingsCategoryItem {
   id: SettingsCategoryId;
@@ -112,6 +118,12 @@ const SETTINGS_CATEGORIES: SettingsCategoryItem[] = [
     label: 'Dữ liệu & Đặt lại',
     desc: 'Khôi phục mặc định & quản lý tiến độ học',
     icon: Database,
+  },
+  {
+    id: 'support',
+    label: 'Ủng hộ nhà phát triển',
+    desc: 'Mời tác giả một ly cà phê tiếp động lực duy trì app',
+    icon: Coffee,
   },
 ];
 
@@ -352,6 +364,8 @@ export default function SettingsDrawer({
     useState<UpdateCheckResult | null>(null);
   const [confirmResetProgress, setConfirmResetProgress] = useState(false);
   const [settingsResetNotice, setSettingsResetNotice] = useState(false);
+  const [copiedBankAccount, setCopiedBankAccount] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const categoryIndex = SETTINGS_CATEGORIES.findIndex(
     (c) => c.id === activeCategory,
@@ -391,6 +405,18 @@ export default function SettingsDrawer({
     const timer = window.setTimeout(() => setSettingsResetNotice(false), 2000);
     return () => window.clearTimeout(timer);
   }, [settingsResetNotice]);
+
+  useEffect(() => {
+    if (!copiedBankAccount) return;
+    const timer = window.setTimeout(() => setCopiedBankAccount(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedBankAccount]);
+
+  useEffect(() => {
+    if (!copiedEmail) return;
+    const timer = window.setTimeout(() => setCopiedEmail(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copiedEmail]);
 
   if (!shouldRender) return null;
 
@@ -455,6 +481,24 @@ export default function SettingsDrawer({
   const handleResetSettings = () => {
     resetSettings();
     setSettingsResetNotice(true);
+  };
+
+  const handleCopyBankAccount = async () => {
+    try {
+      await navigator.clipboard.writeText('8872598251');
+      setCopiedBankAccount(true);
+    } catch {
+      // ignore clipboard errors in restricted environments
+    }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('phucnv126@gmail.com');
+      setCopiedEmail(true);
+    } catch {
+      // ignore clipboard errors in restricted environments
+    }
   };
 
   return (
@@ -1314,10 +1358,10 @@ export default function SettingsDrawer({
                   )}
 
                   <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-4 space-y-3.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <Info className="w-4 h-4 text-[#C83E37]" />
-                        <div>
+                    <div className="flex items-start justify-between gap-2 text-xs">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <Info className="w-4 h-4 text-[#C83E37] mt-0.5 shrink-0" />
+                        <div className="min-w-0">
                           <p className="font-bold text-[#1C1917]">
                             XueHanzi{' '}
                             <span className="text-[#C83E37]">
@@ -1328,9 +1372,37 @@ export default function SettingsDrawer({
                             Phát triển bởi{' '}
                             <strong className="text-stone-700">phucnv126</strong>
                           </p>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-stone-500 mt-1">
+                            <Mail className="w-3 h-3 text-[#C83E37] shrink-0" />
+                            <span>Liên hệ:</span>
+                            <a
+                              href="mailto:phucnv126@gmail.com"
+                              className="font-medium text-stone-700 hover:text-[#C83E37] underline decoration-stone-300 hover:decoration-[#C83E37] underline-offset-2 transition-colors select-all"
+                            >
+                              phucnv126@gmail.com
+                            </a>
+                            <button
+                              type="button"
+                              onClick={handleCopyEmail}
+                              title="Sao chép email"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-white hover:bg-red-50 text-stone-600 hover:text-[#C83E37] border border-[#E7E2DA] text-[10px] font-semibold transition-colors cursor-pointer"
+                            >
+                              {copiedEmail ? (
+                                <>
+                                  <Check className="w-2.5 h-2.5 text-[#15803D]" />
+                                  <span className="text-[#15803D]">Đã chép</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-2.5 h-2.5" />
+                                  <span>Chép</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </div>
                       </div>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-[#15803D] border border-emerald-200">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-[#15803D] border border-emerald-200 shrink-0">
                         MIT
                       </span>
                     </div>
@@ -1508,6 +1580,78 @@ export default function SettingsDrawer({
                         </div>
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+              {/* ================= 7. ỦNG HỘ NHÀ PHÁT TRIỂN ================= */}
+              {activeCategory === 'support' && (
+                <div className="space-y-4 text-sm">
+                  <div className="rounded-2xl bg-[#FAF8F5] border border-[#E7E2DA] p-5 space-y-4">
+                    <div className="flex items-start gap-3">
+                      <span className="w-10 h-10 rounded-xl bg-[#C83E37]/12 text-[#C83E37] flex items-center justify-center shrink-0">
+                        <Coffee className="w-5 h-5" />
+                      </span>
+                      <div className="space-y-1">
+                        <p className="text-sm font-bold text-[#1C1917]">
+                          Mời nhà phát triển một ly cà phê
+                        </p>
+                        <p className="text-xs text-stone-600 leading-relaxed">
+                          Nếu bạn thấy XueHanzi hữu ích trong hành trình học
+                          tiếng Trung, bạn có thể ủng hộ nhà phát triển một ít
+                          cà phê để tiếp thêm động lực duy trì và phát triển
+                          thêm nhiều tính năng mới nhé!
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-center gap-3 pt-1">
+                      <div
+                        style={{ backgroundColor: '#FFFFFF' }}
+                        className="p-3 rounded-2xl border border-[#E7E2DA] shadow-xs w-full max-w-[300px]"
+                      >
+                        <img
+                          src="./assets/donate-qr.jpg"
+                          alt="Mã VietQR BIDV - NGUYEN VAN PHUC - 8872598251"
+                          className="w-full h-auto rounded-xl block mx-auto select-none"
+                        />
+                      </div>
+
+                      <div className="w-full max-w-[300px] rounded-xl bg-white border border-[#E7E2DA] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-stone-500">
+                            BIDV · NGUYEN VAN PHUC
+                          </p>
+                          <p className="text-xs font-bold tracking-wide text-[#1C1917] select-all">
+                            8872598251
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleCopyBankAccount}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FAF8F5] hover:bg-red-50 text-stone-700 hover:text-[#C83E37] border border-[#E7E2DA] hover:border-[#C83E37]/40 text-[11px] font-semibold transition-colors shrink-0 cursor-pointer"
+                        >
+                          {copiedBankAccount ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#15803D]" />
+                              <span className="text-[#15803D]">Đã chép</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Chép STK</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#E7E2DA] flex items-center justify-center gap-1.5 text-[11px] text-stone-500 text-center">
+                      <Heart className="w-3.5 h-3.5 text-[#C83E37] shrink-0" />
+                      <span>
+                        Hoàn toàn tự nguyện · XueHanzi luôn miễn phí và không
+                        quảng cáo. Cảm ơn bạn rất nhiều!
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}
