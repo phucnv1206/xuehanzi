@@ -18,7 +18,7 @@
     "prebuild": "node scripts/bundle_hanzi_data.mjs",
     "build": "tsc -b && vite build",
     "electron:dev": "electron .",
-    "electron:build": "npm run build && electron-builder --win nsis && node -e \"const fs=require('node:fs'); const v=process.env.npm_package_version; const src='release/XueHanzi-Setup-v'+v+'.exe'; fs.copyFileSync(src, 'XueHanzi-Setup.exe'); console.log('Copied '+src+' -> XueHanzi-Setup.exe'); const asarOut='release/app-v'+v+'.asar'; fs.copyFileSync('release/win-unpacked/resources/app.asar', asarOut); console.log('Copied app.asar -> '+asarOut);\""
+    "electron:build": "npm run build && electron-builder --win nsis && node scripts/post_electron_build.mjs"
   },
   "dependencies": {
     "hanzi-writer": "^3.7.2",
