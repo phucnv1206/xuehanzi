@@ -330,7 +330,21 @@ const GENERIC_TEMPLATE_PATTERNS: readonly RegExp[] = [
   /^在关键时刻，大家.+完成了既定目标。$/,
   /^为了保证质量，他们.+检查了每一个细节。$/,
   /^与过去相比，这里的变化.+明显，大家都很关注。$/,
+  /^在讨论相关案例时，大家提到了关于.+的话题。$/,
+  /^专题报道深入介绍了有关.+的实际表现。$/,
+  /^大家在总结经验时仔细分析了如何应对.+的情形。$/,
+  /^记者围绕.+这一现象采访了多位行业专家。$/,
 ];
+
+function hasQuotedTarget(exampleHanzi: string, targetHanzi: string): boolean {
+  const text = exampleHanzi.trim();
+  if (!text || !targetHanzi) return false;
+  const cleanTarget = stripParen(targetHanzi);
+  return (
+    text.includes(`“${targetHanzi}”`) ||
+    (Boolean(cleanTarget) && text.includes(`“${cleanTarget}”`))
+  );
+}
 
 /**
  * Return true if `exampleHanzi` is a generic/repetitive HSK 5-9 boilerplate template
@@ -347,25 +361,20 @@ export function isGenericTemplateSentence(
     if (pattern.test(text)) return true;
   }
 
-  if (targetHanzi) {
-    const cleanTarget = stripParen(targetHanzi);
-    if (
-      (targetHanzi && text.includes(`“${targetHanzi}”`)) ||
-      (cleanTarget && text.includes(`“${cleanTarget}”`))
-    ) {
-      return true;
-    }
+  if (targetHanzi && hasQuotedTarget(text, targetHanzi)) {
+    return true;
   }
 
   return false;
 }
 
 /**
- * Check if a vocabulary word has a valid, non-generic cloze sentence and enough surrounding context (>= 2 CJK chars).
+ * Check if a vocabulary word has a valid cloze sentence and enough surrounding context (>= 2 CJK chars),
+ * rejecting quote-wrapped dictionary mentions (`“<word>”`) while allowing single-unit HSK 5-9 practice.
  */
 export function isGoodFillBlankWord(word: VocabWord): boolean {
   const exampleHanzi = word.example?.hanzi ?? '';
-  if (isGenericTemplateSentence(exampleHanzi, word.hanzi)) return false;
+  if (hasQuotedTarget(exampleHanzi, word.hanzi)) return false;
 
   const cloze = buildClozeSentence(exampleHanzi, word.hanzi);
   if (!cloze) return false;

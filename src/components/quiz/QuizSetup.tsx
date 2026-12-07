@@ -541,8 +541,9 @@ export default function QuizSetup({
               <div className="rounded-xl border border-[#D97706]/25 bg-[#FFFBF5] p-3.5 text-xs leading-relaxed text-[#57534E]">
                 <p className="font-bold text-[#B45309]">Chuẩn thi Viết HSK (连词成句)</p>
                 <p className="mt-1">
-                  Sử dụng bộ đề 60 câu sắp xếp ngữ pháp HSK 1–4 tuyển chọn (15 câu/cấp) với các
-                  mẫu câu trọng tâm như <span className="font-kai font-bold text-[#1C1917]">把, 被, 比, 的/地/得</span> và bổ ngữ.
+                  Sử dụng bộ đề 110 câu sắp xếp ngữ pháp HSK 1–9 tuyển chọn (HSK 1–4: 15 câu/cấp;
+                  HSK 5–9: 10 câu/cấp) với các mẫu câu trọng tâm như{' '}
+                  <span className="font-kai font-bold text-[#1C1917]">把, 被, 比, 的/地/得</span> và bổ ngữ.
                 </p>
               </div>
             )}

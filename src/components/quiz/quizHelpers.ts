@@ -9,6 +9,7 @@ import type {
 import { stripPinyinTones } from '../../utils/pinyin';
 import {
   buildClozeSentence,
+  isGenericTemplateSentence,
   isGoodFillBlankWord,
   pickFillBlankDistractors,
 } from './fillBlankLogic';
@@ -472,7 +473,22 @@ export function buildQuestions(
   allWords: readonly VocabWord[],
   config: QuizConfig
 ): QuizQuestion[] {
-  const selectedWords = shuffleArray(pool).slice(0, Math.min(config.questionCount, pool.length));
+  const selectedWords = (
+    config.mode === 'fill-blank'
+      ? [
+          ...shuffleArray(
+            pool.filter(
+              (w) => !isGenericTemplateSentence(w.example?.hanzi ?? '', w.hanzi)
+            )
+          ),
+          ...shuffleArray(
+            pool.filter((w) =>
+              isGenericTemplateSentence(w.example?.hanzi ?? '', w.hanzi)
+            )
+          ),
+        ]
+      : shuffleArray(pool)
+  ).slice(0, Math.min(config.questionCount, pool.length));
 
   // For mixed mode, distribute sub-modes evenly then shuffle the mode sequence
   const mixedModeSequence: SubQuestionMode[] = [];

@@ -66,9 +66,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 1,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善哀求。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn āi qiú.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ăn xin cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于哀求的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú āi qiú de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề ăn xin."
     }
   },
   {
@@ -145,14 +145,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-011",
     "hanzi": "爱不释手",
     "pinyin": "ài bù shì shǒu",
-    "meaningVi": "không thể đặt nó xuống",
-    "pos": "Động từ",
+    "meaningVi": "yêu thích đến mức không nỡ rời tay",
+    "pos": "Thành ngữ",
     "level": 7,
     "lesson": 1,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地爱不释手。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de ài bù shì shǒu.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không thể đặt nó xuống tốt hơn."
+      "hanzi": "爷爷收到那套精美的茶具后爱不释手，天天擦拭。",
+      "pinyin": "Yéye shōudào nà tào jīngměi de chájù hòu àibúshìshǒu, tiāntiān cāshì.",
+      "meaningVi": "Ông nội nhận được bộ ấm trà tinh xảo đó thì thích mê không nỡ rời tay, ngày nào cũng lau chùi."
     }
   },
   {
@@ -164,9 +164,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 1,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善爱理不理。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn ài lǐ bù lǐ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bỏ qua cho ổn thỏa."
+      "hanzi": "记者围绕爱理不理这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào ài lǐ bù lǐ zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bỏ qua."
     }
   },
   {
@@ -327,14 +327,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-024",
     "hanzi": "按理说",
     "pinyin": "àn lǐ shuō",
-    "meaningVi": "nói một cách logic",
-    "pos": "Động từ",
+    "meaningVi": "theo lý mà nói, đáng lẽ ra",
+    "pos": "Cụm từ",
     "level": 7,
     "lesson": 1,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何按理说。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé àn lǐ shuō.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách nói một cách logic."
+      "hanzi": "按理说，这批货物昨天下午就应该送到仓库了。",
+      "pinyin": "Ànlǐshuō, zhè pī huòwù zuótiān xiàwǔ jiù yīnggāi sòngdào cāngkù le.",
+      "meaningVi": "Theo lý mà nói, lô hàng này chiều hôm qua đáng lẽ phải được giao tới kho rồi."
     }
   },
   {
@@ -402,9 +402,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 2,
     "example": {
-      "hanzi": "经过认真思考，团队暗中推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì àn zhōng tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (bí mật)."
+      "hanzi": "在讨论相关案例时，大家提到了关于暗中的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú àn zhōng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề bí mật."
     }
   },
   {
@@ -663,14 +663,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-048",
     "hanzi": "罢免",
     "pinyin": "bà miǎn",
-    "meaningVi": "loại bỏ",
+    "meaningVi": "bãi miễn, cách chức",
     "pos": "Động từ",
     "level": 7,
     "lesson": 2,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地罢免。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bà miǎn.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách loại bỏ tốt hơn."
+      "hanzi": "董事会决定罢免那位失职高管的职务。",
+      "pinyin": "Dǒngshìhuì juédìng bàmiǎn nà wèi shīzhí gāoguǎn de zhíwù.",
+      "meaningVi": "Hội đồng quản trị quyết định bãi miễn chức vụ của vị lãnh đạo tắc trách đó."
     }
   },
   {
@@ -682,9 +682,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 2,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善罢休。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bà xiū.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên từ bỏ cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于罢休的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bà xiū de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề từ bỏ."
     }
   },
   {
@@ -775,14 +775,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-056",
     "hanzi": "摆放",
     "pinyin": "bǎi fàng",
-    "meaningVi": "địa điểm",
+    "meaningVi": "bày đặt, sắp xếp vị trí",
     "pos": "Động từ",
     "level": 7,
     "lesson": 3,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善摆放。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bǎi fàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên địa điểm cho ổn thỏa."
+      "hanzi": "客厅里的绿植和书架摆放得十分整齐美观。",
+      "pinyin": "Kètīng lǐ de lǜzhí hé shūjià bǎifàng de shífēn zhěngqí měiguān.",
+      "meaningVi": "Cây xanh và giá sách trong phòng khách được bài trí rất gọn gàng, đẹp mắt."
     }
   },
   {
@@ -845,14 +845,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-061",
     "hanzi": "拜年",
     "pinyin": "bài nián",
-    "meaningVi": "lời chúc mừng năm mới",
+    "meaningVi": "chúc Tết",
     "pos": "Động từ",
     "level": 7,
     "lesson": 3,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真拜年。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bài nián.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc lời chúc mừng năm mới."
+      "hanzi": "大年初一早上，晚辈们都会去给长辈拜年。",
+      "pinyin": "Dànián chūyī zǎoshang, wǎnbèimen dōu huì qù gěi zhǎngbèi bàinián.",
+      "meaningVi": "Sáng mùng một Tết, con cháu đều đi chúc Tết các bậc trưởng bối."
     }
   },
   {
@@ -878,9 +878,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 3,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善扳。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bān.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên kéo cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对扳的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bān de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống kéo."
     }
   },
   {
@@ -1060,9 +1060,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 4,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免半途而废。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn bàn tú ér fèi.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"bỏ cuộc giữa chừng\"."
+      "hanzi": "记者围绕半途而废这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bàn tú ér fèi zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bỏ cuộc giữa chừng."
     }
   },
   {
@@ -1130,9 +1130,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 4,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善伴随。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bàn suí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đồng hành cùng cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于伴随的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bàn suí de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đồng hành cùng."
     }
   },
   {
@@ -1284,9 +1284,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 4,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善包容。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bāo róng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên khoan dung cho ổn thỏa."
+      "hanzi": "记者围绕包容这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bāo róng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng khoan dung."
     }
   },
   {
@@ -1307,14 +1307,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-094",
     "hanzi": "煲",
     "pinyin": "bāo",
-    "meaningVi": "cái nồi",
+    "meaningVi": "ninh, hầm (canh, cháo)",
     "pos": "Động từ",
     "level": 7,
     "lesson": 4,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真煲。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bāo.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc cái nồi."
+      "hanzi": "妈妈用砂锅慢慢煲了一锅营养丰富的老鸭汤。",
+      "pinyin": "Māma yòng shāguō mànmàn bāole yì guō yíngyǎng fēngfù de lǎoyātāng.",
+      "meaningVi": "Mẹ dùng nồi đất hầm từ từ một nồi canh vịt giàu dinh dưỡng."
     }
   },
   {
@@ -1452,9 +1452,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 5,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善保佑。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bǎo yòu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ban phước cho ổn thỏa."
+      "hanzi": "记者围绕保佑这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bǎo yòu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng ban phước."
     }
   },
   {
@@ -1517,14 +1517,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-109",
     "hanzi": "报仇",
     "pinyin": "bào chóu",
-    "meaningVi": "trả thù",
+    "meaningVi": "trả thù, báo thù",
     "pos": "Động từ",
     "level": 7,
     "lesson": 5,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何报仇。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bào chóu.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách trả thù."
+      "hanzi": "小说中的主角苦练多年，终于实现了报仇的心愿。",
+      "pinyin": "Xiǎoshuō zhōng de zhǔjiǎo kǔliàn duōnián, zhōngyú shíxiànle bàochóu de xīnyuàn.",
+      "meaningVi": "Nhân vật chính trong tiểu thuyết khổ luyện nhiều năm, cuối cùng đã thực hiện được tâm nguyện báo thù."
     }
   },
   {
@@ -1550,23 +1550,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 5,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免报废。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn bào fèi.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"phế liệu\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对报废的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bào fèi de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống phế liệu."
     }
   },
   {
     "id": "hsk30-7-112",
     "hanzi": "报复",
     "pinyin": "bào fù",
-    "meaningVi": "trả thù",
+    "meaningVi": "trả thù, báo thù",
     "pos": "Động từ",
     "level": 7,
     "lesson": 5,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何报复。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bào fù.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách trả thù."
+      "hanzi": "遇到矛盾应当通过法律途径解决，切不可盲目报复。",
+      "pinyin": "Yùdào máodùn yīngdāng tōngguò fǎlǜ tújìng jiějué, qiè bùkě mángmù bàofù.",
+      "meaningVi": "Khi gặp mâu thuẫn nên giải quyết bằng con đường pháp luật, tuyệt đối không được mù quáng trả thù."
     }
   },
   {
@@ -1606,9 +1606,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 5,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免报销。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn bào xiāo.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"hoàn trả\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对报销的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bào xiāo de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống hoàn trả."
     }
   },
   {
@@ -1704,9 +1704,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 5,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善爆满。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bào mǎn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đầy đủ cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关爆满的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bào mǎn de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đầy đủ."
     }
   },
   {
@@ -1830,23 +1830,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真备课。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bèi kè.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc chuẩn bị bài học."
+      "hanzi": "大家在总结经验时仔细分析了如何应对备课的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bèi kè de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống chuẩn bị bài học."
     }
   },
   {
     "id": "hsk30-7-132",
     "hanzi": "备受",
     "pinyin": "bèi shòu",
-    "meaningVi": "nhiều",
+    "meaningVi": "được đón nhận nồng nhiệt, chịu đựng rất nhiều",
     "pos": "Động từ",
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止备受的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ bèi shòu de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"nhiều\" xảy ra."
+      "hanzi": "这部反映现实生活的纪录片自上映以来备受关注。",
+      "pinyin": "Zhè bù fǎnyìng xiànshí shēnghuó de jìlùpiàn zì shàngyìng yǐlái bèishòu guānzhù.",
+      "meaningVi": "Bộ phim tài liệu phản ánh đời sống thực tế này luôn được quan tâm sâu sắc kể từ khi công chiếu."
     }
   },
   {
@@ -1858,9 +1858,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善备用。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bèi yòng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên dự phòng cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于备用的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bèi yòng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề dự phòng."
     }
   },
   {
@@ -1914,37 +1914,37 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免被捕。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn bèi bǔ.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"bị bắt\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于被捕的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bèi bǔ de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề bị bắt."
     }
   },
   {
     "id": "hsk30-7-138",
     "hanzi": "奔",
     "pinyin": "bēn",
-    "meaningVi": "chạy",
+    "meaningVi": "chạy nhanh, lao tới",
     "pos": "Động từ",
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何奔。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bēn.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách chạy."
+      "hanzi": "专题报道深入介绍了有关奔的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bēn de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc chạy nhanh, lao tới."
     }
   },
   {
     "id": "hsk30-7-139",
     "hanzi": "奔波",
     "pinyin": "bēn bō",
-    "meaningVi": "chạy xung quanh",
+    "meaningVi": "bôn ba, chạy đôn chạy đáo",
     "pos": "Động từ",
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真奔波。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bēn bō.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc chạy xung quanh."
+      "hanzi": "大家在总结经验时仔细分析了如何应对奔波的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bēn bō de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống bôn ba, chạy đôn chạy đáo."
     }
   },
   {
@@ -1956,9 +1956,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 6,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善奔赴。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bēn fù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên vội vàng đến cho ổn thỏa."
+      "hanzi": "记者围绕奔赴这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bēn fù zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng vội vàng đến."
     }
   },
   {
@@ -2110,9 +2110,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 7,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善绷。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bēng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên căng ra cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对绷的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bēng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống căng ra."
     }
   },
   {
@@ -2147,14 +2147,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-154",
     "hanzi": "逼近",
     "pinyin": "bī jìn",
-    "meaningVi": "đang đến gần",
+    "meaningVi": "áp sát, tiến gần đến",
     "pos": "Động từ",
     "level": 7,
     "lesson": 7,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止逼近的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ bī jìn de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"đang đến gần\" xảy ra."
+      "hanzi": "冷空气正在迅速逼近北方地区，气温将明显下降。",
+      "pinyin": "Lěng kōngqì zhèngzài xùnsù bījìn běifāng dìqū, qìwēn jiāng míngxiǎn xiàjiàng.",
+      "meaningVi": "Không khí lạnh đang áp sát nhanh khu vực phía Bắc, nhiệt độ sẽ giảm rõ rệt."
     }
   },
   {
@@ -2217,14 +2217,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-159",
     "hanzi": "比不上",
     "pinyin": "bǐ bù shàng",
-    "meaningVi": "không tốt bằng",
+    "meaningVi": "không sánh bằng, kém hơn",
     "pos": "Động từ",
     "level": 7,
     "lesson": 7,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善比不上。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bǐ bù shàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên không tốt bằng cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对比不上的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bǐ bù shàng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống không sánh bằng, kém hơn."
     }
   },
   {
@@ -2245,14 +2245,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-161",
     "hanzi": "比试",
     "pinyin": "bǐ shì",
-    "meaningVi": "cuộc thi",
+    "meaningVi": "so tài, thi đấu, thử sức",
     "pos": "Động từ",
     "level": 7,
     "lesson": 7,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地比试。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bǐ shì.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách cuộc thi tốt hơn."
+      "hanzi": "这两位年轻选手决定在决赛舞台上一较高下，好好比试一番。",
+      "pinyin": "Zhè liǎng wèi niánqīng xuǎnshǒu juédìng zài juésài wǔtái shàng yí jiào gāoxià, hǎohǎo bǐshì yìfān.",
+      "meaningVi": "Hai vận động viên trẻ quyết định tranh tài cao thấp trên sân khấu chung kết."
     }
   },
   {
@@ -2273,14 +2273,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-163",
     "hanzi": "鄙视",
     "pinyin": "bǐ shì",
-    "meaningVi": "coi thường",
+    "meaningVi": "coi thường, khinh miệt",
     "pos": "Động từ",
     "level": 7,
     "lesson": 7,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何鄙视。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bǐ shì.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách coi thường."
+      "hanzi": "我们应当尊重每一种正当职业，绝不能鄙视劳动者。",
+      "pinyin": "Wǒmen yīngdāng zūnzhòng měi yì zhǒng zhèngdàng zhíyè, jué bùnéng bǐshì láodòngzhě.",
+      "meaningVi": "Chúng ta cần tôn trọng mọi nghề nghiệp chân chính, tuyệt đối không được coi thường người lao động."
     }
   },
   {
@@ -2474,9 +2474,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 8,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善编排。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn biān pái.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sắp xếp cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于编排的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú biān pái de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề sắp xếp."
     }
   },
   {
@@ -2516,9 +2516,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 8,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善鞭策。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn biān cè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thúc đẩy cho ổn thỏa."
+      "hanzi": "记者围绕鞭策这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào biān cè zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng thúc đẩy."
     }
   },
   {
@@ -2698,9 +2698,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 8,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真辨别。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn biàn bié.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc phân biệt."
+      "hanzi": "在讨论相关案例时，大家提到了关于辨别的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú biàn bié de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phân biệt."
     }
   },
   {
@@ -2777,14 +2777,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-199",
     "hanzi": "标",
     "pinyin": "biāo",
-    "meaningVi": "đánh dấu",
+    "meaningVi": "đánh dấu, ghi giá/ký hiệu",
     "pos": "Động từ",
     "level": 7,
     "lesson": 8,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善标。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn biāo.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đánh dấu cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对标的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì biāo de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống đánh dấu, ghi giá/ký hiệu."
     }
   },
   {
@@ -2833,14 +2833,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-203",
     "hanzi": "标示",
     "pinyin": "biāo shì",
-    "meaningVi": "đánh dấu",
+    "meaningVi": "biểu thị, ghi rõ, đánh dấu",
     "pos": "Động từ",
     "level": 7,
     "lesson": 9,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善标示。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn biāo shì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đánh dấu cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对标示的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì biāo shì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống biểu thị, ghi rõ, đánh dấu."
     }
   },
   {
@@ -2889,14 +2889,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-207",
     "hanzi": "表白",
     "pinyin": "biǎo bái",
-    "meaningVi": "lời thú tội",
+    "meaningVi": "tỏ tình, bày tỏ tâm tình, giãi bày",
     "pos": "Động từ",
     "level": 7,
     "lesson": 9,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善表白。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn biǎo bái.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lời thú tội cho ổn thỏa."
+      "hanzi": "他终于鼓起勇气向心仪已久的女孩表白了。",
+      "pinyin": "Tā zhōngyú gǔqǐ yǒngqì xiàng xīnyí yǐjiǔ de nǚhái biǎobáile.",
+      "meaningVi": "Cuối cùng anh ấy cũng lấy hết can đảm tỏ tình với cô gái mình thầm mến bấy lâu."
     }
   },
   {
@@ -2936,9 +2936,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 9,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善表述。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn biǎo shù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thể hiện cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关表述的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān biǎo shù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc thể hiện."
     }
   },
   {
@@ -3183,14 +3183,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-228",
     "hanzi": "并非",
     "pinyin": "bìng fēi",
-    "meaningVi": "không",
-    "pos": "Động từ",
+    "meaningVi": "hoàn toàn không phải",
+    "pos": "Phó từ",
     "level": 7,
     "lesson": 10,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地并非。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bìng fēi.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không tốt hơn."
+      "hanzi": "记者围绕并非这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bìng fēi zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng hoàn toàn không phải."
     }
   },
   {
@@ -3202,9 +3202,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 10,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善并购。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bìng gòu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sáp nhập và mua lại cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于并购的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bìng gòu de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề sáp nhập và mua lại."
     }
   },
   {
@@ -3300,9 +3300,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 10,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善拨通。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bō tōng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên quay số cho ổn thỏa."
+      "hanzi": "记者围绕拨通这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bō tōng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng quay số."
     }
   },
   {
@@ -3449,14 +3449,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-247",
     "hanzi": "驳回",
     "pinyin": "bó huí",
-    "meaningVi": "loại bỏ",
+    "meaningVi": "bác bỏ, từ chối",
     "pos": "Động từ",
     "level": 7,
     "lesson": 10,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善驳回。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bó huí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên loại bỏ cho ổn thỏa."
+      "hanzi": "法院经审理后依法驳回了原告的不合理诉讼请求。",
+      "pinyin": "Fǎyuàn jīng shěnlǐ hòu yīfǎ bóhuíle yuángào de bù hélǐ sùsòng qǐngqiú.",
+      "meaningVi": "Sau khi xét xử, tòa án đã bác bỏ yêu cầu khởi kiện thiếu căn cứ của nguyên đơn."
     }
   },
   {
@@ -3496,9 +3496,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 10,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善补给。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bǔ jǐ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nguồn cung cấp cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关补给的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bǔ jǐ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc nguồn cung cấp."
     }
   },
   {
@@ -3566,37 +3566,37 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何不辞而别。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bù cí ér bié.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách ra đi không lời từ biệt."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不辞而别的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù cí ér bié de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống ra đi không lời từ biệt."
     }
   },
   {
     "id": "hsk30-7-256",
     "hanzi": "不得而知",
     "pinyin": "bù dé ér zhī",
-    "meaningVi": "không rõ",
+    "meaningVi": "không tài nào biết được",
     "pos": "Động từ",
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真不得而知。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bù dé ér zhī.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc không rõ."
+      "hanzi": "记者围绕不得而知这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bù dé ér zhī zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng không tài nào biết được."
     }
   },
   {
     "id": "hsk30-7-257",
     "hanzi": "不得已",
     "pinyin": "bù dé yǐ",
-    "meaningVi": "như một phương sách cuối cùng",
+    "meaningVi": "bất đắc dĩ, chẳng đặng đừng",
     "pos": "Tính từ",
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "经过全面评估，大家认为这项举措十分不得已。",
-      "pinyin": "Jīngguò quánmiàn pínggū, dàjiā rènwéi zhè xiàng jǔcuò shífēn bù dé yǐ.",
-      "meaningVi": "Sau khi đánh giá toàn diện, mọi người cho rằng biện pháp này hết sức như một phương sách cuối cùng."
+      "hanzi": "由于天气恶劣，航班被迫取消，这也是不得已的决定。",
+      "pinyin": "Yóuyú tiānqì èliè, hángbān bèipò qǔxiāo, zhè yě shì bùdéyǐ de juédìng.",
+      "meaningVi": "Do thời tiết xấu nên chuyến bay buộc phải hủy, đây cũng là quyết định bất đắc dĩ."
     }
   },
   {
@@ -3631,14 +3631,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-260",
     "hanzi": "不服",
     "pinyin": "bù fú",
-    "meaningVi": "không hài lòng",
+    "meaningVi": "không phục, không chịu thua",
     "pos": "Động từ",
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地不服。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bù fú.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không hài lòng tốt hơn."
+      "hanzi": "记者围绕不服这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bù fú zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng không phục, không chịu thua."
     }
   },
   {
@@ -3729,14 +3729,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-267",
     "hanzi": "不堪",
     "pinyin": "bù kān",
-    "meaningVi": "không thể chịu nổi",
+    "meaningVi": "không chịu nổi, quá tệ/quá mức",
     "pos": "Động từ",
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真不堪。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bù kān.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc không thể chịu nổi."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不堪的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù kān de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống không chịu nổi, quá tệ/quá mức."
     }
   },
   {
@@ -3744,13 +3744,13 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "hanzi": "不可避免",
     "pinyin": "bù kě bì miǎn",
     "meaningVi": "không thể tránh khỏi",
-    "pos": "Động từ",
+    "pos": "Tính từ",
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地不可避免。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bù kě bì miǎn.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không thể tránh khỏi tốt hơn."
+      "hanzi": "记者围绕不可避免这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bù kě bì miǎn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng không thể tránh khỏi."
     }
   },
   {
@@ -3790,9 +3790,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地不了了之。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bù liǎo liǎo zhī.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách bỏ lửng cho qua, không giải quyết dứt điểm tốt hơn."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不了了之的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù liǎo liǎo zhī de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống bỏ lửng cho qua, không giải quyết dứt điểm."
     }
   },
   {
@@ -3804,9 +3804,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善不理。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bù lǐ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bỏ qua cho ổn thỏa."
+      "hanzi": "记者围绕不理这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bù lǐ zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bỏ qua."
     }
   },
   {
@@ -3818,9 +3818,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何不利于。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bù lìyú.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách không có lợi cho."
+      "hanzi": "在讨论相关案例时，大家提到了关于不利于的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bù lìyú de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề không có lợi cho."
     }
   },
   {
@@ -3832,9 +3832,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 11,
     "example": {
-      "hanzi": "经过认真思考，团队不难推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì bù nán tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (không khó)."
+      "hanzi": "专题报道深入介绍了有关不难的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bù nán de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc không khó."
     }
   },
   {
@@ -3869,14 +3869,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-277",
     "hanzi": "不容",
     "pinyin": "bù róng",
-    "meaningVi": "không được dung thứ",
+    "meaningVi": "không cho phép, không dung thứ",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何不容。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bù róng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách không được dung thứ."
+      "hanzi": "在讨论相关案例时，大家提到了关于不容的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bù róng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề không cho phép, không dung thứ."
     }
   },
   {
@@ -3925,14 +3925,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-281",
     "hanzi": "不算",
     "pinyin": "bù suàn",
-    "meaningVi": "không tính",
+    "meaningVi": "không tính là, chưa kể",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真不算。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bù suàn.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc không tính."
+      "hanzi": "在讨论相关案例时，大家提到了关于不算的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bù suàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề không tính là, chưa kể."
     }
   },
   {
@@ -3953,14 +3953,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-283",
     "hanzi": "不为人知",
     "pinyin": "bù wéi rén zhī",
-    "meaningVi": "không rõ",
+    "meaningVi": "ít người biết đến, không ai hay biết",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善不为人知。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bù wéi rén zhī.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên không rõ cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不为人知的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù wéi rén zhī de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống ít người biết đến, không ai hay biết."
     }
   },
   {
@@ -3981,14 +3981,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-285",
     "hanzi": "不相上下",
     "pinyin": "bù xiāng shàng xià",
-    "meaningVi": "về giống nhau",
+    "meaningVi": "ngang tài ngang sức, bất phân thắng bại",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真不相上下。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bù xiāng shàng xià.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc về giống nhau."
+      "hanzi": "两位选手在本次钢琴比赛中的表现可谓不相上下。",
+      "pinyin": "Liǎng wèi xuǎnshǒu zài běncì gāngqín bǐsài zhōng de biǎoxiàn kěwèi bùxiāngshàngxià.",
+      "meaningVi": "Màn trình diễn của hai thí sinh trong cuộc thi piano lần này có thể nói là ngang tài ngang sức."
     }
   },
   {
@@ -4014,9 +4014,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善不屑。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bù xiè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên khinh thường cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不屑的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù xiè de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống khinh thường."
     }
   },
   {
@@ -4037,14 +4037,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-289",
     "hanzi": "不亚于",
     "pinyin": "bù yà yú",
-    "meaningVi": "không ít hơn",
+    "meaningVi": "không hề thua kém",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真不亚于。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bù yà yú.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc không ít hơn."
+      "hanzi": "在讨论相关案例时，大家提到了关于不亚于的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bù yà yú de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề không hề thua kém."
     }
   },
   {
@@ -4056,23 +4056,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善不已。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bù yǐ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên vô tận cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关不已的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bù yǐ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc vô tận."
     }
   },
   {
     "id": "hsk30-7-291",
     "hanzi": "不以为然",
     "pinyin": "bù yǐ wéi rán",
-    "meaningVi": "không chấp thuận",
-    "pos": "Động từ",
+    "meaningVi": "không đồng tình, cho là không đúng",
+    "pos": "Thành ngữ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何不以为然。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bù yǐ wéi rán.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách không chấp thuận."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不以为然的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù yǐ wéi rán de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống không đồng tình, cho là không đúng."
     }
   },
   {
@@ -4084,9 +4084,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真不亦乐乎。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn bù yì lè hū.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc rất hạnh phúc."
+      "hanzi": "记者围绕不亦乐乎这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bù yì lè hū zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng rất hạnh phúc."
     }
   },
   {
@@ -4107,28 +4107,28 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-294",
     "hanzi": "不宜",
     "pinyin": "bù yí",
-    "meaningVi": "không phù hợp",
+    "meaningVi": "không thích hợp, không nên",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善不宜。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bù yí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên không phù hợp cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关不宜的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bù yí de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc không thích hợp, không nên."
     }
   },
   {
     "id": "hsk30-7-295",
     "hanzi": "不用说",
     "pinyin": "bù yòng shuō",
-    "meaningVi": "không cần phải nói",
+    "meaningVi": "khỏi phải nói, tất nhiên rồi",
     "pos": "Động từ",
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何不用说。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bù yòng shuō.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách không cần phải nói."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不用说的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù yòng shuō de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống khỏi phải nói, tất nhiên rồi."
     }
   },
   {
@@ -4140,9 +4140,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "经过认真思考，团队不由得推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì bù yóu de tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (không thể không)."
+      "hanzi": "记者围绕不由得这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào bù yóu de zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng không thể không."
     }
   },
   {
@@ -4168,9 +4168,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 12,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善不予。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bùyǔ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên từ chối cấp cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关不予的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bùyǔ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc từ chối cấp."
     }
   },
   {
@@ -4210,37 +4210,37 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地不知。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bù zhī.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không biết tốt hơn."
+      "hanzi": "在讨论相关案例时，大家提到了关于不知的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú bù zhī de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề không biết."
     }
   },
   {
     "id": "hsk30-7-302",
     "hanzi": "不知不觉",
     "pinyin": "bù zhī bù jué",
-    "meaningVi": "một cách vô thức",
+    "meaningVi": "một cách vô thức, bất giác, chẳng hay biết",
     "pos": "Thành ngữ",
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "专注看书的时候，两个小时不知不觉就过去了。",
-      "pinyin": "Zhuānzhù kànshū de shíhou, liǎng gè xiǎoshí bù zhī bù jué jiù guòqù le.",
-      "meaningVi": "Lúc tập trung đọc sách, hai tiếng đồng hồ thoáng chốc đã trôi qua."
+      "hanzi": "聊得太投入了，不知不觉就已经到了深夜十一点。",
+      "pinyin": "Liáo de tài tóurùle, bùzhībùjué jiù yǐjīng dàole shēnyè shíyī diǎn.",
+      "meaningVi": "Mải trò chuyện quá, chẳng hay chẳng biết mà đã 11 giờ đêm rồi."
     }
   },
   {
     "id": "hsk30-7-303",
     "hanzi": "不准",
     "pinyin": "bù zhǔn",
-    "meaningVi": "không được phép",
+    "meaningVi": "không được phép, cấm",
     "pos": "Động từ",
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何不准。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé bù zhǔn.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách không được phép."
+      "hanzi": "大家在总结经验时仔细分析了如何应对不准的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì bù zhǔn de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống không được phép, cấm."
     }
   },
   {
@@ -4280,9 +4280,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善步入。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn bù rù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bước vào cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关步入的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān bù rù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bước vào."
     }
   },
   {
@@ -4336,9 +4336,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何猜谜。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé cāi mí.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách đoán câu đố."
+      "hanzi": "专题报道深入介绍了有关猜谜的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān cāi mí de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đoán câu đố."
     }
   },
   {
@@ -4350,9 +4350,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真猜想。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn cāi xiǎng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đoán."
+      "hanzi": "大家在总结经验时仔细分析了如何应对猜想的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì cāi xiǎng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống đoán."
     }
   },
   {
@@ -4476,9 +4476,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 13,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善裁决。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cái jué.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phán quyết, tài quyết cho ổn thỏa."
+      "hanzi": "记者围绕裁决这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào cái jué zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng phán quyết, tài quyết."
     }
   },
   {
@@ -4588,9 +4588,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 14,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善参见。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cān jiàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên xem cho ổn thỏa."
+      "hanzi": "记者围绕参见这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào cān jiàn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng xem."
     }
   },
   {
@@ -4630,9 +4630,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 14,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善参照。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cān zhào.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tài liệu tham khảo cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对参照的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì cān zhào de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống tài liệu tham khảo."
     }
   },
   {
@@ -4681,14 +4681,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-335",
     "hanzi": "残缺",
     "pinyin": "cán quē",
-    "meaningVi": "không đầy đủ",
-    "pos": "Động từ",
+    "meaningVi": "sứt mẻ, khiếm khuyết, không trọn vẹn",
+    "pos": "Tính từ",
     "level": 7,
     "lesson": 14,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善残缺。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cán quē.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên không đầy đủ cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对残缺的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì cán quē de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sứt mẻ, khiếm khuyết, không trọn vẹn."
     }
   },
   {
@@ -4784,9 +4784,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 14,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善掺。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chān.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thuốc ngủ cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关掺的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chān de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc thuốc ngủ."
     }
   },
   {
@@ -4840,9 +4840,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 14,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善藏匿。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cáng nì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên trốn cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关藏匿的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān cáng nì de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc trốn."
     }
   },
   {
@@ -4868,9 +4868,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 14,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真藏身。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn cáng shēn.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc trốn."
+      "hanzi": "记者围绕藏身这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào cáng shēn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng trốn."
     }
   },
   {
@@ -4989,14 +4989,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-357",
     "hanzi": "测算",
     "pinyin": "cè suàn",
-    "meaningVi": "tính toán",
+    "meaningVi": "đo đạc và tính toán",
     "pos": "Động từ",
     "level": 7,
     "lesson": 15,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善测算。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cè suàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tính toán cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于测算的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú cè suàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đo đạc và tính toán."
     }
   },
   {
@@ -5036,9 +5036,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 15,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善蹭。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cèng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chà xát cho ổn thỏa."
+      "hanzi": "记者围绕蹭这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào cèng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng chà xát."
     }
   },
   {
@@ -5092,9 +5092,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 15,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善查处。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chá chǔ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên điều tra cho ổn thỏa."
+      "hanzi": "记者围绕查处这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chá chǔ zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng điều tra."
     }
   },
   {
@@ -5344,9 +5344,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 16,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善铲。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chǎn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên xẻng cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关铲的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chǎn de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc xẻng."
     }
   },
   {
@@ -5554,9 +5554,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 16,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善敞开。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chǎng kāi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên mở cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于敞开的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chǎng kāi de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề mở."
     }
   },
   {
@@ -5610,9 +5610,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 17,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善超车。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chāo chē.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên vượt qua cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于超车的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chāo chē de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề vượt qua."
     }
   },
   {
@@ -5666,9 +5666,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 17,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善朝气蓬勃。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn zhāo qì péng bó.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sống động cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于朝气蓬勃的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú zhāo qì péng bó de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề sống động."
     }
   },
   {
@@ -5722,9 +5722,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 17,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善嘲弄。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cháo nòng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chế nhạo cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于嘲弄的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú cháo nòng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề chế nhạo."
     }
   },
   {
@@ -5918,9 +5918,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 17,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善撤。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên rút tiền cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对撤的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chè de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống rút tiền."
     }
   },
   {
@@ -5969,14 +5969,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-427",
     "hanzi": "沉浸",
     "pinyin": "chén jìn",
-    "meaningVi": "đắm chìm",
+    "meaningVi": "đắm chìm, say sưa",
     "pos": "Động từ",
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免沉浸。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn chén jìn.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"đắm chìm\"."
+      "hanzi": "观众们完全沉浸在优美动听的交响乐旋律之中。",
+      "pinyin": "Guānzhòngmen wánquán chénjìn zài yōuměi dòngtīng de jiāoxiǎngyuè xuánlǜ zhīzhōng.",
+      "meaningVi": "Khán giả hoàn toàn đắm chìm trong giai điệu giao hưởng du dương."
     }
   },
   {
@@ -6002,23 +6002,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免沉迷。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn chén mí.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"nghiện\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于沉迷的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chén mí de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề nghiện."
     }
   },
   {
     "id": "hsk30-7-430",
     "hanzi": "沉思",
     "pinyin": "chén sī",
-    "meaningVi": "trầm tư, suy ngẫm",
+    "meaningVi": "trầm tư, suy ngẫm sâu sắc",
     "pos": "Động từ",
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免沉思。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn chén sī.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"trầm tư, suy ngẫm\"."
+      "hanzi": "他独自坐在窗前沉思了很久，试图理清思路。",
+      "pinyin": "Tā dúzì zuò zài chuāngqián chénsīle hěnjiǔ, shìtú lǐqīng sīlù.",
+      "meaningVi": "Anh ấy ngồi một mình bên cửa sổ trầm tư hồi lâu để sắp xếp lại suy nghĩ."
     }
   },
   {
@@ -6072,9 +6072,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善陈列。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chén liè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên trưng bày cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关陈列的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chén liè de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc trưng bày."
     }
   },
   {
@@ -6170,23 +6170,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善称呼。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chēng hu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tiêu đề cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于称呼的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chēng hu de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề tiêu đề."
     }
   },
   {
     "id": "hsk30-7-442",
     "hanzi": "称作",
     "pinyin": "chēng zuò",
-    "meaningVi": "được gọi là",
+    "meaningVi": "được gọi là, được mệnh danh là",
     "pos": "Động từ",
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何称作。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chēng zuò.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách được gọi là."
+      "hanzi": "这座风景如画的城市素来被称作“水乡明珠”。",
+      "pinyin": "Zhè zuò fēngjǐng rúhuà de chéngshì sùlái bèi chēngzuò shuǐxiāng míngzhū.",
+      "meaningVi": "Thành phố nên thơ này xưa nay vẫn được mệnh danh là viên ngọc miền sông nước."
     }
   },
   {
@@ -6221,14 +6221,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-445",
     "hanzi": "成年",
     "pinyin": "chéng nián",
-    "meaningVi": "người lớn",
+    "meaningVi": "trưởng thành, thành niên",
     "pos": "Động từ",
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善成年。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chéng nián.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên người lớn cho ổn thỏa."
+      "hanzi": "成年之后，我们就要学会为自己的人生选择负责。",
+      "pinyin": "Chéngnián zhīhòu, wǒmen jiù yào xuéhuì wèi zìjǐ de rénshēng xuǎnzé fùzé.",
+      "meaningVi": "Sau khi trưởng thành, chúng ta phải học cách chịu trách nhiệm cho lựa chọn cuộc đời mình."
     }
   },
   {
@@ -6277,14 +6277,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-449",
     "hanzi": "成问题",
     "pinyin": "chéng wèn tí",
-    "meaningVi": "một vấn đề",
+    "meaningVi": "trở thành vấn đề, gặp rắc rối",
     "pos": "Động từ",
     "level": 7,
     "lesson": 18,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善成问题。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chéng wèn tí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên một vấn đề cho ổn thỏa."
+      "hanzi": "只要大家齐心协力，这点小困难根本不成问题。",
+      "pinyin": "Zhǐyào dàjiā qíxīnxiélì, zhè diǎn xiǎo kùnnan gēnběn bù chéng wèntí.",
+      "meaningVi": "Chỉ cần mọi người đồng lòng, chút khó khăn nhỏ này hoàn toàn không thành vấn đề."
     }
   },
   {
@@ -6324,9 +6324,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 19,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善承包。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chéng bāo.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên hợp đồng cho ổn thỏa."
+      "hanzi": "记者围绕承包这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chéng bāo zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng hợp đồng."
     }
   },
   {
@@ -6366,9 +6366,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 19,
     "example": {
-      "hanzi": "他诚心诚意地向大家道歉，希望得到原谅。",
-      "pinyin": "Tā chéng xīn chéng yì de xiàng dàjiā dàoqiàn, xīwàng dédào yuánliàng.",
-      "meaningVi": "Anh ấy thành tâm thành ý xin lỗi mọi người, mong nhận được sự tha thứ."
+      "hanzi": "大家在总结经验时仔细分析了如何应对诚心诚意的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chéng xīn chéng yì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống chân thành."
     }
   },
   {
@@ -6431,28 +6431,28 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-460",
     "hanzi": "惩处",
     "pinyin": "chéng chǔ",
-    "meaningVi": "trừng phạt",
+    "meaningVi": "trừng phạt, xử phạt nghiêm",
     "pos": "Động từ",
     "level": 7,
     "lesson": 19,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何惩处。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chéng chǔ.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách trừng phạt."
+      "hanzi": "法律严厉惩处一切侵害消费者权益的违法行为。",
+      "pinyin": "Fǎlǜ yánlì chéngchǔ yíqiè qīnhài xiāofèizhě quányì de wéifǎ xíngwéi.",
+      "meaningVi": "Pháp luật trừng phạt nghiêm khắc mọi hành vi xâm phạm quyền lợi người tiêu dùng."
     }
   },
   {
     "id": "hsk30-7-461",
     "hanzi": "惩罚",
     "pinyin": "chéng fá",
-    "meaningVi": "hình phạt",
+    "meaningVi": "trừng phạt, kỷ luật",
     "pos": "Động từ",
     "level": 7,
     "lesson": 19,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免惩罚。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn chéng fá.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"hình phạt\"."
+      "hanzi": "对于屡教不改的违规行为，必须予以严肃惩罚。",
+      "pinyin": "Duìyú lǚjiàobùgǎi de wéiguī xíngwéi, bìxū yǔyǐ yánsù chéngfá.",
+      "meaningVi": "Đối với hành vi vi phạm tái diễn nhiều lần, nhất thiết phải xử phạt nghiêm minh."
     }
   },
   {
@@ -6604,9 +6604,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 19,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真痴迷。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn chī mí.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc bị ám ảnh."
+      "hanzi": "记者围绕痴迷这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chī mí zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bị ám ảnh."
     }
   },
   {
@@ -6646,9 +6646,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 19,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何驰名。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chí míng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách nổi tiếng."
+      "hanzi": "大家在总结经验时仔细分析了如何应对驰名的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chí míng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống nổi tiếng."
     }
   },
   {
@@ -6730,9 +6730,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 20,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善持之以恒。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chí zhī yǐ héng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên kiên trì cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于持之以恒的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chí zhī yǐ héng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề kiên trì."
     }
   },
   {
@@ -6809,14 +6809,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-487",
     "hanzi": "充",
     "pinyin": "chōng",
-    "meaningVi": "tính phí",
+    "meaningVi": "làm đầy, nạp (tiền/điện), đảm nhiệm",
     "pos": "Động từ",
     "level": 7,
     "lesson": 20,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真充。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn chōng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc tính phí."
+      "hanzi": "出门前先给手机充好电，免得中途联系不上。",
+      "pinyin": "Chūmén qián xiān gěi shǒujī chōng hǎo diàn, miǎnde zhōngtú liánxì búshàng.",
+      "meaningVi": "Trước khi ra ngoài hãy sạc đầy pin điện thoại kẻo giữa đường mất liên lạc."
     }
   },
   {
@@ -6884,9 +6884,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 20,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善冲浪。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chōng làng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lướt sóng cho ổn thỏa."
+      "hanzi": "记者围绕冲浪这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chōng làng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng lướt sóng."
     }
   },
   {
@@ -6935,14 +6935,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-496",
     "hanzi": "崇尚",
     "pinyin": "chóng shàng",
-    "meaningVi": "người biện hộ",
+    "meaningVi": "tôn sùng, đề cao, chuộng",
     "pos": "Động từ",
     "level": 7,
     "lesson": 20,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善崇尚。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chóng shàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên người biện hộ cho ổn thỏa."
+      "hanzi": "这里的人们向来崇尚简朴自然的生活方式。",
+      "pinyin": "Zhèlǐ de rénmen xiànglái chóngshàng jiǎnpǔ zìrán de shēnghuó fāngshì.",
+      "meaningVi": "Người dân nơi đây xưa nay luôn đề cao lối sống giản dị và gần gũi với thiên nhiên."
     }
   },
   {
@@ -7108,23 +7108,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 21,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善筹。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chóu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nâng cao cho ổn thỏa."
+      "hanzi": "记者围绕筹这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chóu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng nâng cao."
     }
   },
   {
     "id": "hsk30-7-509",
     "hanzi": "筹办",
     "pinyin": "chóu bàn",
-    "meaningVi": "tổ chức",
+    "meaningVi": "trù bị, chuẩn bị tổ chức",
     "pos": "Động từ",
     "level": 7,
     "lesson": 21,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何筹办。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chóu bàn.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách tổ chức."
+      "hanzi": "组委会花了半年时间精心筹办这场学术论坛。",
+      "pinyin": "Zǔwěihuì huāle bànnián shíjiān jīngxīn chóubàn zhè chǎng xuéshù lùntán.",
+      "meaningVi": "Ban tổ chức đã dành nửa năm để chuẩn bị chu đáo cho diễn đàn học thuật lần này."
     }
   },
   {
@@ -7150,23 +7150,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 21,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善筹措。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chóu cuò.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nâng cao cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对筹措的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chóu cuò de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống nâng cao."
     }
   },
   {
     "id": "hsk30-7-512",
     "hanzi": "筹划",
     "pinyin": "chóu huà",
-    "meaningVi": "lập kế hoạch",
+    "meaningVi": "trù tính, hoạch định, lên kế hoạch",
     "pos": "Động từ",
     "level": 7,
     "lesson": 21,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止筹划的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ chóu huà de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"lập kế hoạch\" xảy ra."
+      "hanzi": "团队正在抓紧筹划下半年的新产品推广方案。",
+      "pinyin": "Tuánduì zhèngzài zhuājǐn chóuhuà xiàbànnián de xīn chǎnpǐn tuīguǎng fāngàn.",
+      "meaningVi": "Nhóm đang gấp rút hoạch định phương án quảng bá sản phẩm mới cho nửa cuối năm."
     }
   },
   {
@@ -7304,9 +7304,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 21,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善出道。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chū dào.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ra mắt cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关出道的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chū dào de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc ra mắt."
     }
   },
   {
@@ -7360,9 +7360,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善出局。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chū jú.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ra ngoài cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关出局的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chū jú de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc ra ngoài."
     }
   },
   {
@@ -7458,9 +7458,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善出任。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chū rèn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nhậm chức cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于出任的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chū rèn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề nhậm chức."
     }
   },
   {
@@ -7514,23 +7514,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善出手。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chū shǒu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ra tay, hành động; hào phóng cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于出手的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chū shǒu de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề ra tay, hành động."
     }
   },
   {
     "id": "hsk30-7-538",
     "hanzi": "出头",
     "pinyin": "chū tóu",
-    "meaningVi": "nổi bật",
+    "meaningVi": "ló mặt ra, đứng ra gánh vác; ngóc đầu lên",
     "pos": "Động từ",
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何出头。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chū tóu.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách nổi bật."
+      "hanzi": "专题报道深入介绍了有关出头的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chū tóu de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc ló mặt ra, đứng ra gánh vác."
     }
   },
   {
@@ -7570,9 +7570,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止出血的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ chū xuè de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"chảy máu\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于出血的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chū xuè de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề chảy máu."
     }
   },
   {
@@ -7598,9 +7598,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止出洋相的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ chū yáng xiàng de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"lộ vẻ lố bịch, làm trò cười\" xảy ra."
+      "hanzi": "大家在总结经验时仔细分析了如何应对出洋相的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chū yáng xiàng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống lộ vẻ lố bịch, làm trò cười."
     }
   },
   {
@@ -7612,9 +7612,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善出游。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chū yóu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên du lịch cho ổn thỏa."
+      "hanzi": "记者围绕出游这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chū yóu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng du lịch."
     }
   },
   {
@@ -7682,9 +7682,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 22,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何出走。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chū zǒu.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách chạy trốn."
+      "hanzi": "在讨论相关案例时，大家提到了关于出走的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chū zǒu de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề chạy trốn."
     }
   },
   {
@@ -7733,14 +7733,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-553",
     "hanzi": "除去",
     "pinyin": "chú qù",
-    "meaningVi": "loại bỏ",
+    "meaningVi": "loại bỏ, trừ khử",
     "pos": "Động từ",
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真除去。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn chú qù.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc loại bỏ."
+      "hanzi": "在讨论相关案例时，大家提到了关于除去的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chú qù de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề loại bỏ, trừ khử."
     }
   },
   {
@@ -7766,9 +7766,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善储备。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chǔ bèi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên dự trữ cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对储备的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chǔ bèi de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống dự trữ."
     }
   },
   {
@@ -7817,14 +7817,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-559",
     "hanzi": "处置",
     "pinyin": "chǔ zhì",
-    "meaningVi": "vứt bỏ",
+    "meaningVi": "xử lý, xử trí, thanh lý",
     "pos": "Động từ",
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善处置。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chǔ zhì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên vứt bỏ cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对处置的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chǔ zhì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống xử lý, xử trí, thanh lý."
     }
   },
   {
@@ -7850,9 +7850,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止触犯的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ chù fàn de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"xúc phạm\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于触犯的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chù fàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề xúc phạm."
     }
   },
   {
@@ -7906,9 +7906,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地揣。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de chuāi.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách đoán tốt hơn."
+      "hanzi": "在讨论相关案例时，大家提到了关于揣的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chuāi de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đoán."
     }
   },
   {
@@ -7920,9 +7920,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善揣测。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chuǎi cè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên suy đoán cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关揣测的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chuǎi cè de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc suy đoán."
     }
   },
   {
@@ -8032,9 +8032,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 23,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何传承。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé chuán chéng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách sự kế thừa."
+      "hanzi": "专题报道深入介绍了有关传承的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān chuán chéng de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc kế thừa."
     }
   },
   {
@@ -8074,9 +8074,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 24,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免传染。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn chuán rǎn.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"truyền nhiễm\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于传染的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chuán rǎn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề truyền nhiễm."
     }
   },
   {
@@ -8116,9 +8116,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 24,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善传授。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chuán shòu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên dạy cho ổn thỏa."
+      "hanzi": "记者围绕传授这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chuán shòu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng dạy."
     }
   },
   {
@@ -8172,9 +8172,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 24,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免喘。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn chuǎn.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"thở hổn hển\"."
+      "hanzi": "记者围绕喘这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào chuǎn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng thở hổn hển."
     }
   },
   {
@@ -8186,9 +8186,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 24,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止喘息的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ chuǎn xī de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"thở hổn hển\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于喘息的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chuǎn xī de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề thở hổn hển."
     }
   },
   {
@@ -8326,9 +8326,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 24,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善垂。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn chuí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên treo xuống cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对垂的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chuí de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống treo xuống."
     }
   },
   {
@@ -8349,14 +8349,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-597",
     "hanzi": "捶",
     "pinyin": "chuí",
-    "meaningVi": "đánh bại",
+    "meaningVi": "đấm, nện, rèn",
     "pos": "Động từ",
     "level": 7,
     "lesson": 24,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真捶。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn chuí.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đánh bại."
+      "hanzi": "在讨论相关案例时，大家提到了关于捶的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú chuí de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đấm, nện, rèn."
     }
   },
   {
@@ -8438,9 +8438,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 25,
     "example": {
-      "hanzi": "盲目听信虚假投资承诺实在是一种很蠢的做法。",
-      "pinyin": "Mángmù tīngxìn xūjiǎ tóuzī chéngnuò shízài shì yī zhǒng hěn chǔn de zuòfǎ.",
-      "meaningVi": "Mù quáng tin vào những lời hứa đầu tư giả mạo thực sự là một cách làm rất ngu ngốc."
+      "hanzi": "大家在总结经验时仔细分析了如何应对蠢的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì chǔn de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống ngu ngốc."
     }
   },
   {
@@ -8531,14 +8531,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-610",
     "hanzi": "辞",
     "pinyin": "cí",
-    "meaningVi": "từ chức, từ biệt; lời nói, từ ngữ",
+    "meaningVi": "từ chức, từ biệt",
     "pos": "Động từ",
     "level": 7,
     "lesson": 25,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善辞。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên từ chức, từ biệt; lời nói, từ ngữ cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关辞的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān cí de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc từ chức, từ biệt."
     }
   },
   {
@@ -8573,14 +8573,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-613",
     "hanzi": "辞退",
     "pinyin": "cí tuì",
-    "meaningVi": "loại bỏ",
+    "meaningVi": "sa thải, cho thôi việc",
     "pos": "Động từ",
     "level": 7,
     "lesson": 25,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止辞退的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ cí tuì de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"loại bỏ\" xảy ra."
+      "hanzi": "因多次严重违纪，公司按规定辞退了那名员工。",
+      "pinyin": "Yīn duōcì yánzhòng wéijì, gōngsī àn guīdìng cítuìle nà míng yuángōng.",
+      "meaningVi": "Do nhiều lần vi phạm kỷ luật nghiêm trọng, công ty đã sa thải nhân viên đó theo quy định."
     }
   },
   {
@@ -8746,9 +8746,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 25,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善赐教。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cì jiào.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chỉ giáo, ban lời khuyên (khiêm tốn) cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于赐教的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú cì jiào de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề chỉ giáo, ban lời khuyên."
     }
   },
   {
@@ -8844,9 +8844,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 26,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善从容不迫。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cóng róng bù pò.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ung dung, bình tĩnh, không vội vàng cho ổn thỏa."
+      "hanzi": "记者围绕从容不迫这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào cóng róng bù pò zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng ung dung, bình tĩnh, không vội vàng."
     }
   },
   {
@@ -9054,9 +9054,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 26,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善簇拥。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cù yōng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bầy đàn cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对簇拥的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì cù yōng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống bầy đàn."
     }
   },
   {
@@ -9096,9 +9096,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 26,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善催促。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cuī cù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thôi thúc cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关催促的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān cuī cù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc thôi thúc."
     }
   },
   {
@@ -9180,9 +9180,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 27,
     "example": {
-      "hanzi": "经过认真思考，团队存心推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì cún xīn tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (cố ý)."
+      "hanzi": "记者围绕存心这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào cún xīn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng cố ý."
     }
   },
   {
@@ -9208,9 +9208,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 27,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善搓。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cuō.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chà xát cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关搓的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān cuō de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc chà xát."
     }
   },
   {
@@ -9306,9 +9306,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 27,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善错综复杂。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn cuò zōng fù zá.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phức tạp cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于错综复杂的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú cuò zōng fù zá de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phức tạp."
     }
   },
   {
@@ -9343,14 +9343,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-668",
     "hanzi": "达标",
     "pinyin": "dá biāo",
-    "meaningVi": "đáp ứng tiêu chuẩn",
+    "meaningVi": "đạt chuẩn, đạt chỉ tiêu",
     "pos": "Động từ",
     "level": 7,
     "lesson": 27,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地达标。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de dá biāo.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách đáp ứng tiêu chuẩn tốt hơn."
+      "hanzi": "记者围绕达标这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dá biāo zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đạt chuẩn, đạt chỉ tiêu."
     }
   },
   {
@@ -9362,9 +9362,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 27,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善答辩。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dá biàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phòng thủ cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于答辩的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dá biàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phòng thủ."
     }
   },
   {
@@ -9432,9 +9432,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 27,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免打搅。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dǎ jiǎo.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"làm phiền\"."
+      "hanzi": "专题报道深入介绍了有关打搅的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dǎ jiǎo de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc làm phiền."
     }
   },
   {
@@ -9460,9 +9460,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 28,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善打量。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dǎ liang.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nhìn vào cho ổn thỏa."
+      "hanzi": "记者围绕打量这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dǎ liang zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng nhìn vào."
     }
   },
   {
@@ -9474,23 +9474,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 28,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止打猎的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dǎ liè de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"săn bắn\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于打猎的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dǎ liè de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề săn bắn."
     }
   },
   {
     "id": "hsk30-7-678",
     "hanzi": "打磨",
     "pinyin": "dǎ mó",
-    "meaningVi": "đánh bóng",
+    "meaningVi": "mài giũa, đánh bóng",
     "pos": "Động từ",
     "level": 7,
     "lesson": 28,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真打磨。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn dǎ mó.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đánh bóng."
+      "hanzi": "专题报道深入介绍了有关打磨的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dǎ mó de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc mài giũa, đánh bóng."
     }
   },
   {
@@ -9642,9 +9642,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 28,
     "example": {
-      "hanzi": "经过认真思考，团队大幅度推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì dà fú dù tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (đáng kể)."
+      "hanzi": "在讨论相关案例时，大家提到了关于大幅度的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dà fú dù de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đáng kể."
     }
   },
   {
@@ -9656,9 +9656,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 28,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善大公无私。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dà gōng wú sī.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên vị tha cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关大公无私的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dà gōng wú sī de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc vị tha."
     }
   },
   {
@@ -9740,9 +9740,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 28,
     "example": {
-      "hanzi": "经过认真思考，团队大面积推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì dà miàn jī tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (diện tích lớn)."
+      "hanzi": "记者围绕大面积这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dà miàn jī zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng diện tích lớn."
     }
   },
   {
@@ -9889,14 +9889,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-707",
     "hanzi": "大同小异",
     "pinyin": "dà tóng xiǎo yì",
-    "meaningVi": "giống nhau nhiều",
+    "meaningVi": "tương tự nhau, đại đồng tiểu dị",
     "pos": "Động từ",
     "level": 7,
     "lesson": 29,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何大同小异。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé dà tóng xiǎo yì.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách giống nhau nhiều."
+      "hanzi": "这两家门店提供的核心服务其实大同小异。",
+      "pinyin": "Zhè liǎng jiā méndiàn tígōng de héxīn fúwù qíshí dàtóngxiǎoyì.",
+      "meaningVi": "Dịch vụ cốt lõi mà hai cửa hàng này cung cấp thực chất khá giống nhau."
     }
   },
   {
@@ -10020,9 +10020,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 29,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止逮捕的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dài bǔ de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"bắt giữ\" xảy ra."
+      "hanzi": "警方经过周密部署，在车站成功逮捕了嫌疑人。",
+      "pinyin": "Jǐngfāng jīngguò zhōumì bùshǔ, zài chēzhàn chénggōng dàibǔle xiányírén.",
+      "meaningVi": "Sau khi triển khai kế hoạch chặt chẽ, cảnh sát đã bắt giữ thành công nghi phạm tại nhà ga."
     }
   },
   {
@@ -10076,9 +10076,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 29,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善带队。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dài duì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên dẫn dắt đội cho ổn thỏa."
+      "hanzi": "记者围绕带队这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dài duì zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng dẫn dắt đội."
     }
   },
   {
@@ -10132,9 +10132,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 29,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免怠工。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dài gōng.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"lãn công, làm việc uể oải đình trệ\"."
+      "hanzi": "记者围绕怠工这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dài gōng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng lãn công, làm việc uể oải đình trệ."
     }
   },
   {
@@ -10146,9 +10146,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 29,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止怠慢的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dài màn de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"bỏ bê\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于怠慢的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dài màn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề bỏ bê."
     }
   },
   {
@@ -10230,9 +10230,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 30,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善担当。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dān dāng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chịu trách nhiệm cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对担当的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì dān dāng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống chịu trách nhiệm."
     }
   },
   {
@@ -10286,9 +10286,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 30,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免耽误。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dān wu.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"sự chậm trễ\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对耽误的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì dān wu de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sự chậm trễ."
     }
   },
   {
@@ -10412,9 +10412,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 30,
     "example": {
-      "hanzi": "经过认真思考，团队当即推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì dāng jí tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (ngay lập tức)."
+      "hanzi": "记者围绕当即这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dāng jí zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng ngay lập tức."
     }
   },
   {
@@ -10594,9 +10594,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 31,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善荡漾。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dàng yàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên gợn sóng cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于荡漾的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dàng yàng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề gợn sóng."
     }
   },
   {
@@ -10720,9 +10720,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 31,
     "example": {
-      "hanzi": "经过认真思考，团队到头来推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì dào tóu lái tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (cuối cùng)."
+      "hanzi": "专题报道深入介绍了有关到头来的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dào tóu lái de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc cuối cùng."
     }
   },
   {
@@ -10757,14 +10757,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-769",
     "hanzi": "倒卖",
     "pinyin": "dǎo mài",
-    "meaningVi": "bán lại",
+    "meaningVi": "bán lại, đầu cơ bán lại",
     "pos": "Động từ",
     "level": 7,
     "lesson": 31,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止倒卖的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dǎo mài de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"bán lại\" xảy ra."
+      "hanzi": "平台严厉打击恶意囤积并高价倒卖门票的行为。",
+      "pinyin": "Píngtái yánlì dǎjī èyì túnjī bìng gāojià dǎomài ménpiào de xíngwéi.",
+      "meaningVi": "Nền tảng xử lý nghiêm hành vi cố tình găm giữ rồi bán lại vé giá cao."
     }
   },
   {
@@ -10790,9 +10790,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 31,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免倒数。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dào shǔ.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"đếm ngược\"."
+      "hanzi": "广场上的人们聚在一起大声倒数，迎接新年的到来。",
+      "pinyin": "Guǎngchǎng shàng de rénmen jù zài yìqǐ dàshēng dàoshǔ, yíngjiē xīnnián de dàolái.",
+      "meaningVi": "Mọi người trên quảng trường cùng nhau đếm ngược đón chào năm mới."
     }
   },
   {
@@ -10818,9 +10818,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 31,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免倒下。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dǎo xià.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"ngã xuống\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于倒下的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dǎo xià de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề ngã xuống."
     }
   },
   {
@@ -10832,9 +10832,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 31,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止悼念的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dào niàn de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"chia buồn\" xảy ra."
+      "hanzi": "专题报道深入介绍了有关悼念的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dào niàn de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc chia buồn."
     }
   },
   {
@@ -11098,9 +11098,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 32,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善得手。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dé shǒu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thành công cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于得手的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dé shǒu de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề thành công."
     }
   },
   {
@@ -11168,9 +11168,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 32,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何得知。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé dé zhī.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách đã học."
+      "hanzi": "专题报道深入介绍了有关得知的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dé zhī de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đã học."
     }
   },
   {
@@ -11182,9 +11182,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 32,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免得罪。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dé zuì.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"xúc phạm\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对得罪的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì dé zuì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống xúc phạm."
     }
   },
   {
@@ -11303,14 +11303,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-808",
     "hanzi": "低估",
     "pinyin": "dī gū",
-    "meaningVi": "đánh giá thấp",
+    "meaningVi": "đánh giá thấp, xem nhẹ",
     "pos": "Động từ",
     "level": 7,
     "lesson": 33,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地低估。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de dī gū.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách đánh giá thấp tốt hơn."
+      "hanzi": "记者围绕低估这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dī gū zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đánh giá thấp, xem nhẹ."
     }
   },
   {
@@ -11518,9 +11518,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 33,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善抵消。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dǐ xiāo.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bù đắp cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对抵消的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì dǐ xiāo de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống bù đắp."
     }
   },
   {
@@ -11560,9 +11560,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 34,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止抵制的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dǐ zhì de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"tẩy chay\" xảy ra."
+      "hanzi": "专题报道深入介绍了有关抵制的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dǐ zhì de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc tẩy chay."
     }
   },
   {
@@ -11616,9 +11616,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 34,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善递交。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dì jiāo.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên gửi cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关递交的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dì jiāo de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc gửi."
     }
   },
   {
@@ -11658,9 +11658,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 34,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止颠倒的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ diān dǎo de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"lộn ngược\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于颠倒的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú diān dǎo de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề lộn ngược."
     }
   },
   {
@@ -11672,9 +11672,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 34,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善颠覆。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn diān fù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lật đổ cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关颠覆的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān diān fù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc lật đổ."
     }
   },
   {
@@ -11770,9 +11770,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 34,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善点缀。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn diǎn zhuì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sự tô điểm cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于点缀的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú diǎn zhuì de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề sự tô điểm."
     }
   },
   {
@@ -11882,9 +11882,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 34,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善垫。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn diàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đệm cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于垫的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú diàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đệm."
     }
   },
   {
@@ -11924,9 +11924,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 35,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善惦记。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn diàn jì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nhớ cho ổn thỏa."
+      "hanzi": "记者围绕惦记这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào diàn jì zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng nhớ."
     }
   },
   {
@@ -11980,9 +11980,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 35,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善刁难。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn diāo nàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên làm mọi việc trở nên khó khăn cho ổn thỏa."
+      "hanzi": "记者围绕刁难这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào diāo nàn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng làm mọi việc trở nên khó khăn."
     }
   },
   {
@@ -12078,9 +12078,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 35,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善调度。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn diào dù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lên lịch cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对调度的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì diào dù de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống lên lịch."
     }
   },
   {
@@ -12134,9 +12134,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 35,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免调试。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn tiáo shì.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"gỡ lỗi\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对调试的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì tiáo shì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống gỡ lỗi."
     }
   },
   {
@@ -12232,9 +12232,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 35,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善叮嘱。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dīng zhǔ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên khuyên răn cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关叮嘱的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dīng zhǔ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc khuyên răn."
     }
   },
   {
@@ -12484,9 +12484,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 36,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善定做。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dìng zuò.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tùy chỉnh cho ổn thỏa."
+      "hanzi": "记者围绕定做这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dìng zuò zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng tùy chỉnh."
     }
   },
   {
@@ -12498,9 +12498,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 36,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止丢掉的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ diū diào de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"vứt đi\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于丢掉的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú diū diào de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề vứt đi."
     }
   },
   {
@@ -12526,9 +12526,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 36,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止丢弃的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ diū qì de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"vứt bỏ\" xảy ra."
+      "hanzi": "大家在总结经验时仔细分析了如何应对丢弃的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì diū qì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống vứt bỏ."
     }
   },
   {
@@ -12563,14 +12563,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-898",
     "hanzi": "东奔西走",
     "pinyin": "dōng bēn xī zǒu",
-    "meaningVi": "chạy xung quanh",
-    "pos": "Động từ",
+    "meaningVi": "chạy đôn chạy đáo khắp nơi",
+    "pos": "Thành ngữ",
     "level": 7,
     "lesson": 36,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真东奔西走。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn dōng bēn xī zǒu.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc chạy xung quanh."
+      "hanzi": "专题报道深入介绍了有关东奔西走的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dōng bēn xī zǒu de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc chạy đôn chạy đáo khắp nơi."
     }
   },
   {
@@ -12596,9 +12596,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 36,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善东张西望。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dōng zhāng xī wàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nhìn xung quanh cho ổn thỏa."
+      "hanzi": "记者围绕东张西望这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dōng zhāng xī wàng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng nhìn xung quanh."
     }
   },
   {
@@ -12806,9 +12806,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 37,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善动用。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dòng yòng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sử dụng cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对动用的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì dòng yòng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sử dụng."
     }
   },
   {
@@ -12820,9 +12820,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 37,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止冻结的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ dòng jié de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"đóng băng\" xảy ra."
+      "hanzi": "记者围绕冻结这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dòng jié zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đóng băng."
     }
   },
   {
@@ -12904,9 +12904,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 37,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善兜售。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dōu shòu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bán rong cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关兜售的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dōu shòu de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bán rong."
     }
   },
   {
@@ -13030,23 +13030,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "经过认真思考，团队独推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì dú tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (một mình)."
+      "hanzi": "大家在总结经验时仔细分析了如何应对独的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì dú de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống một mình."
     }
   },
   {
     "id": "hsk30-7-932",
     "hanzi": "独唱",
     "pinyin": "dú chàng",
-    "meaningVi": "một mình",
+    "meaningVi": "đơn ca, hát đơn",
     "pos": "Động từ",
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地独唱。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de dú chàng.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách một mình tốt hơn."
+      "hanzi": "记者围绕独唱这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào dú chàng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đơn ca, hát đơn."
     }
   },
   {
@@ -13067,14 +13067,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-934",
     "hanzi": "独立自主",
     "pinyin": "dú lì zì zhǔ",
-    "meaningVi": "độc lập",
-    "pos": "Động từ",
+    "meaningVi": "độc lập tự chủ",
+    "pos": "Thành ngữ",
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何独立自主。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé dú lì zì zhǔ.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách độc lập."
+      "hanzi": "专题报道深入介绍了有关独立自主的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dú lì zì zhǔ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc độc lập tự chủ."
     }
   },
   {
@@ -13114,9 +13114,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免堵塞。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dǔ sè.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"bị tắc\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于堵塞的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú dǔ sè de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề bị tắc."
     }
   },
   {
@@ -13151,14 +13151,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-940",
     "hanzi": "度假",
     "pinyin": "dù jià",
-    "meaningVi": "kỳ nghỉ",
+    "meaningVi": "đi nghỉ dưỡng, đi nghỉ mát",
     "pos": "Động từ",
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免度假。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn dù jià.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"kỳ nghỉ\"."
+      "hanzi": "每年夏天，我们全家都会去海边城市度假一周。",
+      "pinyin": "Měinián xiàtiān, wǒmen quánjiā dōu huì qù hǎibiān chéngshì dùjià yì zhōu.",
+      "meaningVi": "Mỗi mùa hè, cả gia đình tôi đều đi nghỉ mát ở thành phố biển một tuần."
     }
   },
   {
@@ -13198,9 +13198,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地短缺。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de duǎn quē.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách sự thiếu hụt tốt hơn."
+      "hanzi": "大家在总结经验时仔细分析了如何应对短缺的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì duǎn quē de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sự thiếu hụt."
     }
   },
   {
@@ -13268,9 +13268,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 38,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免断裂。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn duàn liè.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"phá vỡ\"."
+      "hanzi": "记者围绕断裂这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào duàn liè zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng phá vỡ."
     }
   },
   {
@@ -13417,14 +13417,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-959",
     "hanzi": "对准",
     "pinyin": "duì zhǔn",
-    "meaningVi": "căn chỉnh",
+    "meaningVi": "căn chỉnh, nhắm thẳng vào",
     "pos": "Động từ",
     "level": 7,
     "lesson": 39,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善对准。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn duì zhǔn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên căn chỉnh cho ổn thỏa."
+      "hanzi": "拍照时请先把镜头对准主体，再按下快门。",
+      "pinyin": "Pāizhào shí qǐng xiān bǎ jìngtóu duìzhǔn zhǔtǐ, zài ànxià kuàimén.",
+      "meaningVi": "Khi chụp ảnh hãy hướng ống kính thẳng vào chủ thể rồi mới bấm máy."
     }
   },
   {
@@ -13464,9 +13464,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 39,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善敦促。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn dūn cù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thôi thúc cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关敦促的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān dūn cù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc thôi thúc."
     }
   },
   {
@@ -13660,9 +13660,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 40,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地夺魁。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de duó kuí.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách giành được giải nhất tốt hơn."
+      "hanzi": "记者围绕夺魁这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào duó kuí zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng giành được giải nhất."
     }
   },
   {
@@ -13674,9 +13674,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 40,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善躲避。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn duǒ bì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tránh cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于躲避的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú duǒ bì de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề tránh."
     }
   },
   {
@@ -13688,9 +13688,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 40,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何躲藏。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé duǒ cáng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách trốn."
+      "hanzi": "专题报道深入介绍了有关躲藏的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān duǒ cáng de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc trốn."
     }
   },
   {
@@ -13702,9 +13702,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 40,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免堕落。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn duò luò.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"rơi xuống\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对堕落的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì duò luò de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống rơi xuống."
     }
   },
   {
@@ -14122,9 +14122,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 41,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止发愁的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ fā chóu de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"lo lắng\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于发愁的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fā chóu de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề lo lắng."
     }
   },
   {
@@ -14173,28 +14173,28 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1013",
     "hanzi": "发光",
     "pinyin": "fā guāng",
-    "meaningVi": "phát sáng",
+    "meaningVi": "phát sáng, tỏa sáng",
     "pos": "Động từ",
     "level": 7,
     "lesson": 41,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善发光。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fā guāng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phát sáng cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于发光的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fā guāng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phát sáng, tỏa sáng."
     }
   },
   {
     "id": "hsk30-7-1014",
     "hanzi": "发火",
     "pinyin": "fā huǒ",
-    "meaningVi": "tức giận",
+    "meaningVi": "nổi nóng, nổi giận",
     "pos": "Động từ",
     "level": 7,
     "lesson": 41,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何发火。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé fā huǒ.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách tức giận."
+      "hanzi": "专题报道深入介绍了有关发火的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fā huǒ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc nổi nóng, nổi giận."
     }
   },
   {
@@ -14229,14 +14229,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1017",
     "hanzi": "发愣",
     "pinyin": "fā lèng",
-    "meaningVi": "trong sự bàng hoàng",
+    "meaningVi": "ngẩn người, sững sờ",
     "pos": "Động từ",
     "level": 7,
     "lesson": 41,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免发愣。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn fā lèng.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"trong sự bàng hoàng\"."
+      "hanzi": "听到这个意外消息，他站在原地发愣了好一会儿。",
+      "pinyin": "Tīngdào zhège yìwài xiāoxi, tā zhàn zài yuándì fālèngle hǎo yíhuìr.",
+      "meaningVi": "Nghe tin bất ngờ này, anh ấy đứng sững người tại chỗ một lúc lâu."
     }
   },
   {
@@ -14276,9 +14276,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 41,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善发热。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fā rè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sốt cho ổn thỏa."
+      "hanzi": "记者围绕发热这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fā rè zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng sốt."
     }
   },
   {
@@ -14332,9 +14332,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 41,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善发扬。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fā yáng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tiến về phía trước cho ổn thỏa."
+      "hanzi": "记者围绕发扬这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fā yáng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng tiến về phía trước."
     }
   },
   {
@@ -14355,14 +14355,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1026",
     "hanzi": "发育",
     "pinyin": "fā yù",
-    "meaningVi": "phát triển",
+    "meaningVi": "phát triển (thể chất), dậy thì",
     "pos": "Động từ",
     "level": 7,
     "lesson": 42,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真发育。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn fā yù.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc phát triển."
+      "hanzi": "专题报道深入介绍了有关发育的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fā yù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc phát triển."
     }
   },
   {
@@ -14383,14 +14383,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1028",
     "hanzi": "发作",
     "pinyin": "fā zuò",
-    "meaningVi": "tấn công",
+    "meaningVi": "phát tác, bộc phát (bệnh, cơn giận)",
     "pos": "Động từ",
     "level": 7,
     "lesson": 42,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善发作。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fā zuò.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tấn công cho ổn thỏa."
+      "hanzi": "一旦哮喘突然发作，必须立刻使用随身携带的药物。",
+      "pinyin": "Yídàn xiàochuǎn tūrán fāzuò, bìxū lìkè shǐyòng suíshēn xiédài de yàowù.",
+      "meaningVi": "Một khi cơn hen suyễn bất ngờ phát tác, cần lập tức dùng thuốc mang theo bên người."
     }
   },
   {
@@ -14486,9 +14486,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 42,
     "example": {
-      "hanzi": "凡事只要认真对待，总能积累宝贵的经验。",
-      "pinyin": "Fán shì zhǐyào rènzhēn duìdài, zǒng néng jīlěi bǎoguì de jīngyàn.",
-      "meaningVi": "Phàm việc gì chỉ cần đối đãi nghiêm túc thì đều có thể tích lũy được kinh nghiệm quý báu."
+      "hanzi": "大家在总结经验时仔细分析了如何应对凡的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fán de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống phàm là, mọi."
     }
   },
   {
@@ -14640,9 +14640,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 42,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善反弹。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fǎn tán.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bật lại cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关反弹的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fǎn tán de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bật lại."
     }
   },
   {
@@ -14738,9 +14738,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善反省。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fǎn xǐng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phản ánh cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于反省的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fǎn xǐng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phản ánh."
     }
   },
   {
@@ -14752,9 +14752,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何反思。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé fǎn sī.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách sự phản chiếu."
+      "hanzi": "专题报道深入介绍了有关反思的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fǎn sī de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc phản chiếu."
     }
   },
   {
@@ -14780,23 +14780,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止犯愁的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ fàn chóu de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"lo lắng\" xảy ra."
+      "hanzi": "记者围绕犯愁这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fàn chóu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng lo lắng."
     }
   },
   {
     "id": "hsk30-7-1057",
     "hanzi": "泛滥",
     "pinyin": "fàn làn",
-    "meaningVi": "lũ lụt",
+    "meaningVi": "tràn lan, dâng tràn (nước lũ, tin giả)",
     "pos": "Động từ",
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善泛滥。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fàn làn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lũ lụt cho ổn thỏa."
+      "hanzi": "暴雨过后河水猛涨，下游农田差点儿被洪水泛滥淹没。",
+      "pinyin": "Bàoyǔ guòhòu héshuǐ měngzhǎng, xiàyóu nóngtián chàdiǎnr bèi hóngshuǐ fànlàn yānmò.",
+      "meaningVi": "Sau cơn mưa lớn nước sông dâng cao, ruộng đồng vùng hạ lưu suýt bị nước lũ tràn ngập."
     }
   },
   {
@@ -14836,9 +14836,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善贩卖。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fàn mài.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bán cho ổn thỏa."
+      "hanzi": "记者围绕贩卖这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fàn mài zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bán."
     }
   },
   {
@@ -14892,9 +14892,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免防盗。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn fáng dào.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"chống trộm\"."
+      "hanzi": "记者围绕防盗这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fáng dào zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng chống trộm."
     }
   },
   {
@@ -14948,9 +14948,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善防卫。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fáng wèi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phòng thủ cho ổn thỏa."
+      "hanzi": "记者围绕防卫这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fáng wèi zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng phòng thủ."
     }
   },
   {
@@ -14962,9 +14962,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "报告中详细介绍了有关防汛的最新进展。",
-      "pinyin": "Bàogào zhōng xiángxì jièshào le yǒuguān fáng xùn de zuìxīn jìnzhǎn.",
-      "meaningVi": "Trong báo cáo đã giới thiệu chi tiết những tiến triển mới nhất về phòng chống lũ lụt."
+      "hanzi": "在讨论相关案例时，大家提到了关于防汛的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fáng xùn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phòng chống lũ lụt."
     }
   },
   {
@@ -14976,9 +14976,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地防疫。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de fáng yì.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách phòng chống dịch bệnh tốt hơn."
+      "hanzi": "专题报道深入介绍了有关防疫的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fáng yì de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc phòng chống dịch bệnh."
     }
   },
   {
@@ -14990,9 +14990,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善防御。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fáng yù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phòng thủ cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对防御的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fáng yù de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống phòng thủ."
     }
   },
   {
@@ -15046,9 +15046,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 43,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善仿。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bắt chước cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对仿的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fǎng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống bắt chước."
     }
   },
   {
@@ -15074,9 +15074,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 44,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真访谈。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn fǎng tán.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc phỏng vấn."
+      "hanzi": "在讨论相关案例时，大家提到了关于访谈的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fǎng tán de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phỏng vấn."
     }
   },
   {
@@ -15102,9 +15102,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 44,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善放过。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fàng guò.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên buông ra cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对放过的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fàng guò de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống buông ra."
     }
   },
   {
@@ -15144,23 +15144,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 44,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善放映。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fàng yìng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sàng lọc cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关放映的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fàng yìng de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc sàng lọc."
     }
   },
   {
     "id": "hsk30-7-1083",
     "hanzi": "放置",
     "pinyin": "fàng zhì",
-    "meaningVi": "địa điểm",
+    "meaningVi": "đặt, để, bố trí",
     "pos": "Động từ",
     "level": 7,
     "lesson": 44,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何放置。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé fàng zhì.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách địa điểm."
+      "hanzi": "化学试剂应当按照安全规范妥善放置在阴凉处。",
+      "pinyin": "Huàxué shìjì yīngdāng ànzhào ānquán guīfàn tuǒshàn fàngzhì zài yīnliáng chù.",
+      "meaningVi": "Hóa chất thí nghiệm cần được đặt gọn gàng ở nơi thoáng mát theo đúng quy chuẩn an toàn."
     }
   },
   {
@@ -15200,9 +15200,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 44,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善飞往。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fēi wǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bay tới cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关飞往的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fēi wǎng de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bay tới."
     }
   },
   {
@@ -15396,9 +15396,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 44,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止废除的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ fèi chú de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"bãi bỏ\" xảy ra."
+      "hanzi": "记者围绕废除这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fèi chú zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bãi bỏ."
     }
   },
   {
@@ -15438,9 +15438,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 45,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免废寝忘食。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn fèi qǐn wàng shí.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"quên ăn quên ngủ (miệt mài)\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对废寝忘食的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fèi qǐn wàng shí de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống quên ăn quên ngủ."
     }
   },
   {
@@ -15522,9 +15522,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 45,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善分辨。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fēn biàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phân biệt cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于分辨的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fēn biàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phân biệt."
     }
   },
   {
@@ -15564,9 +15564,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 45,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善分割。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fēn gē.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chia đôi cho ổn thỏa."
+      "hanzi": "记者围绕分割这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fēn gē zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng chia đôi."
     }
   },
   {
@@ -15592,9 +15592,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 45,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真分化。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn fēn huà.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc sự khác biệt."
+      "hanzi": "专题报道深入介绍了有关分化的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fēn huà de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc khác biệt."
     }
   },
   {
@@ -15620,9 +15620,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 45,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善分泌。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fēn mì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tiết ra cho ổn thỏa."
+      "hanzi": "记者围绕分泌这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fēn mì zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng tiết ra."
     }
   },
   {
@@ -15774,9 +15774,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 46,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免焚烧。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn fén shāo.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"đốt cháy\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对焚烧的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fén shāo de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống đốt cháy."
     }
   },
   {
@@ -15816,9 +15816,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 46,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免粉碎。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn fěn suì.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"đập vỡ\"."
+      "hanzi": "专题报道深入介绍了有关粉碎的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fěn suì de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đập vỡ."
     }
   },
   {
@@ -15844,9 +15844,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 46,
     "example": {
-      "hanzi": "经过认真思考，团队奋力推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì fèn lì tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (cố gắng hết sức)."
+      "hanzi": "记者围绕奋力这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fèn lì zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng cố gắng hết sức."
     }
   },
   {
@@ -16250,9 +16250,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 47,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真封顶。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn fēng dǐng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc giới hạn."
+      "hanzi": "在讨论相关案例时，大家提到了关于封顶的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fēng dǐng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề giới hạn."
     }
   },
   {
@@ -16362,9 +16362,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 47,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真讽刺。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn fěng cì.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc sự mỉa mai."
+      "hanzi": "在讨论相关案例时，大家提到了关于讽刺的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fěng cì de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề sự mỉa mai."
     }
   },
   {
@@ -16432,9 +16432,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 47,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善孵化。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fū huà.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nở cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关孵化的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fū huà de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc nở."
     }
   },
   {
@@ -16642,9 +16642,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 48,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善抚养。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fǔ yǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nâng cao cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于抚养的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fǔ yǎng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề nâng cao."
     }
   },
   {
@@ -16684,9 +16684,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 48,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善俯首。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fǔ shǒu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên cúi đầu cho ổn thỏa."
+      "hanzi": "记者围绕俯首这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fǔ shǒu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng cúi đầu."
     }
   },
   {
@@ -16740,9 +16740,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 48,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免腐烂。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn fǔ làn.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"thối rữa\"."
+      "hanzi": "记者围绕腐烂这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fǔ làn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng thối rữa."
     }
   },
   {
@@ -16754,9 +16754,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 48,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止腐蚀的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ fǔ shí de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"ăn mòn\" xảy ra."
+      "hanzi": "在讨论相关案例时，大家提到了关于腐蚀的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú fǔ shí de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề ăn mòn."
     }
   },
   {
@@ -16852,23 +16852,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 49,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善附带。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fù dài.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đi kèm với cho ổn thỏa."
+      "hanzi": "记者围绕附带这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fù dài zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đi kèm với."
     }
   },
   {
     "id": "hsk30-7-1205",
     "hanzi": "附和",
     "pinyin": "fù hè",
-    "meaningVi": "tiếng vọng",
+    "meaningVi": "hưởng ứng, hùa theo, phụ họa",
     "pos": "Động từ",
     "level": 7,
     "lesson": 49,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何附和。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé fù hè.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách tiếng vọng."
+      "hanzi": "讨论问题时要有自己的判断，不要别人说什么就盲目附和。",
+      "pinyin": "Tǎolùn wèntí shí yào yǒu zìjǐ de pànduàn, búyào biérén shuō shénme jiù mángmù fùhè.",
+      "meaningVi": "Khi thảo luận vấn đề cần có chính kiến riêng, đừng hùa theo người khác một cách mù quáng."
     }
   },
   {
@@ -16908,9 +16908,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 49,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善复查。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fù chá.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên xem lại cho ổn thỏa."
+      "hanzi": "记者围绕复查这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào fù chá zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng xem lại."
     }
   },
   {
@@ -16950,9 +16950,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 49,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善复活。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fù huó.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sự hồi sinh cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对复活的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì fù huó de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sự hồi sinh."
     }
   },
   {
@@ -17104,9 +17104,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 49,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善赋予。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn fù yǔ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên ban cho cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关赋予的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān fù yǔ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc ban cho."
     }
   },
   {
@@ -17160,9 +17160,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 50,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善改版。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gǎi bǎn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sửa đổi cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关改版的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān gǎi bǎn de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc sửa đổi."
     }
   },
   {
@@ -17230,9 +17230,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 50,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真改名。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn gǎi míng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đổi tên."
+      "hanzi": "大家在总结经验时仔细分析了如何应对改名的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gǎi míng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống đổi tên."
     }
   },
   {
@@ -17258,9 +17258,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 50,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善改为。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gǎi wéi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thay đổi thành cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于改为的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gǎi wéi de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề thay đổi thành."
     }
   },
   {
@@ -17356,9 +17356,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 50,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善甘心。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gān xīn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sẵn sàng cho ổn thỏa."
+      "hanzi": "记者围绕甘心这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gān xīn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng sẵn sàng."
     }
   },
   {
@@ -17412,9 +17412,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 50,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善赶往。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gǎn wǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên vội vàng đến cho ổn thỏa."
+      "hanzi": "记者围绕赶往这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gǎn wǎng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng vội vàng đến."
     }
   },
   {
@@ -17468,9 +17468,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 50,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善感恩。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gǎn ēn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lễ tạ ơn cho ổn thỏa."
+      "hanzi": "记者围绕感恩这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gǎn ēn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng lễ tạ ơn."
     }
   },
   {
@@ -17510,9 +17510,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 51,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免感染。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn gǎn rǎn.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"nhiễm trùng\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对感染的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gǎn rǎn de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống nhiễm trùng."
     }
   },
   {
@@ -18000,9 +18000,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 52,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免搞鬼。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn gǎo guǐ.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"giở trò, làm trò mờ ám\"."
+      "hanzi": "专题报道深入介绍了有关搞鬼的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān gǎo guǐ de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc giở trò, làm trò mờ ám."
     }
   },
   {
@@ -18028,9 +18028,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 52,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善告。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gào.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên kiện cho ổn thỏa."
+      "hanzi": "记者围绕告这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gào zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng kiện."
     }
   },
   {
@@ -18182,9 +18182,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 52,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善搁浅。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gē qiǎn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên mắc kẹt cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对搁浅的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gē qiǎn de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống mắc kẹt."
     }
   },
   {
@@ -18261,14 +18261,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1305",
     "hanzi": "革命",
     "pinyin": "gé mìng",
-    "meaningVi": "cuộc cách mạng",
+    "meaningVi": "cách mạng, đổi mới triệt để",
     "pos": "Động từ",
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真革命。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn gé mìng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc cuộc cách mạng."
+      "hanzi": "工业革命极大地改变了人类社会的生产方式。",
+      "pinyin": "Gōngyè gémìng jídà de gǎibiànle rénlèi shèhuì de shēngchǎn fāngshì.",
+      "meaningVi": "Cuộc cách mạng công nghiệp đã làm thay đổi sâu sắc phương thức sản xuất của xã hội loài người."
     }
   },
   {
@@ -18294,9 +18294,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免格格不入。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn gé gé bù rù.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"lạc lõng\"."
+      "hanzi": "大家在总结经验时仔细分析了如何应对格格不入的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gé gé bù rù de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống lạc lõng."
     }
   },
   {
@@ -18392,9 +18392,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善各奔前程。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gè bèn qián chéng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đi theo con đường riêng của họ cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关各奔前程的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān gè bèn qián chéng de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đi theo con đường riêng của họ."
     }
   },
   {
@@ -18462,23 +18462,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何根治。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé gēn zhì.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách chữa bệnh."
+      "hanzi": "大家在总结经验时仔细分析了如何应对根治的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gēn zhì de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống chữa bệnh."
     }
   },
   {
     "id": "hsk30-7-1320",
     "hanzi": "跟不上",
     "pinyin": "gēn bu shàng",
-    "meaningVi": "không thể theo kịp",
+    "meaningVi": "không theo kịp",
     "pos": "Động từ",
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地跟不上。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de gēn bu shàng.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không thể theo kịp tốt hơn."
+      "hanzi": "记者围绕跟不上这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gēn bu shàng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng không theo kịp."
     }
   },
   {
@@ -18490,9 +18490,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善跟上。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gēn shàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên theo kịp cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于跟上的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gēn shàng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề theo kịp."
     }
   },
   {
@@ -18546,9 +18546,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 53,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善更改。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gēng gǎi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thay đổi cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于更改的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gēng gǎi de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề thay đổi."
     }
   },
   {
@@ -18868,9 +18868,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 54,
     "example": {
-      "hanzi": "这片森林公园占地面积超过两百公顷。",
-      "pinyin": "Zhè piàn sēnlín gōngyuán zhàndì miànjī chāoguò liǎng bǎi gōngqǐng.",
-      "meaningVi": "Công viên rừng này có diện tích hơn hai trăm héc-ta."
+      "hanzi": "记者围绕公顷这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gōng qǐng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng ha."
     }
   },
   {
@@ -18882,9 +18882,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 54,
     "example": {
-      "hanzi": "经过认真思考，团队公然推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì gōng rán tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (công khai)."
+      "hanzi": "在讨论相关案例时，大家提到了关于公然的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gōng rán de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề công khai."
     }
   },
   {
@@ -18961,14 +18961,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1355",
     "hanzi": "公用",
     "pinyin": "gōng yòng",
-    "meaningVi": "công khai",
-    "pos": "Động từ",
+    "meaningVi": "dùng chung, công cộng",
+    "pos": "Tính từ",
     "level": 7,
     "lesson": 55,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何公用。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé gōng yòng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách công khai."
+      "hanzi": "大家在总结经验时仔细分析了如何应对公用的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gōng yòng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống dùng chung, công cộng."
     }
   },
   {
@@ -19129,14 +19129,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1367",
     "hanzi": "攻",
     "pinyin": "gōng",
-    "meaningVi": "tấn công",
+    "meaningVi": "tấn công, tiến đánh; chuyên tâm nghiên cứu",
     "pos": "Động từ",
     "level": 7,
     "lesson": 55,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真攻。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn gōng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc tấn công."
+      "hanzi": "球队采取稳守反击战术，寻找机会快速攻入对方半场。",
+      "pinyin": "Qiúduì cǎiqǔ wěnshǒu fǎnjī zhànshù, xúnzhǎo jīhuì kuàisù gōngrù duìfāng bànchǎng.",
+      "meaningVi": "Đội bóng áp dụng chiến thuật phòng ngự phản công, tìm cơ hội đánh nhanh sang phần sân đối phương."
     }
   },
   {
@@ -19162,9 +19162,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 55,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善攻关。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gōng guān.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên giải quyết các vấn đề then chốt cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于攻关的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gōng guān de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề giải quyết các vấn đề then chốt."
     }
   },
   {
@@ -19204,9 +19204,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 55,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善供奉。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gòng fèng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tôn sùng cho ổn thỏa."
+      "hanzi": "记者围绕供奉这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gòng fèng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng tôn sùng."
     }
   },
   {
@@ -19316,9 +19316,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何共鸣。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé gòng míng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách sự cộng hưởng."
+      "hanzi": "记者围绕共鸣这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gòng míng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng sự cộng hưởng."
     }
   },
   {
@@ -19381,14 +19381,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1385",
     "hanzi": "勾画",
     "pinyin": "gōu huà",
-    "meaningVi": "phác thảo",
+    "meaningVi": "phác họa, phác thảo",
     "pos": "Động từ",
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真勾画。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn gōu huà.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc phác thảo."
+      "hanzi": "在讨论相关案例时，大家提到了关于勾画的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gōu huà de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề phác họa, phác thảo."
     }
   },
   {
@@ -19414,9 +19414,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "展厅和资料里经常能看到与钩相关的介绍。",
-      "pinyin": "Zhǎntīng hé zīliào lǐ jīngcháng néng kàndào yǔ gōu xiāngguān de jièshào.",
-      "meaningVi": "Trong phòng trưng bày và tài liệu thường thấy phần giới thiệu liên quan đến cái móc."
+      "hanzi": "大家在总结经验时仔细分析了如何应对钩的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gōu de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống cái móc."
     }
   },
   {
@@ -19428,9 +19428,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "我们在日常生活中经常会接触到钩子。",
-      "pinyin": "Wǒmen zài rìcháng shēnghuó zhōng jīngcháng huì jiēchù dào gōu zi.",
-      "meaningVi": "Trong đời sống hằng ngày, chúng ta thường xuyên tiếp xúc với cái móc."
+      "hanzi": "记者围绕钩子这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gōu zi zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng cái móc."
     }
   },
   {
@@ -19456,9 +19456,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善构想。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gòu xiǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thụ thai cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关构想的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān gòu xiǎng de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc thụ thai."
     }
   },
   {
@@ -19484,23 +19484,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真够呛。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn gòu qiàng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đủ rồi."
+      "hanzi": "记者围绕够呛这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào gòu qiàng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đủ rồi."
     }
   },
   {
     "id": "hsk30-7-1393",
     "hanzi": "估算",
     "pinyin": "gū suàn",
-    "meaningVi": "ước tính",
+    "meaningVi": "ước tính, phỏng đoán",
     "pos": "Động từ",
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地估算。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de gū suàn.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách ước tính tốt hơn."
+      "hanzi": "在讨论相关案例时，大家提到了关于估算的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gū suàn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề ước tính, phỏng đoán."
     }
   },
   {
@@ -19521,14 +19521,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1395",
     "hanzi": "孤立",
     "pinyin": "gū lì",
-    "meaningVi": "bị cô lập",
+    "meaningVi": "cô lập, tách biệt",
     "pos": "Động từ",
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止孤立的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ gū lì de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"bị cô lập\" xảy ra."
+      "hanzi": "在集体中要学会尊重他人，不要孤立刚转学来的新同学。",
+      "pinyin": "Zài jítǐ zhōng yào xuéhuì zūnzhòng tārén, búyào gūlì gāng zhuǎnxué lái de xīn tóngxué.",
+      "meaningVi": "Trong tập thể cần học cách tôn trọng mọi người, đừng cô lập bạn học mới vừa chuyển trường tới."
     }
   },
   {
@@ -19568,9 +19568,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 56,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善沽名钓誉。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gū míng diào yù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên câu cá để nổi tiếng cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关沽名钓誉的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān gū míng diào yù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc câu cá để nổi tiếng."
     }
   },
   {
@@ -19750,23 +19750,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 57,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真骨折。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn gǔ zhé.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc gãy xương."
+      "hanzi": "大家在总结经验时仔细分析了如何应对骨折的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì gǔ zhé de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống gãy xương."
     }
   },
   {
     "id": "hsk30-7-1412",
     "hanzi": "鼓动",
     "pinyin": "gǔ dòng",
-    "meaningVi": "xúi giục",
+    "meaningVi": "xúi giục, kích động, cổ vũ",
     "pos": "Động từ",
     "level": 7,
     "lesson": 57,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地鼓动。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de gǔ dòng.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách xúi giục tốt hơn."
+      "hanzi": "事实证明，少数别有用心的人在暗中鼓动群众闹事。",
+      "pinyin": "Shìshí zhèngmíng, shǎoshù biéyǒuyòngxīn de rén zài ànzhōng gǔdòng qúnzhòng nàoshì.",
+      "meaningVi": "Thực tế chứng minh một số kẻ có ý đồ xấu đang ngấm ngầm kích động đám đông gây rối."
     }
   },
   {
@@ -19778,9 +19778,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 57,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善鼓舞。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gǔ wǔ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên khuyến khích cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于鼓舞的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gǔ wǔ de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề khuyến khích."
     }
   },
   {
@@ -19829,14 +19829,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1417",
     "hanzi": "顾不得",
     "pinyin": "gù bu de",
-    "meaningVi": "không quan tâm",
+    "meaningVi": "không kịp để tâm tới",
     "pos": "Động từ",
     "level": 7,
     "lesson": 57,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善顾不得。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn gù bu de.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên không quan tâm cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于顾不得的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú gù bu de de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề không kịp để tâm tới."
     }
   },
   {
@@ -19988,9 +19988,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 58,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善刮风。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guā fēng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nhiều gió cho ổn thỏa."
+      "hanzi": "记者围绕刮风这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào guā fēng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng nhiều gió."
     }
   },
   {
@@ -20011,14 +20011,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1430",
     "hanzi": "挂钩",
     "pinyin": "guà gōu",
-    "meaningVi": "cái móc",
+    "meaningVi": "móc nối, gắn kết với nhau",
     "pos": "Động từ",
     "level": 7,
     "lesson": 58,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地挂钩。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de guà gōu.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách cái móc tốt hơn."
+      "hanzi": "公司决定把员工的年终奖金与年度考核成绩挂钩。",
+      "pinyin": "Gōngsī juédìng bǎ yuángōng de niánzhōng jiǎngjīn yǔ niándù kǎohé chéngjì guàgōu.",
+      "meaningVi": "Công ty quyết định gắn tiền thưởng cuối năm của nhân viên với kết quả đánh giá năng lực."
     }
   },
   {
@@ -20030,9 +20030,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 58,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善挂号。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guà hào.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đăng ký cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对挂号的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì guà hào de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống đăng ký."
     }
   },
   {
@@ -20058,9 +20058,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 58,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免挂失。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn guà shī.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"báo mất\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于挂失的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú guà shī de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề báo mất."
     }
   },
   {
@@ -20095,14 +20095,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1436",
     "hanzi": "拐弯",
     "pinyin": "guǎi wān",
-    "meaningVi": "rẽ",
+    "meaningVi": "rẽ, chuyển hướng",
     "pos": "Động từ",
     "level": 7,
     "lesson": 58,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止拐弯的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ guǎi wān de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"rẽ\" xảy ra."
+      "hanzi": "前面路口向右拐弯后再走两百米就到车站了。",
+      "pinyin": "Qiánmiàn lùkǒu xiàng yòu guǎiwān hòu zài zǒu liǎngbǎi mǐ jiù dào chēzhàn le.",
+      "meaningVi": "Rẽ phải ở ngã tư phía trước rồi đi thêm hai trăm mét là tới bến xe."
     }
   },
   {
@@ -20240,9 +20240,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 58,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善观测。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guān cè.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên quan sát cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关观测的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān guān cè de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc quan sát."
     }
   },
   {
@@ -20436,9 +20436,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 59,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善管辖。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guǎn xiá.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên quyền tài phán cho ổn thỏa."
+      "hanzi": "记者围绕管辖这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào guǎn xiá zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng quyền tài phán."
     }
   },
   {
@@ -20492,9 +20492,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 59,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善贯穿。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guàn chuān.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thâm nhập cho ổn thỏa."
+      "hanzi": "记者围绕贯穿这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào guàn chuān zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng thâm nhập."
     }
   },
   {
@@ -20585,14 +20585,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1471",
     "hanzi": "灌输",
     "pinyin": "guàn shū",
-    "meaningVi": "truyền bá",
+    "meaningVi": "truyền thụ, truyền bá, nhồi nhét",
     "pos": "Động từ",
     "level": 7,
     "lesson": 59,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免灌输。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn guàn shū.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"truyền bá\"."
+      "hanzi": "老师更注重启发独立思考，而不是生硬地灌输知识。",
+      "pinyin": "Lǎoshī gèng zhùzhòng qǐfā dúlì sīkǎo, ér búshì shēngyìng de guànshū zhīshi.",
+      "meaningVi": "Giáo viên chú trọng gợi mở tư duy độc lập hơn là nhồi nhét kiến thức một cách máy móc."
     }
   },
   {
@@ -20800,9 +20800,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 60,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善归结。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guī jié.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên đi xuống cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关归结的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān guī jié de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đi xuống."
     }
   },
   {
@@ -21164,9 +21164,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 61,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善国有。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guó yǒu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thuộc sở hữu nhà nước cho ổn thỏa."
+      "hanzi": "记者围绕国有这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào guó yǒu zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng thuộc sở hữu nhà nước."
     }
   },
   {
@@ -21220,9 +21220,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 61,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善裹。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guǒ.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên bọc cho ổn thỏa."
+      "hanzi": "记者围绕裹这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào guǒ zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bọc."
     }
   },
   {
@@ -21243,14 +21243,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1518",
     "hanzi": "过不去",
     "pinyin": "guò bu qù",
-    "meaningVi": "không thể làm được",
+    "meaningVi": "làm khó, không qua khỏi",
     "pos": "Động từ",
     "level": 7,
     "lesson": 61,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真过不去。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn guò bu qù.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc không thể làm được."
+      "hanzi": "专题报道深入介绍了有关过不去的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān guò bu qù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc làm khó, không qua khỏi."
     }
   },
   {
@@ -21299,14 +21299,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1522",
     "hanzi": "过奖",
     "pinyin": "guò jiǎng",
-    "meaningVi": "được trao giải",
+    "meaningVi": "quá khen",
     "pos": "Động từ",
     "level": 7,
     "lesson": 61,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地过奖。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de guò jiǎng.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách được trao giải tốt hơn."
+      "hanzi": "您过奖了，我还有很多地方需要向各位前辈学习。",
+      "pinyin": "Nín guòjiǎng le, wǒ hái yǒu hěn duō dìfang xūyào xiàng gèwèi qiánbèi xuéxí.",
+      "meaningVi": "Anh quá khen rồi, tôi vẫn còn nhiều điều cần học hỏi ở các bậc tiền bối."
     }
   },
   {
@@ -21318,9 +21318,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 61,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善过节。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guò jié.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lễ hội cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对过节的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì guò jié de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống lễ hội."
     }
   },
   {
@@ -21360,23 +21360,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 62,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地过期。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de guò qī.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách đã hết hạn tốt hơn."
+      "hanzi": "专题报道深入介绍了有关过期的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān guò qī de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đã hết hạn."
     }
   },
   {
     "id": "hsk30-7-1527",
     "hanzi": "过日子",
     "pinyin": "guò rì zi",
-    "meaningVi": "sống cuộc sống",
+    "meaningVi": "sống cuộc sống hằng ngày, sinh sống",
     "pos": "Động từ",
     "level": 7,
     "lesson": 62,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善过日子。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn guò rì zi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên sống cuộc sống cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对过日子的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì guò rì zi de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sống cuộc sống hằng ngày, sinh sống."
     }
   },
   {
@@ -21444,9 +21444,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 62,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免过意不去。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn guò yì bù qù.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"xin lỗi\"."
+      "hanzi": "记者围绕过意不去这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào guò yì bù qù zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng xin lỗi."
     }
   },
   {
@@ -21500,9 +21500,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 62,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免咳嗽。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn ké sou.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"ho\"."
+      "hanzi": "记者围绕咳嗽这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào ké sou zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng ho."
     }
   },
   {
@@ -21528,9 +21528,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 62,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善还原。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huán yuán.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên khôi phục cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关还原的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huán yuán de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc khôi phục."
     }
   },
   {
@@ -21976,9 +21976,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 63,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善航海。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn háng hǎi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chèo thuyền cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关航海的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān háng hǎi de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc chèo thuyền."
     }
   },
   {
@@ -22069,14 +22069,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1577",
     "hanzi": "毫无",
     "pinyin": "háo wú",
-    "meaningVi": "không có gì",
+    "meaningVi": "hoàn toàn không có",
     "pos": "Động từ",
     "level": 7,
     "lesson": 64,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地毫无。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de háo wú.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách không có gì tốt hơn."
+      "hanzi": "在讨论相关案例时，大家提到了关于毫无的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú háo wú de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề hoàn toàn không có."
     }
   },
   {
@@ -22293,14 +22293,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1593",
     "hanzi": "号称",
     "pinyin": "hào chēng",
-    "meaningVi": "được biết đến như",
+    "meaningVi": "được mệnh danh là, tự xưng là",
     "pos": "Động từ",
     "level": 7,
     "lesson": 64,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何号称。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé hào chēng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách được biết đến như."
+      "hanzi": "在讨论相关案例时，大家提到了关于号称的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú hào chēng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề được mệnh danh là, tự xưng là."
     }
   },
   {
@@ -22340,9 +22340,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 64,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善耗费。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hào fèi.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tiêu thụ cho ổn thỏa."
+      "hanzi": "记者围绕耗费这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào hào fèi zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng tiêu thụ."
     }
   },
   {
@@ -22396,9 +22396,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 64,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善合唱。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hé chàng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên điệp khúc cho ổn thỏa."
+      "hanzi": "记者围绕合唱这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào hé chàng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng điệp khúc."
     }
   },
   {
@@ -22839,14 +22839,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1632",
     "hanzi": "鹤立鸡群",
     "pinyin": "hè lì jī qún",
-    "meaningVi": "nổi bật giữa đám đông",
-    "pos": "Động từ",
+    "meaningVi": "nổi bật vượt trội giữa đám đông",
+    "pos": "Thành ngữ",
     "level": 7,
     "lesson": 66,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地鹤立鸡群。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de hè lì jī qún.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách nổi bật giữa đám đông tốt hơn."
+      "hanzi": "记者围绕鹤立鸡群这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào hè lì jī qún zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng nổi bật vượt trội giữa đám đông."
     }
   },
   {
@@ -23012,9 +23012,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 66,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善轰。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hōng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên oanh tạc, nổ ầm; xua đuổi cho ổn thỏa."
+      "hanzi": "记者围绕轰这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào hōng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng oanh tạc, nổ ầm."
     }
   },
   {
@@ -23026,9 +23026,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 66,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何轰动。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé hōng dòng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách giật gân."
+      "hanzi": "在讨论相关案例时，大家提到了关于轰动的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú hōng dòng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề giật gân."
     }
   },
   {
@@ -23110,9 +23110,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 67,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善弘扬。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hóng yáng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tiến về phía trước cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对弘扬的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì hóng yáng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống tiến về phía trước."
     }
   },
   {
@@ -23264,9 +23264,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 67,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善吼。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hǒu.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên gầm lên cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关吼的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān hǒu de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc gầm lên."
     }
   },
   {
@@ -23418,9 +23418,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 67,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善后续。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hòu xù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên theo dõi cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于后续的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú hòu xù de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề theo dõi."
     }
   },
   {
@@ -23572,23 +23572,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 68,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善呼吁。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hū yù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên kháng cáo cho ổn thỏa."
+      "hanzi": "记者围绕呼吁这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào hū yù zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng kháng cáo."
     }
   },
   {
     "id": "hsk30-7-1685",
     "hanzi": "呼应",
     "pinyin": "hū yìng",
-    "meaningVi": "tiếng vọng",
+    "meaningVi": "hô ứng, phối hợp ăn ý, hưởng ứng",
     "pos": "Động từ",
     "level": 7,
     "lesson": 68,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何呼应。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé hū yìng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách tiếng vọng."
+      "hanzi": "文章开头与结尾前后呼应，结构非常严谨。",
+      "pinyin": "Wénzhāng kāitóu yǔ jiéwěi qiánhòu hūyìng, jiégòu fēicháng yánjǐn.",
+      "meaningVi": "Phần mở đầu và kết thúc bài viết hô ứng chặt chẽ với nhau, bố cục rất mạch lạc."
     }
   },
   {
@@ -23726,9 +23726,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 68,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善互助。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hù zhù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên hỗ trợ lẫn nhau, tương trợ cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对互助的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì hù zhù de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống hỗ trợ lẫn nhau, tương trợ."
     }
   },
   {
@@ -23754,9 +23754,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 68,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免糊。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn hú.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"dán, trét; cháy khét\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于糊的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú hú de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề dán, trét."
     }
   },
   {
@@ -23833,14 +23833,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1703",
     "hanzi": "哗变",
     "pinyin": "huá biàn",
-    "meaningVi": "cuộc nổi loạn",
+    "meaningVi": "nổi loạn, binh biến",
     "pos": "Động từ",
     "level": 7,
     "lesson": 69,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善哗变。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huá biàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên cuộc nổi loạn cho ổn thỏa."
+      "hanzi": "历史书记载，那支部队因粮饷断绝而发生了哗变。",
+      "pinyin": "Lìshǐshū jìzǎi, nà zhī bùduì yīn liángxiǎng duànjué ér fāshēngle huábiàn.",
+      "meaningVi": "Sử sách ghi chép rằng đội quân đó đã xảy ra binh biến vì đứt nguồn lương thực."
     }
   },
   {
@@ -23908,9 +23908,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 69,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何滑冰。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé huá bīng.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách trượt băng."
+      "hanzi": "记者围绕滑冰这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào huá bīng zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng trượt băng."
     }
   },
   {
@@ -23950,9 +23950,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 69,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何滑雪。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé huá xuě.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách trượt tuyết."
+      "hanzi": "大家在总结经验时仔细分析了如何应对滑雪的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì huá xuě de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống trượt tuyết."
     }
   },
   {
@@ -24085,14 +24085,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1721",
     "hanzi": "画龙点睛",
     "pinyin": "huà lóng diǎn jīng",
-    "meaningVi": "sự hoàn thiện",
+    "meaningVi": "tô điểm nét quyết định, làm nổi bật điểm nhấn",
     "pos": "Động từ",
     "level": 7,
     "lesson": 69,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免画龙点睛。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn huà lóng diǎn jīng.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"sự hoàn thiện\"."
+      "hanzi": "演讲结尾处的那句名言起到了画龙点睛的作用。",
+      "pinyin": "Yǎnjiǎng jiéwěi chù de nà jù míngyán qǐdàole huàlóngdiǎnjīng de zuòyòng.",
+      "meaningVi": "Câu danh ngôn ở đoạn kết bài diễn thuyết đã tạo nên điểm nhấn đắt giá."
     }
   },
   {
@@ -24183,14 +24183,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1728",
     "hanzi": "怀旧",
     "pinyin": "huái jiù",
-    "meaningVi": "nỗi nhớ",
+    "meaningVi": "hoài niệm, nhớ về quá khứ",
     "pos": "Động từ",
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地怀旧。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de huái jiù.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách nỗi nhớ tốt hơn."
+      "hanzi": "记者围绕怀旧这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào huái jiù zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng hoài niệm, nhớ về quá khứ."
     }
   },
   {
@@ -24300,9 +24300,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善缓。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huǎn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chậm cho ổn thỏa."
+      "hanzi": "记者围绕缓这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào huǎn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng chậm."
     }
   },
   {
@@ -24328,9 +24328,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "经过认真思考，团队缓缓推进了下一步工作。",
-      "pinyin": "Jīngguò rènzhēn sīkǎo, tuánduì huǎn huǎn tuījìn le xià yī bù gōngzuò.",
-      "meaningVi": "Sau khi suy nghĩ nghiêm túc, đội ngũ đã thúc đẩy công việc bước tiếp theo (chậm rãi)."
+      "hanzi": "专题报道深入介绍了有关缓缓的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huǎn huǎn de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc chậm rãi."
     }
   },
   {
@@ -24398,9 +24398,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善换成。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huàn chéng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên thay thế bằng cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对换成的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì huàn chéng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống thay thế bằng."
     }
   },
   {
@@ -24454,9 +24454,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善患。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huàn.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên chịu đựng cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对患的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì huàn de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống chịu đựng."
     }
   },
   {
@@ -24477,28 +24477,28 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1749",
     "hanzi": "患有",
     "pinyin": "huàn yǒu",
-    "meaningVi": "đau khổ vì",
+    "meaningVi": "mắc phải (bệnh)",
     "pos": "Động từ",
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真患有。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn huàn yǒu.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đau khổ vì."
+      "hanzi": "体检结果显示，这位老人患有轻微的高血压。",
+      "pinyin": "Tǐjiǎn jiéguǒ xiǎnshì, zhè wèi lǎorén huànyǒu qīngwēi de gāoxuèyā.",
+      "meaningVi": "Kết quả khám sức khỏe cho thấy cụ ông mắc bệnh cao huyết áp nhẹ."
     }
   },
   {
     "id": "hsk30-7-1750",
     "hanzi": "焕发",
     "pinyin": "huàn fā",
-    "meaningVi": "phát sáng",
+    "meaningVi": "bừng sáng, rạng rỡ sức sống",
     "pos": "Động từ",
     "level": 7,
     "lesson": 70,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善焕发。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huàn fā.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên phát sáng cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关焕发的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huàn fā de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bừng sáng, rạng rỡ sức sống."
     }
   },
   {
@@ -24762,23 +24762,23 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 71,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善晃。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên lắc lư, đung đưa; làm chói mắt cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于晃的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú huǎng de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề lắc lư, đung đưa."
     }
   },
   {
     "id": "hsk30-7-1770",
     "hanzi": "晃荡",
     "pinyin": "huàng dang",
-    "meaningVi": "đập mạnh",
+    "meaningVi": "lắc lư, đung đưa, đi lang thang",
     "pos": "Động từ",
     "level": 7,
     "lesson": 71,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真晃荡。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn huàng dang.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc đập mạnh."
+      "hanzi": "专题报道深入介绍了有关晃荡的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huàng dang de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc lắc lư, đung đưa, đi lang thang."
     }
   },
   {
@@ -24860,9 +24860,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善回归。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huí guī.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên trở lại cho ổn thỏa."
+      "hanzi": "记者围绕回归这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào huí guī zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng trở lại."
     }
   },
   {
@@ -24958,9 +24958,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善回想。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huí xiǎng.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên nhớ lại cho ổn thỏa."
+      "hanzi": "大家在总结经验时仔细分析了如何应对回想的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì huí xiǎng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống nhớ lại."
     }
   },
   {
@@ -24986,9 +24986,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "为了保证顺利进行，我们必须提前采取措施避免悔恨。",
-      "pinyin": "Wèile bǎozhèng shùnlì jìnxíng, wǒmen bìxū tíqián cǎiqǔ cuòshī bìmiǎn huǐ hèn.",
-      "meaningVi": "Để đảm bảo diễn ra thuận lợi, chúng ta phải chủ động thực hiện biện pháp tránh \"hối hận\"."
+      "hanzi": "在讨论相关案例时，大家提到了关于悔恨的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú huǐ hèn de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề hối hận."
     }
   },
   {
@@ -25000,9 +25000,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "请大家爱护公共设施，不要随意毁坏公园里的花草树木。",
-      "pinyin": "Qǐng dàjiā àihù gōnggòng shèshī, bùyào suíyì huǐhuài gōngyuán lǐ de huācǎo shùmù.",
-      "meaningVi": "Xin mọi người giữ gìn cơ sở vật chất công cộng, đừng tùy tiện phá hoại hoa cỏ cây cối trong công viên."
+      "hanzi": "专题报道深入介绍了有关毁坏的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huǐ huài de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc phá hủy."
     }
   },
   {
@@ -25056,9 +25056,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善汇聚。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huì jù.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tập hợp cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关汇聚的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huì jù de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc tập hợp."
     }
   },
   {
@@ -25070,9 +25070,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "大家在研讨会上围绕会场展开了深入交流。",
-      "pinyin": "Dàjiā zài yántǎohuì shàng wéirào huì chǎng zhǎnkāi le shēnrù jiāoliú.",
-      "meaningVi": "Mọi người đã trao đổi sâu rộng xoay quanh địa điểm tại hội thảo."
+      "hanzi": "大家在总结经验时仔细分析了如何应对会场的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì huì chǎng de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống địa điểm."
     }
   },
   {
@@ -25093,14 +25093,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1793",
     "hanzi": "会晤",
     "pinyin": "huì wù",
-    "meaningVi": "cuộc họp",
+    "meaningVi": "hội kiến, gặp mặt cấp cao",
     "pos": "Động từ",
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地会晤。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de huì wù.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách cuộc họp tốt hơn."
+      "hanzi": "两国代表昨天下午在首都宾馆举行了正式会晤。",
+      "pinyin": "Liǎng guó dàibiǎo zuótiān xiàwǔ zài shǒudū bīnguǎn jǔxíngle zhèngshì huìwù.",
+      "meaningVi": "Đại diện hai nước đã có cuộc hội kiến chính thức tại khách sạn thủ đô vào chiều qua."
     }
   },
   {
@@ -25112,9 +25112,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善会意。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huì yì.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên hiểu cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关会意的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huì yì de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc hiểu."
     }
   },
   {
@@ -25168,9 +25168,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 72,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善昏迷。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn hūn mí.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên hôn mê cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关昏迷的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān hūn mí de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc hôn mê."
     }
   },
   {
@@ -25247,14 +25247,14 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "id": "hsk30-7-1804",
     "hanzi": "混淆",
     "pinyin": "hùn xiáo",
-    "meaningVi": "nhầm lẫn",
+    "meaningVi": "đánh đồng, làm lẫn lộn",
     "pos": "Động từ",
     "level": 7,
     "lesson": 73,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真混淆。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn hùn xiáo.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc nhầm lẫn."
+      "hanzi": "记者围绕混淆这一现象采访了多位行业专家。",
+      "pinyin": "Jìzhě wéirào hùn xiáo zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
+      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đánh đồng, làm lẫn lộn."
     }
   },
   {
@@ -25280,9 +25280,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 73,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善豁。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn huá.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên dự phòng cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关豁的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huá de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc dự phòng."
     }
   },
   {
@@ -25616,9 +25616,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 74,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地获悉。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de huò xī.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách đã học tốt hơn."
+      "hanzi": "专题报道深入介绍了有关获悉的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān huò xī de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đã học."
     }
   },
   {
@@ -25784,9 +25784,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 74,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善积。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn jī.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tích lũy cho ổn thỏa."
+      "hanzi": "专题报道深入介绍了有关积的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān jī de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc tích lũy."
     }
   },
   {
@@ -25798,9 +25798,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 74,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何积淀。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé jī diàn.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách sự tích lũy."
+      "hanzi": "大家在总结经验时仔细分析了如何应对积淀的情形。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì jī diàn de qíngxíng.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống sự tích lũy."
     }
   },
   {
@@ -25938,9 +25938,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 75,
     "example": {
-      "hanzi": "老师提醒我们，在遇到类似任务时应当妥善激化。",
-      "pinyin": "Lǎoshī tíxǐng wǒmen, zài yùdào lèisì rènwu shí yīngdāng tuǒshàn jī huà.",
-      "meaningVi": "Thầy giáo nhắc chúng tôi khi gặp nhiệm vụ tương tự nên tăng cường cho ổn thỏa."
+      "hanzi": "在讨论相关案例时，大家提到了关于激化的话题。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú jī huà de huàtí.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề tăng cường."
     }
   },
   {
@@ -25952,9 +25952,9 @@ export const HSK30_7_WORDS: VocabWord[] = [
     "level": 7,
     "lesson": 75,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止激活的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ jī huó de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"kích hoạt\" xảy ra."
+      "hanzi": "专题报道深入介绍了有关激活的实际表现。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān jī huó de shíjì biǎoxiàn.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc kích hoạt."
     }
   },
   {

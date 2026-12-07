@@ -667,7 +667,7 @@ export const SENTENCE_ORDER_ITEMS: SentenceOrderItem[] = [
     level: 7,
     chunks: ['鉴于', '前期调研数据', '尚不够充分，', '委员会暂缓了', '该方案的审批。'],
     pinyin: "Jiànyú qiánqī diàoyán shùjù shàng búgòu chōngfèn, wěiyuánhuì zànhuǎnle gāi fāng'àn de shěnpī.",
-    meaningVi: 'Xét thấy dữ liệu khảo sát giai đoạn đầu vẫn chưa đủ đầy đủ, ủy ban đã tạm hoãn việc phê duyệt phương án đó.',
+    meaningVi: 'Xét thấy dữ liệu khảo sát giai đoạn đầu vẫn chưa đầy đủ, ủy ban đã tạm hoãn việc phê duyệt phương án đó.',
     grammarHintVi: 'Giới từ văn viết 鉴于 ("xét thấy") mở đầu mệnh đề căn cứ thực tế dẫn tới quyết định.',
   },
   {
