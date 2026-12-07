@@ -117,28 +117,28 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-009",
     "hanzi": "办公",
     "pinyin": "bàn gōng",
-    "meaningVi": "văn phòng",
+    "meaningVi": "làm việc (văn phòng), xử lý công vụ",
     "pos": "Động từ",
     "level": 6,
     "lesson": 1,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地办公。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de bàn gōng.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách văn phòng tốt hơn."
+      "hanzi": "现在越来越多公司采用线上线下结合的灵活办公方式。",
+      "pinyin": "Xiànzài yuèláiyuè duō gōngsī cǎiyòng xiànshàng xiànxià jiéhé de línghuó bàngōng fāngshì.",
+      "meaningVi": "Hiện nay ngày càng nhiều công ty áp dụng hình thức làm việc linh hoạt kết hợp trực tuyến và trực tiếp."
     }
   },
   {
     "id": "hsk30-6-010",
     "hanzi": "办事处",
     "pinyin": "bàn shì chù",
-    "meaningVi": "văn phòng",
+    "meaningVi": "văn phòng đại diện, phòng giao dịch",
     "pos": "Danh từ",
     "level": 6,
     "lesson": 1,
     "example": {
-      "hanzi": "报告中详细介绍了有关办事处的最新进展。",
-      "pinyin": "Bàogào zhōng xiángxì jièshào le yǒuguān bàn shì chù de zuìxīn jìnzhǎn.",
-      "meaningVi": "Trong báo cáo đã giới thiệu chi tiết những tiến triển mới nhất về văn phòng."
+      "hanzi": "这家外贸公司在东南亚多个主要港口城市都设有办事处。",
+      "pinyin": "Zhè jiā wàimào gōngsī zài Dōngnányà duō ge zhǔyào gǎngkǒu chéngshì dōu shèyǒu bànshìchù.",
+      "meaningVi": "Công ty thương mại này có đặt văn phòng đại diện tại nhiều thành phố cảng lớn ở Đông Nam Á."
     }
   },
   {
@@ -2768,9 +2768,9 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "level": 6,
     "lesson": 8,
     "example": {
-      "hanzi": "意识到自己的错误后，他主动向同事道了歉。",
-      "pinyin": "Yìshídào zìjǐ de cuòwù hòu, tā zhǔdòng xiàng tóngshì dàole qiàn.",
-      "meaningVi": "Sau khi nhận ra lỗi của mình, anh ấy đã chủ động xin lỗi đồng nghiệp."
+      "hanzi": "意识到自己的错误后，他主动向同事诚恳道歉。",
+      "pinyin": "Yìshídào zìjǐ de cuòwù hòu, tā zhǔdòng xiàng tóngshì chéngkěn dàoqiàn.",
+      "meaningVi": "Sau khi nhận ra sai lầm của mình, anh ấy đã chủ động chân thành xin lỗi đồng nghiệp."
     }
   },
   {
@@ -3519,14 +3519,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-252",
     "hanzi": "反问",
     "pinyin": "fǎn wèn",
-    "meaningVi": "câu hỏi tu từ",
+    "meaningVi": "hỏi vặn lại, phản vấn",
     "pos": "Động từ",
     "level": 6,
     "lesson": 11,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何反问。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé fǎn wèn.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách câu hỏi tu từ."
+      "hanzi": "面对对方毫无依据的指责，他冷静地反问了一句。",
+      "pinyin": "Miànduì duìfāng háowú yījù de zhǐzé, tā lěngjìng de fǎnwènle yí jù.",
+      "meaningVi": "Trước lời chỉ trích vô căn cứ của đối phương, anh ấy bình tĩnh hỏi vặn lại một câu."
     }
   },
   {
@@ -4261,7 +4261,7 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-305",
     "hanzi": "革新",
     "pinyin": "gé xīn",
-    "meaningVi": "sự đổi mới",
+    "meaningVi": "đổi mới, cải cách",
     "pos": "Động từ",
     "level": 6,
     "lesson": 13,
@@ -6912,9 +6912,9 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "level": 6,
     "lesson": 20,
     "example": {
-      "hanzi": "报告中详细介绍了有关考题的最新进展。",
-      "pinyin": "Bàogào zhōng xiángxì jièshào le yǒuguān kǎo tí de zuìxīn jìnzhǎn.",
-      "meaningVi": "Trong báo cáo đã giới thiệu chi tiết những tiến triển mới nhất về câu hỏi thi."
+      "hanzi": "专题报道深入介绍了考题的实际影响。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole kǎo tí de shíjì yǐngxiǎng.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về tác động thực tế của việc câu hỏi thi."
     }
   },
   {
@@ -7061,14 +7061,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-505",
     "hanzi": "矿",
     "pinyin": "kuàng",
-    "meaningVi": "của tôi",
+    "meaningVi": "mỏ, quặng, khoáng sản",
     "pos": "Danh từ",
     "level": 6,
     "lesson": 21,
     "example": {
-      "hanzi": "大家在研讨会上围绕矿展开了深入交流。",
-      "pinyin": "Dàjiā zài yántǎohuì shàng wéirào kuàng zhǎnkāi le shēnrù jiāoliú.",
-      "meaningVi": "Mọi người đã trao đổi sâu rộng xoay quanh của tôi tại hội thảo."
+      "hanzi": "地质勘探队在山区发现了一座储量丰富的铁矿。",
+      "pinyin": "Dìzhì kāntànduì zài shānqū fāxiànle yí zuò chǔliàng fēngfù de tiěkuàng.",
+      "meaningVi": "Đội khảo sát địa chất đã phát hiện một mỏ sắt trữ lượng dồi dào ở vùng núi."
     }
   },
   {
@@ -9455,14 +9455,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-676",
     "hanzi": "融合",
     "pinyin": "róng hé",
-    "meaningVi": "sự kết hợp",
+    "meaningVi": "hòa hợp, dung hợp, kết hợp hài hòa",
     "pos": "Động từ",
     "level": 6,
     "lesson": 28,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地融合。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de róng hé.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách sự kết hợp tốt hơn."
+      "hanzi": "这座博物馆把传统园林风格和现代建筑技术完美融合在了一起。",
+      "pinyin": "Zhè zuò bówùguǎn bǎ chuántǒng yuánlín fēnggé hé xiàndài jiànzhù jìshù wánměi rónghé zàile yìqǐ.",
+      "meaningVi": "Bảo tàng này đã kết hợp hài hòa giữa phong cách sân vườn truyền thống và kỹ thuật kiến trúc hiện đại."
     }
   },
   {
@@ -9707,14 +9707,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-694",
     "hanzi": "伤员",
     "pinyin": "shāng yuán",
-    "meaningVi": "bị thương",
+    "meaningVi": "thương binh, người bị thương",
     "pos": "Danh từ",
     "level": 6,
     "lesson": 28,
     "example": {
-      "hanzi": "报告中详细介绍了有关伤员的最新进展。",
-      "pinyin": "Bàogào zhōng xiángxì jièshào le yǒuguān shāng yuán de zuìxīn jìnzhǎn.",
-      "meaningVi": "Trong báo cáo đã giới thiệu chi tiết những tiến triển mới nhất về bị thương."
+      "hanzi": "医护人员正全力以赴救治事故中送来的每一位伤员。",
+      "pinyin": "Yīhù rényuán zhèng quánlìyǐfù jiùzhì shìgù zhōng sònglái de měi yí wèi shāngyuán.",
+      "meaningVi": "Đội ngũ y bác sĩ đang dốc toàn lực cứu chữa từng người bị thương được đưa tới sau tai nạn."
     }
   },
   {
@@ -9777,14 +9777,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-699",
     "hanzi": "上市",
     "pinyin": "shàng shì",
-    "meaningVi": "đã niêm yết",
+    "meaningVi": "lên sàn (chứng khoán), tung ra thị trường",
     "pos": "Động từ",
     "level": 6,
     "lesson": 28,
     "example": {
-      "hanzi": "大家在总结经验时仔细分析了如何应对上市的情形。",
-      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì shàng shì de qíngxíng.",
-      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống đã niêm yết."
+      "hanzi": "每年夏天刚上市的新鲜荔枝总是特别受市民欢迎。",
+      "pinyin": "Měinián xiàtiān gāng shàngshì de xīnxiān lìzhī zǒngshì tèbié shòu shìmín huānyíng.",
+      "meaningVi": "Vải thiều tươi mới vào vụ tung ra thị trường mỗi dịp hè luôn rất được người dân ưa chuộng."
     }
   },
   {
@@ -10267,14 +10267,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-734",
     "hanzi": "收养",
     "pinyin": "shōu yǎng",
-    "meaningVi": "nhận con nuôi",
+    "meaningVi": "nhận nuôi (con nuôi)",
     "pos": "Động từ",
     "level": 6,
     "lesson": 30,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真收养。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn shōu yǎng.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc nhận con nuôi."
+      "hanzi": "那对善良的夫妇收养了一只被遗弃在公园门口的小狗。",
+      "pinyin": "Nà duì shànliáng de fūfù shōuyǎngle yì zhī bèi yíqì zài gōngyuán ménkǒu de xiǎogǒu.",
+      "meaningVi": "Cặp vợ chồng tốt bụng ấy đã nhận nuôi một chú chó nhỏ bị bỏ rơi trước cổng công viên."
     }
   },
   {
@@ -11919,7 +11919,7 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-852",
     "hanzi": "牺牲",
     "pinyin": "xī shēng",
-    "meaningVi": "sự hy sinh",
+    "meaningVi": "hy sinh",
     "pos": "Động từ",
     "level": 6,
     "lesson": 35,
@@ -12675,7 +12675,7 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-906",
     "hanzi": "压迫",
     "pinyin": "yā pò",
-    "meaningVi": "sự áp bức",
+    "meaningVi": "áp bức, đè nén",
     "pos": "Động từ",
     "level": 6,
     "lesson": 37,
@@ -13697,7 +13697,7 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-979",
     "hanzi": "娱乐",
     "pinyin": "yú lè",
-    "meaningVi": "sự giải trí",
+    "meaningVi": "giải trí, tiêu khiển",
     "pos": "Động từ",
     "level": 6,
     "lesson": 40,
@@ -14523,14 +14523,14 @@ export const HSK30_6_WORDS: VocabWord[] = [
     "id": "hsk30-6-1038",
     "hanzi": "这就是说",
     "pinyin": "zhè jiù shì shuō",
-    "meaningVi": "đó là để nói",
+    "meaningVi": "tức là, điều đó có nghĩa là",
     "pos": "Liên từ",
     "level": 6,
     "lesson": 42,
     "example": {
-      "hanzi": "专题报道深入介绍了有关这就是说的实际表现。",
-      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān zhè jiù shì shuō de shíjì biǎoxiàn.",
-      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc đó là để nói."
+      "hanzi": "最后一班公交车已经开走了，这就是说我们得走回去。",
+      "pinyin": "Zuìhòu yì bān gōngjiāochē yǐjīng kāizǒule, zhè jiùshì shuō wǒmen děi zǒu huíqù.",
+      "meaningVi": "Chuyến xe buýt cuối cùng đã chạy mất rồi, điều đó có nghĩa là chúng ta phải đi bộ về."
     }
   },
   {

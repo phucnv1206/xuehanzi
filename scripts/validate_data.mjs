@@ -213,6 +213,10 @@ for (const level of ALL_HSK_LEVELS) {
       if (/\d/.test(w.example.pinyin) || /u:|˙/i.test(w.example.pinyin)) {
         err(`${label}: example.pinyin has digits or raw CEDICT markers "${w.example.pinyin}"`);
       }
+      const cleanTarget = w.hanzi.replace(/[（(][^）)]*[）)]/g, '').trim();
+      if (!w.example.hanzi.includes(w.hanzi) && (!cleanTarget || !w.example.hanzi.includes(cleanTarget))) {
+        err(`${label}: example.hanzi "${w.example.hanzi}" does not contain "${w.hanzi}"`);
+      }
     }
   }
 }

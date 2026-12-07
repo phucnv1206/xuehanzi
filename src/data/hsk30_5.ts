@@ -1942,9 +1942,9 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "level": 5,
     "lesson": 6,
     "example": {
-      "hanzi": "站在山顶眺望大海，我此刻的心情无比舒畅。",
-      "pinyin": "Zhàn zài shāndǐng tiàowàng dàhǎi, wǒ cǐkè de xīnqíng wúbǐ shūchàng.",
-      "meaningVi": "Đứng trên đỉnh núi ngắm nhìn biển khơi, tâm trạng lúc này của tôi vô cùng sảng khoái."
+      "hanzi": "在讨论相关案例时，大家提到了此刻。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole cǐ kè.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến việc vào lúc này."
     }
   },
   {
@@ -2063,14 +2063,14 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-148",
     "hanzi": "答",
     "pinyin": "dā",
-    "meaningVi": "câu trả lời",
+    "meaningVi": "trả lời, đáp lại",
     "pos": "Động từ",
     "level": 5,
     "lesson": 6,
     "example": {
-      "hanzi": "在日常工作中，团队成员经常需要认真答。",
-      "pinyin": "Zài rìcháng gōngzuò zhōng, tuánduì chéngyuán jīngcháng xūyào rènzhēn dā.",
-      "meaningVi": "Trong công việc hằng ngày, các thành viên nhóm thường cần nghiêm túc câu trả lời."
+      "hanzi": "在讨论相关案例时，大家提到了答。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole dā.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến việc trả lời, đáp lại."
     }
   },
   {
@@ -3001,14 +3001,14 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-215",
     "hanzi": "对立",
     "pinyin": "duì lì",
-    "meaningVi": "sự phản đối",
+    "meaningVi": "đối lập, đối kháng",
     "pos": "Động từ",
     "level": 5,
     "lesson": 9,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地对立。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de duì lì.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách sự phản đối tốt hơn."
+      "hanzi": "双方团队不应该彼此对立，而应当加强沟通合作。",
+      "pinyin": "Shuāngfāng tuánduì bù yīnggāi bǐcǐ duìlì, ér yīngdāng jiāqiáng gōutōng hézuò.",
+      "meaningVi": "Hai nhóm không nên đối lập với nhau mà cần tăng cường trao đổi và hợp tác."
     }
   },
   {
@@ -3337,7 +3337,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-239",
     "hanzi": "分离",
     "pinyin": "fēn lí",
-    "meaningVi": "sự tách biệt",
+    "meaningVi": "tách rời, chia lìa",
     "pos": "Động từ",
     "level": 5,
     "lesson": 10,
@@ -3603,7 +3603,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-258",
     "hanzi": "干扰",
     "pinyin": "gān rǎo",
-    "meaningVi": "sự can thiệp",
+    "meaningVi": "can thiệp, quấy nhiễu",
     "pos": "Động từ",
     "level": 5,
     "lesson": 11,
@@ -3617,14 +3617,14 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-259",
     "hanzi": "干预",
     "pinyin": "gān yù",
-    "meaningVi": "sự can thiệp",
+    "meaningVi": "can thiệp",
     "pos": "Động từ",
     "level": 5,
     "lesson": 11,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地干预。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de gān yù.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách sự can thiệp tốt hơn."
+      "hanzi": "家长在引导孩子独立思考时，不要过多干预他们的决定。",
+      "pinyin": "Jiāzhǎng zài yǐndǎo háizi dúlì sīkǎo shí, búyào guòduō gānyù tāmen de juédìng.",
+      "meaningVi": "Cha mẹ khi rèn con tư duy độc lập không nên can thiệp quá sâu vào quyết định của con."
     }
   },
   {
@@ -5073,7 +5073,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-363",
     "hanzi": "继承",
     "pinyin": "jì chéng",
-    "meaningVi": "sự kế thừa",
+    "meaningVi": "kế thừa, thừa kế",
     "pos": "Động từ",
     "level": 5,
     "lesson": 15,
@@ -5759,7 +5759,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-412",
     "hanzi": "竞争",
     "pinyin": "jìng zhēng",
-    "meaningVi": "sự cạnh tranh",
+    "meaningVi": "cạnh tranh, thi đua",
     "pos": "Động từ",
     "level": 5,
     "lesson": 17,
@@ -6711,7 +6711,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-480",
     "hanzi": "流通",
     "pinyin": "liú tōng",
-    "meaningVi": "sự lưu thông",
+    "meaningVi": "lưu thông, lưu hành",
     "pos": "Động từ",
     "level": 5,
     "lesson": 20,
@@ -8181,7 +8181,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-585",
     "hanzi": "强迫",
     "pinyin": "qiǎng pò",
-    "meaningVi": "bị ép buộc",
+    "meaningVi": "cưỡng ép, ép buộc",
     "pos": "Động từ",
     "level": 5,
     "lesson": 24,
@@ -10995,7 +10995,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-786",
     "hanzi": "污染",
     "pinyin": "wū rǎn",
-    "meaningVi": "sự ô nhiễm",
+    "meaningVi": "gây ô nhiễm, làm ô nhiễm",
     "pos": "Động từ",
     "level": 5,
     "lesson": 32,
@@ -11121,7 +11121,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-795",
     "hanzi": "误解",
     "pinyin": "wù jiě",
-    "meaningVi": "sự hiểu lầm",
+    "meaningVi": "hiểu lầm, hiểu nhầm",
     "pos": "Động từ",
     "level": 5,
     "lesson": 32,
@@ -11877,7 +11877,7 @@ export const HSK30_5_WORDS: VocabWord[] = [
     "id": "hsk30-5-849",
     "hanzi": "许可",
     "pinyin": "xǔ kě",
-    "meaningVi": "sự cho phép",
+    "meaningVi": "cho phép, cấp phép",
     "pos": "Động từ",
     "level": 5,
     "lesson": 34,

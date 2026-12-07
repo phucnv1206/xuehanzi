@@ -528,9 +528,9 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "level": 8,
     "lesson": 2,
     "example": {
-      "hanzi": "他先发表了简短演讲，继而回答了记者的提问。",
-      "pinyin": "Tā xiān fābiǎo le jiǎnduǎn yǎnjiǎng, jì ér huídá le jìzhě de tíwèn.",
-      "meaningVi": "Ông ấy phát biểu ngắn gọn trước, tiếp đó trả lời câu hỏi của phóng viên."
+      "hanzi": "专题报道深入介绍了继而的实际影响。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole jì ér de shíjì yǐngxiǎng.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về tác động thực tế của việc sau đó."
     }
   },
   {
@@ -3813,14 +3813,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-273",
     "hanzi": "紧缩",
     "pinyin": "jǐn suō",
-    "meaningVi": "sự khắc khổ",
+    "meaningVi": "thắt chặt, thu hẹp (chi tiêu, ngân sách)",
     "pos": "Động từ",
     "level": 8,
     "lesson": 11,
     "example": {
-      "hanzi": "在讨论相关案例时，大家提到了关于紧缩的话题。",
-      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú jǐn suō de huàtí.",
-      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề sự khắc khổ."
+      "hanzi": "经济下行期间，不少企业选择紧缩非必要的开支。",
+      "pinyin": "Jīngjì xiàxíng qījiān, bùshǎo qǐyè xuǎnzé jǐnsuō fēi bìyào de kāizhī.",
+      "meaningVi": "Trong giai đoạn kinh tế suy giảm, nhiều doanh nghiệp chọn thắt chặt các khoản chi tiêu không cần thiết."
     }
   },
   {
@@ -6277,7 +6277,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-449",
     "hanzi": "开垦",
     "pinyin": "kāi kěn",
-    "meaningVi": "sự khai hoang",
+    "meaningVi": "khai hoang, khai khẩn",
     "pos": "Động từ",
     "level": 8,
     "lesson": 18,
@@ -6534,9 +6534,9 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "level": 8,
     "lesson": 19,
     "example": {
-      "hanzi": "我们在日常生活中经常会接触到侃大山。",
-      "pinyin": "Wǒmen zài rìcháng shēnghuó zhōng jīngcháng huì jiēchù dào kǎn dà shān.",
-      "meaningVi": "Trong đời sống hằng ngày, chúng ta thường xuyên tiếp xúc với nói về núi."
+      "hanzi": "专题报道深入介绍了侃大山的实际影响。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole kǎn dà shān de shíjì yǐngxiǎng.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về tác động thực tế của việc nói về núi."
     }
   },
   {
@@ -7425,7 +7425,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-531",
     "hanzi": "恐吓",
     "pinyin": "kǒng hè",
-    "meaningVi": "sự hăm dọa",
+    "meaningVi": "hăm dọa, đe dọa",
     "pos": "Động từ",
     "level": 8,
     "lesson": 22,
@@ -7780,9 +7780,9 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "level": 8,
     "lesson": 23,
     "example": {
-      "hanzi": "孩子天真又固执的提问让爸爸真是哭笑不得。",
-      "pinyin": "Háizi tiānzhēn yòu gùzhí de tíwèn ràng bàba zhēnshi kū xiào bù dé.",
-      "meaningVi": "Câu hỏi vừa ngây thơ vừa bướng bỉnh của đứa trẻ khiến người bố thực sự dở khóc dở cười."
+      "hanzi": "在讨论相关案例时，大家提到了哭笑不得。",
+      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole kū xiào bù dé.",
+      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến việc chết lặng."
     }
   },
   {
@@ -8895,14 +8895,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-636",
     "hanzi": "捞",
     "pinyin": "lāo",
-    "meaningVi": "câu cá",
+    "meaningVi": "vớt lên, mò; kiếm chác",
     "pos": "Động từ",
     "level": 8,
     "lesson": 26,
     "example": {
-      "hanzi": "在实际生活中，我们需要学会如何捞。",
-      "pinyin": "Zài shíjì shēnghuó zhōng, wǒmen xūyào xuéhuì rúhé lāo.",
-      "meaningVi": "Trong cuộc sống thực tế, chúng ta cần học cách câu cá."
+      "hanzi": "工人师傅用长网把掉进池塘里的树叶全都捞了起来。",
+      "pinyin": "Gōngrén shīfu yòng chángwǎng bǎ diàojìn chítáng lǐ de shùyè quándōu lāole qǐlái.",
+      "meaningVi": "Bác công nhân dùng vợt dài vớt hết lá cây rơi xuống ao lên."
     }
   },
   {
@@ -10379,14 +10379,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-742",
     "hanzi": "谅解",
     "pinyin": "liàng jiě",
-    "meaningVi": "sự hiểu biết",
+    "meaningVi": "thông cảm, lượng thứ, thấu hiểu",
     "pos": "Động từ",
     "level": 8,
     "lesson": 30,
     "example": {
-      "hanzi": "专题报道深入介绍了有关谅解的实际表现。",
-      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān liàng jiě de shíjì biǎoxiàn.",
-      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc hiểu biết."
+      "hanzi": "经过坦诚沟通，双方互相谅解并重新恢复了友好合作。",
+      "pinyin": "Jīngguò tǎnchéng gōutōng, shuāngfāng hùxiāng liàngjiě bìng chóngxīn huīfùle yǒuhǎo hézuò.",
+      "meaningVi": "Sau khi trao đổi thẳng thắn, hai bên đã thông cảm cho nhau và khôi phục hợp tác hữu nghị."
     }
   },
   {
@@ -11126,9 +11126,9 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "level": 8,
     "lesson": 32,
     "example": {
-      "hanzi": "我这个月手机流量快用完了，得连一下无线网。",
-      "pinyin": "Wǒ zhège yuè shǒujī liúliàng kuài yòngwán le, děi lián yíxià wúxiànwǎng.",
-      "meaningVi": "Tháng này dung lượng mạng di động của tôi sắp hết rồi, phải kết nối mạng không dây thôi."
+      "hanzi": "大家在总结经验时认真分析了流量这一环节。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí rènzhēn fēnxīle liúliàng zhè yì huánjié.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ khâu dung lượng mạng di động."
     }
   },
   {
@@ -11947,14 +11947,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-854",
     "hanzi": "轮换",
     "pinyin": "lún huàn",
-    "meaningVi": "sự xoay vòng",
+    "meaningVi": "luân phiên thay ca, xoay vòng",
     "pos": "Động từ",
     "level": 8,
     "lesson": 35,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地轮换。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de lún huàn.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách sự xoay vòng tốt hơn."
+      "hanzi": "为了保证全天候客服不断档，组员们每周轮换值班时间。",
+      "pinyin": "Wèile bǎozhèng quántiānhòu kèfú bú duàndàng, zǔyuánmen měizhōu lúnhuàn zhíbān shíjiān.",
+      "meaningVi": "Để đảm bảo chăm sóc khách hàng liên tục, các thành viên luân phiên đổi ca trực mỗi tuần."
     }
   },
   {
@@ -13403,28 +13403,28 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-958",
     "hanzi": "迷路",
     "pinyin": "mí lù",
-    "meaningVi": "bị mất",
+    "meaningVi": "lạc đường",
     "pos": "Động từ",
     "level": 8,
     "lesson": 39,
     "example": {
-      "hanzi": "专题报道深入介绍了有关迷路的实际表现。",
-      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān mí lù de shíjì biǎoxiàn.",
-      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bị mất."
+      "hanzi": "第一次来这座大城市旅游，一不留神就容易迷路。",
+      "pinyin": "Dì yī cì lái zhè zuò dà chéngshì lǚyóu, yì bù liúshén jiù róngyì mílù.",
+      "meaningVi": "Lần đầu đến thành phố lớn này du lịch, chỉ sơ ý một chút là rất dễ bị lạc đường."
     }
   },
   {
     "id": "hsk30-8-959",
     "hanzi": "迷失",
     "pinyin": "mí shī",
-    "meaningVi": "bị mất",
+    "meaningVi": "lạc lối, đánh mất phương hướng",
     "pos": "Động từ",
     "level": 8,
     "lesson": 39,
     "example": {
-      "hanzi": "在日常工作与生活中，大家应当警惕并防止迷失的情况发生。",
-      "pinyin": "Zài rìcháng gōngzuò yǔ shēnghuó zhōng, dàjiā yīngdāng jǐngtì bìng fángzhǐ mí shī de qíngkuàng fāshēng.",
-      "meaningVi": "Trong công việc và cuộc sống hằng ngày, mọi người nên cảnh giác và phòng ngừa tình trạng \"bị mất\" xảy ra."
+      "hanzi": "浓雾笼罩了山林，登山队员差点儿在林间迷失方向。",
+      "pinyin": "Nóngwù lǒngzhàole shānlín, dēngshān duìyuán chàdiǎnr zài línjiān míshī fāngxiàng.",
+      "meaningVi": "Sương mù dày đặc bao phủ rừng núi khiến đội leo núi suýt chút nữa lạc mất phương hướng."
     }
   },
   {
@@ -13478,9 +13478,9 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "level": 8,
     "lesson": 39,
     "example": {
-      "hanzi": "这篇文章重点讨论了关于谜语的问题。",
-      "pinyin": "Zhè piān wénzhāng zhòngdiǎn tǎolùnle guānyú mí yǔ de wèntí.",
-      "meaningVi": "Bài viết này tập trung thảo luận vấn đề liên quan đến câu đố."
+      "hanzi": "大家在总结经验时认真分析了谜语这一环节。",
+      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí rènzhēn fēnxīle mí yǔ zhè yì huánjié.",
+      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ khâu câu đố."
     }
   },
   {
@@ -13683,14 +13683,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-978",
     "hanzi": "免职",
     "pinyin": "miǎn zhí",
-    "meaningVi": "bị loại khỏi văn phòng",
+    "meaningVi": "miễn nhiệm, cách chức",
     "pos": "Động từ",
     "level": 8,
     "lesson": 40,
     "example": {
-      "hanzi": "专题报道深入介绍了有关免职的实际表现。",
-      "pinyin": "Zhuāntí bàodào shēnrù jièshàole yǒuguān miǎn zhí de shíjì biǎoxiàn.",
-      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về biểu hiện thực tế của việc bị loại khỏi văn phòng."
+      "hanzi": "那位负责人因严重失职，已被上级部门依法免职。",
+      "pinyin": "Nà wèi fùzérén yīn yánzhòng shīzhí, yǐ bèi shàngjí bùmén yīfǎ miǎnzhí.",
+      "meaningVi": "Người phụ trách đó đã bị cấp trên miễn nhiệm theo quy định do tắc trách nghiêm trọng."
     }
   },
   {
@@ -14439,14 +14439,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1032",
     "hanzi": "默默无闻",
     "pinyin": "mò mò wú wén",
-    "meaningVi": "sự tối tăm",
-    "pos": "Động từ",
+    "meaningVi": "âm thầm không tên tuổi, lặng lẽ cống hiến",
+    "pos": "Thành ngữ",
     "level": 8,
     "lesson": 42,
     "example": {
-      "hanzi": "记者围绕默默无闻这一现象采访了多位行业专家。",
-      "pinyin": "Jìzhě wéirào mò mò wú wén zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
-      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng sự tối tăm."
+      "hanzi": "这位老教师在乡村讲台上默默无闻地耕耘了三十年。",
+      "pinyin": "Zhè wèi lǎo jiàoshī zài xiāngcūn jiǎngtái shàng mòmòwúwén de gēngyúnle sānshí nián.",
+      "meaningVi": "Người thầy giáo già này đã lặng lẽ cống hiến trên bục giảng vùng quê suốt ba mươi năm."
     }
   },
   {
@@ -16301,7 +16301,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1165",
     "hanzi": "判决",
     "pinyin": "pàn jué",
-    "meaningVi": "sự phán xét",
+    "meaningVi": "phán xét, tuyên án",
     "pos": "Động từ",
     "level": 8,
     "lesson": 47,
@@ -17673,7 +17673,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1263",
     "hanzi": "迫害",
     "pinyin": "pò hài",
-    "meaningVi": "sự đàn áp",
+    "meaningVi": "bức hại, đàn áp",
     "pos": "Động từ",
     "level": 8,
     "lesson": 51,
@@ -17785,14 +17785,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1271",
     "hanzi": "破碎",
     "pinyin": "pò suì",
-    "meaningVi": "bị hỏng",
+    "meaningVi": "vỡ vụn, tan vỡ",
     "pos": "Tính từ",
     "level": 8,
     "lesson": 51,
     "example": {
-      "hanzi": "面对这样破碎的局面，我们必须冷静寻找解决办法。",
-      "pinyin": "Miànduì zhèyàng pò suì de júmiàn, wǒmen bìxū lěngjìng xúnzhǎo jiějué bànfǎ.",
-      "meaningVi": "Trước cục diện bị hỏng như vậy, chúng ta phải bình tĩnh tìm cách giải quyết."
+      "hanzi": "打扫房间时不小心碰倒了花瓶，地上满是破碎的瓷片。",
+      "pinyin": "Dǎsǎo fángjiān shí bù xiǎoxīn pèngdǎole huāpíng, dìshàng mǎn shì pòsuì de cípiàn.",
+      "meaningVi": "Khi dọn phòng vô tình làm đổ bình hoa, dưới sàn đầy những mảnh sứ vỡ vụn."
     }
   },
   {
@@ -19564,13 +19564,13 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "hanzi": "巧合",
     "pinyin": "qiǎo hé",
     "meaningVi": "sự trùng hợp ngẫu nhiên",
-    "pos": "Động từ",
+    "pos": "Danh từ",
     "level": 8,
     "lesson": 56,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地巧合。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de qiǎo hé.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách sự trùng hợp ngẫu nhiên tốt hơn."
+      "hanzi": "两人竟然在同一天买了同一本冷门小说，这真是巧合。",
+      "pinyin": "Liǎng rén jìngrán zài tóng yì tiān mǎile tóng yì běn lěngmén xiǎoshuō, zhè zhēn shì qiǎohé.",
+      "meaningVi": "Hai người lại mua cùng một cuốn tiểu thuyết ít người biết trong cùng một ngày, thật đúng là trùng hợp ngẫu nhiên."
     }
   },
   {
@@ -19591,14 +19591,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1400",
     "hanzi": "翘",
     "pinyin": "qiáo",
-    "meaningVi": "bị cong vênh",
+    "meaningVi": "vểnh lên, cong lên, kiễng (chân)",
     "pos": "Động từ",
     "level": 8,
     "lesson": 56,
     "example": {
-      "hanzi": "记者围绕翘这一现象采访了多位行业专家。",
-      "pinyin": "Jìzhě wéirào qiáo zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
-      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bị cong vênh."
+      "hanzi": "专题报道深入介绍了翘的实际影响。",
+      "pinyin": "Zhuāntí bàodào shēnrù jièshàole qiáo de shíjì yǐngxiǎng.",
+      "meaningVi": "Bài phóng sự chuyên đề đã giới thiệu sâu về tác động thực tế của việc vểnh lên, cong lên, kiễng."
     }
   },
   {
@@ -19633,7 +19633,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1403",
     "hanzi": "切除",
     "pinyin": "qiē chú",
-    "meaningVi": "sự cắt bỏ",
+    "meaningVi": "cắt bỏ, phẫu thuật cắt",
     "pos": "Động từ",
     "level": 8,
     "lesson": 57,
@@ -19885,7 +19885,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1421",
     "hanzi": "侵占",
     "pinyin": "qīn zhàn",
-    "meaningVi": "sự xâm lấn",
+    "meaningVi": "xâm chiếm, lấn chiếm",
     "pos": "Động từ",
     "level": 8,
     "lesson": 57,
@@ -21173,14 +21173,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1513",
     "hanzi": "确信",
     "pinyin": "què xìn",
-    "meaningVi": "bị thuyết phục",
+    "meaningVi": "tin chắc, xác tín",
     "pos": "Động từ",
     "level": 8,
     "lesson": 61,
     "example": {
-      "hanzi": "在讨论相关案例时，大家提到了关于确信的话题。",
-      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú què xìn de huàtí.",
-      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề bị thuyết phục."
+      "hanzi": "经过反复核对实验数据，研究人员确信这一方案完全可行。",
+      "pinyin": "Jīngguò fǎnfù héduì shíyàn shùjù, yánjiū rényuán quèxìn zhè yì fāngàn wánquán kěxíng.",
+      "meaningVi": "Sau khi đối chiếu lại dữ liệu thực nghiệm nhiều lần, nhóm nghiên cứu tin chắc phương án này hoàn toàn khả thi."
     }
   },
   {
@@ -21999,14 +21999,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1572",
     "hanzi": "荣获",
     "pinyin": "róng huò",
-    "meaningVi": "đã thắng",
+    "meaningVi": "vinh dự đạt được, giành được (giải thưởng)",
     "pos": "Động từ",
     "level": 8,
     "lesson": 63,
     "example": {
-      "hanzi": "记者围绕荣获这一现象采访了多位行业专家。",
-      "pinyin": "Jìzhě wéirào róng huò zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
-      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng đã thắng."
+      "hanzi": "这部贴近生活的短片荣获了今年国际电影节最佳动画奖。",
+      "pinyin": "Zhè bù tiējìn shēnghuó de duǎnpiàn rónghuòle jīnnián guójì diànyǐngjié zuìjiā dònghuà jiǎng.",
+      "meaningVi": "Bộ phim ngắn gần gũi đời sống này đã vinh dự giành giải Phim hoạt hình xuất sắc nhất tại liên hoan phim quốc tế."
     }
   },
   {
@@ -22391,28 +22391,28 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1600",
     "hanzi": "入手",
     "pinyin": "rù shǒu",
-    "meaningVi": "nhận nó",
+    "meaningVi": "bắt tay vào làm, khởi đầu từ; mua được",
     "pos": "Động từ",
     "level": 8,
     "lesson": 64,
     "example": {
-      "hanzi": "通过不断实践，大家逐渐懂得了怎样更好地入手。",
-      "pinyin": "Tōngguò bùduàn shíjiàn, dàjiā zhújiàn dǒngde le zěnyàng gèng hǎo de rù shǒu.",
-      "meaningVi": "Qua thực hành không ngừng, mọi người dần hiểu cách nhận nó tốt hơn."
+      "hanzi": "刚学编程的新手可以先从基础语法知识入手。",
+      "pinyin": "Gāng xué biānchéng de xīnshǒu kěyǐ xiān cóng jīchǔ yǔfǎ zhīshi rùshǒu.",
+      "meaningVi": "Người mới học lập trình có thể bắt tay từ kiến thức ngữ pháp nền tảng trước."
     }
   },
   {
     "id": "hsk30-8-1601",
     "hanzi": "入选",
     "pinyin": "rù xuǎn",
-    "meaningVi": "đã chọn",
+    "meaningVi": "trúng tuyển, được chọn vào",
     "pos": "Động từ",
     "level": 8,
     "lesson": 65,
     "example": {
-      "hanzi": "在讨论相关案例时，大家提到了关于入选的话题。",
-      "pinyin": "Zài tǎolùn xiāngguān ànlì shí, dàjiā tídàole guānyú rù xuǎn de huàtí.",
-      "meaningVi": "Khi thảo luận trường hợp liên quan, mọi người đã nhắc đến chủ đề đã chọn."
+      "hanzi": "凭借出色的实验成果，她成功入选今年的青年人才计划。",
+      "pinyin": "Píngjiè chūsè de shíyàn chéngguǒ, tā chénggōng rùxuǎn jīnnián de qīngnián réncái jìhuà.",
+      "meaningVi": "Nhờ kết quả thực nghiệm xuất sắc, cô ấy đã trúng tuyển vào chương trình tài năng trẻ năm nay."
     }
   },
   {
@@ -23889,14 +23889,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1707",
     "hanzi": "涉嫌",
     "pinyin": "shè xián",
-    "meaningVi": "bị nghi ngờ",
+    "meaningVi": "tình nghi, liên quan đến (vi phạm)",
     "pos": "Động từ",
     "level": 8,
     "lesson": 69,
     "example": {
-      "hanzi": "大家在总结经验时仔细分析了如何应对涉嫌的情形。",
-      "pinyin": "Dàjiā zài zǒngjié jīngyàn shí zǐxì fēnxīle rúhé yìngduì shè xián de qíngxíng.",
-      "meaningVi": "Khi tổng kết kinh nghiệm, mọi người đã phân tích kỹ cách ứng xử trước tình huống bị nghi ngờ."
+      "hanzi": "警方正在调查这家涉嫌虚假宣传的网络购物平台。",
+      "pinyin": "Jǐngfāng zhèngzài diàochá zhè jiā shèxián xūjiǎ xuānchuán de wǎngluò gòuwù píngtái.",
+      "meaningVi": "Cảnh sát đang điều tra nền tảng mua sắm trực tuyến bị nghi quảng cáo sai sự thật này."
     }
   },
   {
@@ -24183,14 +24183,14 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1728",
     "hanzi": "深信",
     "pinyin": "shēn xìn",
-    "meaningVi": "bị thuyết phục",
+    "meaningVi": "tin sâu sắc, hoàn toàn tin tưởng",
     "pos": "Động từ",
     "level": 8,
     "lesson": 70,
     "example": {
-      "hanzi": "记者围绕深信这一现象采访了多位行业专家。",
-      "pinyin": "Jìzhě wéirào shēn xìn zhè yí xiànxiàng cǎifǎngle duō wèi hángyè zhuānjiā.",
-      "meaningVi": "Phóng viên đã phỏng vấn nhiều chuyên gia trong ngành xoay quanh hiện tượng bị thuyết phục."
+      "hanzi": "她一直深信只要脚踏实地坚持努力，梦想终会实现。",
+      "pinyin": "Tā yìzhí shēnxìn zhǐyào jiǎotàshídì jiānchí nǔlì, mèngxiǎng zhōng huì shíxiàn.",
+      "meaningVi": "Cô ấy luôn tin tưởng sâu sắc rằng chỉ cần kiên trì nỗ lực vững bước thì ước mơ sẽ thành hiện thực."
     }
   },
   {
@@ -24421,7 +24421,7 @@ export const HSK30_8_WORDS: VocabWord[] = [
     "id": "hsk30-8-1745",
     "hanzi": "渗透",
     "pinyin": "shèn tòu",
-    "meaningVi": "sự thâm nhập",
+    "meaningVi": "thấm vào, thâm nhập",
     "pos": "Động từ",
     "level": 8,
     "lesson": 70,
