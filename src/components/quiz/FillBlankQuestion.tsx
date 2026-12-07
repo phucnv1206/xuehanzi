@@ -3,6 +3,7 @@ import { CheckCircle2, Eye, EyeOff, Volume2, XCircle } from 'lucide-react';
 import type { VocabWord } from '../../types';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
 import FeedbackCard from './FeedbackCard';
+import { explainFillBlankChoice, type WrongAnswerExplanation } from './fillBlankLogic';
 import { buildClozeSentence } from './quizHelpers';
 
 interface FillBlankQuestionProps {
@@ -89,6 +90,11 @@ export default function FillBlankQuestion({
     ? `${selectedOption.hanzi} (${selectedOption.pinyin})`
     : undefined;
 
+  const wrongExplanation = useMemo<WrongAnswerExplanation | undefined>(() => {
+    if (!isAnswered || isCorrect || !selectedOption) return undefined;
+    return explainFillBlankChoice(word, selectedOption, cloze);
+  }, [isAnswered, isCorrect, selectedOption, word, cloze]);
+
   return (
     <div className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-7">
       {/* Header Badge & Prompt Sentence */}
@@ -97,9 +103,11 @@ export default function FillBlankQuestion({
           <span className="rounded-full bg-[#C83E37]/10 px-3 py-1 text-xs font-bold text-[#C83E37]">
             Đọc hiểu HSK {word.level} · Điền từ vào chỗ trống
           </span>
-          <span className="rounded-full border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1 text-xs font-medium text-[#78716C]">
-            Từ loại: {word.pos}
-          </span>
+          {isAnswered && (
+            <span className="rounded-full border border-[#E7E5E4] bg-[#FAF8F5] px-2.5 py-1 text-xs font-medium text-[#78716C]">
+              Từ loại: {word.pos}
+            </span>
+          )}
         </div>
 
         {/* Cloze Sentence Box */}
@@ -278,6 +286,7 @@ export default function FillBlankQuestion({
           word={word}
           isCorrect={isCorrect}
           userAnswerLabel={selectedLabel}
+          wrongExplanation={wrongExplanation}
           isLast={isLast}
           onNext={onNext}
         />

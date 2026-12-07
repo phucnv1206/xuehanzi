@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Turtle, Volume2, XCircle } from 'lucide-react';
 import type { VocabWord } from '../../types';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
 import FeedbackCard from './FeedbackCard';
+import type { WrongAnswerExplanation } from './fillBlankLogic';
 
 interface MultipleChoiceQuestionProps {
   mode: 'hanzi-to-vi' | 'vi-to-hanzi' | 'listening';
@@ -99,6 +100,30 @@ export default function MultipleChoiceQuestion({
       ? `${selectedOption.hanzi} (${selectedOption.pinyin})`
       : selectedOption.meaningVi
     : undefined;
+
+  const wrongExplanation = useMemo<WrongAnswerExplanation | undefined>(() => {
+    if (!isAnswered || isCorrect || !selectedOption) return undefined;
+
+    const samePos = selectedOption.pos.trim() === word.pos.trim();
+    const posNote = samePos
+      ? ''
+      : ` Ngoài ra, từ bạn chọn thuộc từ loại ${selectedOption.pos}, khác với ${word.pos} của từ cần tìm.`;
+
+    let whyWrongVi: string;
+    if (mode === 'hanzi-to-vi') {
+      whyWrongVi = `Bạn đã chọn nghĩa "${selectedOption.meaningVi}", nhưng đó là nghĩa của 「${selectedOption.hanzi}」 (${selectedOption.pinyin} · ${selectedOption.pos}), không phải của 「${word.hanzi}」.${posNote}`;
+    } else if (mode === 'vi-to-hanzi') {
+      whyWrongVi = `Từ bạn chọn 「${selectedOption.hanzi}」 (${selectedOption.pinyin} · ${selectedOption.pos}) có nghĩa là "${selectedOption.meaningVi}", không khớp với nghĩa "${word.meaningVi}".${posNote}`;
+    } else {
+      whyWrongVi = `Âm bạn vừa nghe là 「${word.hanzi}」 (${word.pinyin}), trong khi 「${selectedOption.hanzi}」 đọc là ${selectedOption.pinyin} (${selectedOption.pos}) và có nghĩa là "${selectedOption.meaningVi}".${posNote}`;
+    }
+
+    return {
+      titleVi: 'Vì sao đáp án bạn chọn chưa đúng?',
+      whyWrongVi,
+      whyCorrectVi: `Đáp án đúng là 「${word.hanzi}」 (${word.pinyin} · ${word.pos}) — nghĩa là "${word.meaningVi}".`,
+    };
+  }, [isAnswered, isCorrect, selectedOption, word, mode]);
 
   return (
     <div className="rounded-2xl border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-7">
@@ -314,6 +339,7 @@ export default function MultipleChoiceQuestion({
           word={word}
           isCorrect={isCorrect}
           userAnswerLabel={selectedLabel}
+          wrongExplanation={wrongExplanation}
           isLast={isLast}
           onNext={onNext}
         />

@@ -7,6 +7,13 @@ import type {
   WordStatus,
 } from '../../types';
 import { stripPinyinTones } from '../../utils/pinyin';
+import {
+  buildClozeSentence,
+  isGoodFillBlankWord,
+  pickFillBlankDistractors,
+} from './fillBlankLogic';
+
+export { buildClozeSentence, type ClozeParts } from './fillBlankLogic';
 
 export type StatusFilter = 'all' | 'unmastered' | 'learning' | 'mastered';
 
@@ -231,41 +238,6 @@ export function extractCjkChars(text: string): string[] {
   return text.match(CJK_REGEX) ?? [];
 }
 
-/**
- * Split an example sentence around the target word so we can render an authentic HSK cloze blank.
- * Returns null if the target word does not appear in the sentence.
- */
-export function buildClozeSentence(
-  exampleHanzi: string,
-  targetHanzi: string
-): { before: string; after: string; matched: string } | null {
-  if (!exampleHanzi || !targetHanzi) return null;
-
-  const exactIdx = exampleHanzi.indexOf(targetHanzi);
-  if (exactIdx !== -1) {
-    return {
-      before: exampleHanzi.slice(0, exactIdx),
-      after: exampleHanzi.slice(exactIdx + targetHanzi.length),
-      matched: targetHanzi,
-    };
-  }
-
-  // Fallback: handle words with parenthetical annotations like "一下（儿）"
-  const stripped = targetHanzi.replace(/[（(][^）)]*[）)]/g, '').trim();
-  if (stripped && stripped !== targetHanzi) {
-    const strippedIdx = exampleHanzi.indexOf(stripped);
-    if (strippedIdx !== -1) {
-      return {
-        before: exampleHanzi.slice(0, strippedIdx),
-        after: exampleHanzi.slice(strippedIdx + stripped.length),
-        matched: stripped,
-      };
-    }
-  }
-
-  return null;
-}
-
 /** Fisher-Yates shuffle returning a new array. */
 export function shuffleArray<T>(items: readonly T[]): T[] {
   const arr = [...items];
@@ -310,7 +282,7 @@ export function filterVocabWords(
       return false;
     }
 
-    if (mode === 'fill-blank' && !buildClozeSentence(word.example?.hanzi ?? '', word.hanzi)) {
+    if (mode === 'fill-blank' && !isGoodFillBlankWord(word)) {
       return false;
     }
 
@@ -365,14 +337,18 @@ export function pickDistractors(
   count = 3,
   mode?: SubQuestionMode
 ): VocabWord[] {
+  if (mode === 'fill-blank') {
+    const cloze = buildClozeSentence(target.example?.hanzi ?? '', target.hanzi);
+    return pickFillBlankDistractors(target, allWords, cloze, count);
+  }
+
   const usedIds = new Set<string>([target.id]);
   const usedHanzi = new Set<string>([target.hanzi.trim()]);
   const usedMeanings = new Set<string>([normalizeMeaning(target.meaningVi)]);
   const usedExactPinyin = new Set<string>([normalizePinyinExact(target.pinyin)]);
 
   const isListening = mode === 'listening';
-  const matchLength =
-    isListening || mode === 'vi-to-hanzi' || mode === 'fill-blank';
+  const matchLength = isListening || mode === 'vi-to-hanzi';
   const targetLen = getWordCharLength(target);
   const targetPos = target.pos.trim().toLowerCase();
 
@@ -524,8 +500,8 @@ export function buildQuestions(
     let subMode: SubQuestionMode;
     if (config.mode === 'mixed') {
       subMode = shuffledModes[index];
-      // Gracefully fall back if a word somehow cannot form a cloze sentence
-      if (subMode === 'fill-blank' && !buildClozeSentence(word.example?.hanzi ?? '', word.hanzi)) {
+      // Gracefully fall back if a word somehow cannot form a quality cloze sentence
+      if (subMode === 'fill-blank' && !isGoodFillBlankWord(word)) {
         subMode = 'hanzi-to-vi';
       }
     } else if (config.mode === 'matching' || config.mode === 'sentence-order') {

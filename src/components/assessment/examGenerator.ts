@@ -11,6 +11,11 @@ import {
   getSentenceOrdersByLevel,
 } from '../../data';
 import { getCourseLessonsByLevel } from '../../data/courseLessons';
+import {
+  buildClozeSentence,
+  isGoodFillBlankWord,
+  pickFillBlankDistractors,
+} from '../quiz/fillBlankLogic';
 import type {
   CourseGrammarQuestion,
   GrammarPoint,
@@ -1320,31 +1325,19 @@ export function buildPromotionExam(level: HskLevel): PromotionExamBundle {
   }
 
   // Q3: Fill-in-the-blank in real example sentence (fallback to vi-to-hanzi if unavailable)
-  const fillWord = pickUnusedWord(
-    (w) => Boolean(w.example?.hanzi) && w.example.hanzi.includes(w.hanzi),
-  );
-  const hasBlankMatch =
-    Boolean(fillWord.example?.hanzi) && fillWord.example.hanzi.includes(fillWord.hanzi);
+  const fillWord = pickUnusedWord((w) => isGoodFillBlankWord(w));
+  const cloze = buildClozeSentence(fillWord.example?.hanzi ?? '', fillWord.hanzi);
+  const hasBlankMatch = Boolean(cloze) && isGoodFillBlankWord(fillWord);
   {
-    const exclude = new Set<string>([fillWord.hanzi.trim()]);
-    const sameLenPool = safeWords
-      .filter((w) => Math.abs(w.hanzi.length - fillWord.hanzi.length) <= 1)
-      .map((w) => w.hanzi);
-    let distractors = pickDistinctStrings(sameLenPool, exclude, 3);
-    if (distractors.length < 3) {
-      distractors = [
-        ...distractors,
-        ...pickDistinctStrings(
-          safeWords.map((w) => w.hanzi),
-          exclude,
-          3 - distractors.length,
-        ),
-      ];
+    let distractorWords = pickFillBlankDistractors(fillWord, safeWords, cloze, 3);
+    if (distractorWords.length < 3) {
+      distractorWords = pickFillBlankDistractors(fillWord, HSK30_ALL_WORDS, cloze, 3);
     }
+    const distractors = distractorWords.map((w) => w.hanzi);
     const { options, correctIndex } = buildFourOptionChoices(fillWord.hanzi, distractors);
 
-    if (hasBlankMatch) {
-      const blankedSentence = fillWord.example.hanzi.replace(fillWord.hanzi, ' ______ ');
+    if (hasBlankMatch && cloze) {
+      const blankedSentence = `${cloze.before} ______ ${cloze.after}`;
       vocabQuestions.push({
         id: `exam-l${level}-vocab-${vocabQuestions.length + 1}`,
         section: 'vocab',
