@@ -229,7 +229,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "id": "hsk30-2-017",
     "hanzi": "背",
     "pinyin": "bēi",
-    "meaningVi": "đeo, cõng; học thuộc lòng; lưng",
+    "meaningVi": "đeo, cõng, gánh vác",
     "pos": "Động từ",
     "level": 2,
     "lesson": 1,
@@ -606,7 +606,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-044",
     "hanzi": "不一会儿",
-    "pinyin": "bù yīhuǐr",
+    "pinyin": "bù yīhuìr",
     "meaningVi": "một lát sau; chẳng mấy chốc",
     "pos": "Phó từ",
     "level": 2,
@@ -732,7 +732,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-053",
     "hanzi": "查",
-    "pinyin": "Zhā",
+    "pinyin": "chá",
     "meaningVi": "tra cứu; kiểm tra; điều tra",
     "pos": "Động từ",
     "level": 2,
@@ -789,7 +789,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "id": "hsk30-2-057",
     "hanzi": "场",
     "pinyin": "chǎng",
-    "meaningVi": "buổi, trận, cơn (lượng từ)",
+    "meaningVi": "buổi, trận (lượng từ cho biểu diễn, phim ảnh, thi đấu)",
     "pos": "Lượng từ",
     "level": 2,
     "lesson": 3,
@@ -844,8 +844,8 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-061",
     "hanzi": "称",
-    "pinyin": "chèn",
-    "meaningVi": "gọi là; cân; xứng hợp",
+    "pinyin": "chēng",
+    "meaningVi": "gọi là; xưng là; cân (trọng lượng)",
     "pos": "Động từ",
     "level": 2,
     "lesson": 3,
@@ -858,15 +858,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-062",
     "hanzi": "成",
-    "pinyin": "Chéng",
+    "pinyin": "chéng",
     "meaningVi": "thành; trở thành; hoàn thành; được",
     "pos": "Động từ",
     "level": 2,
     "lesson": 3,
     "example": {
-      "hanzi": "经过多年努力，他终于成了名医。",
-      "pinyin": "Jīngguò duōnián nǔlì, tā zhōngyú chéng le míngyī.",
-      "meaningVi": "Trải qua nhiều năm nỗ lực, anh ấy cuối cùng đã trở thành danh y."
+      "hanzi": "她从小喜欢画画，长大后终于成了著名的画家。",
+      "meaningVi": "Cô ấy thích vẽ từ nhỏ, lớn lên cuối cùng đã trở thành họa sĩ nổi tiếng.",
+      "pinyin": "Tā cóngxiǎo xǐhuan huàhuà, zhǎngdà hòu zhōngyú chéng le zhùmíng de huàjiā."
     }
   },
   {
@@ -1278,15 +1278,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-092",
     "hanzi": "大门",
-    "pinyin": "Dà mén",
+    "pinyin": "dà mén",
     "meaningVi": "cổng lớn; cửa chính",
     "pos": "Danh từ",
     "level": 2,
     "lesson": 4,
     "example": {
-      "hanzi": "我们在学校大门前面集合吧。",
-      "pinyin": "Wǒmen zài xuéxiào dàmén qiánmiàn jíhé ba.",
-      "meaningVi": "Chúng ta tập hợp ở trước cổng chính trường học nhé."
+      "hanzi": "爷爷每天早上都会打开大门扫院子。",
+      "meaningVi": "Ông nội sáng nào cũng mở cổng chính ra quét sân.",
+      "pinyin": "Yéye měitiān zǎoshang dōu huì dǎkāi dàmén sǎo yuànzi."
     }
   },
   {
@@ -1432,15 +1432,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-103",
     "hanzi": "蛋",
-    "pinyin": "Dàn",
+    "pinyin": "dàn",
     "meaningVi": "trứng",
     "pos": "Danh từ",
     "level": 2,
     "lesson": 5,
     "example": {
-      "hanzi": "我早上吃了一个煮鸡蛋和一杯牛奶。",
-      "pinyin": "Wǒ zǎoshang chī le yī gè zhǔ jīdàn hé yī bēi niúnǎi.",
-      "meaningVi": "Buổi sáng tôi ăn một quả trứng gà luộc và một ly sữa."
+      "hanzi": "我早上吃了一个煮鸡蛋，喝了一杯牛奶。",
+      "meaningVi": "Buổi sáng tôi ăn một quả trứng gà luộc và uống một ly sữa.",
+      "pinyin": "Wǒ zǎoshang chī le yī gè zhǔ jīdàn, hē le yī bēi niúnǎi."
     }
   },
   {
@@ -2230,15 +2230,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-160",
     "hanzi": "封",
-    "pinyin": "Fēng",
+    "pinyin": "fēng",
     "meaningVi": "bức, phong (lượng từ cho thư); niêm phong",
     "pos": "Lượng từ",
     "level": 2,
     "lesson": 7,
     "example": {
-      "hanzi": "我收到了朋友寄来的一封信。",
-      "pinyin": "Wǒ shōudào le péngyou jì lái de yī fēng xìn.",
-      "meaningVi": "Tôi đã nhận được một bức thư bạn gửi tới."
+      "hanzi": "桌子上放着两封刚寄来的挂号信。",
+      "meaningVi": "Trên bàn đang đặt hai bức thư bảo đảm vừa được gửi tới.",
+      "pinyin": "Zhuōzi shàng fàngzhe liǎng fēng gāng jì lái de guàhàoxìn."
     }
   },
   {
@@ -2426,7 +2426,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-174",
     "hanzi": "刚刚",
-    "pinyin": "gāng gang",
+    "pinyin": "gānggāng",
     "meaningVi": "vừa mới; mới đây",
     "pos": "Phó từ",
     "level": 2,
@@ -2804,7 +2804,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-201",
     "hanzi": "海",
-    "pinyin": "Hǎi",
+    "pinyin": "hǎi",
     "meaningVi": "biển",
     "pos": "Danh từ",
     "level": 2,
@@ -3000,7 +3000,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-215",
     "hanzi": "红",
-    "pinyin": "Hóng",
+    "pinyin": "hóng",
     "meaningVi": "đỏ; màu đỏ; nổi tiếng",
     "pos": "Tính từ",
     "level": 2,
@@ -3196,7 +3196,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-229",
     "hanzi": "黄",
-    "pinyin": "Huáng",
+    "pinyin": "huáng",
     "meaningVi": "vàng; màu vàng",
     "pos": "Tính từ",
     "level": 2,
@@ -3364,7 +3364,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-241",
     "hanzi": "加",
-    "pinyin": "Jiā",
+    "pinyin": "jiā",
     "meaningVi": "thêm; cộng; tăng thêm",
     "pos": "Động từ",
     "level": 2,
@@ -3420,8 +3420,8 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-245",
     "hanzi": "假",
-    "pinyin": "gēi",
-    "meaningVi": "giả; kỳ nghỉ; nghỉ phép",
+    "pinyin": "jiǎ",
+    "meaningVi": "giả; giả tạo",
     "pos": "Tính từ",
     "level": 2,
     "lesson": 10,
@@ -3700,7 +3700,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-265",
     "hanzi": "教学",
-    "pinyin": "jiāo xué",
+    "pinyin": "jiàoxué",
     "meaningVi": "giảng dạy; dạy học",
     "pos": "Động từ",
     "level": 2,
@@ -3812,7 +3812,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-273",
     "hanzi": "节",
-    "pinyin": "jiē",
+    "pinyin": "jié",
     "meaningVi": "tiết (học); ngày lễ; đoạn, đốt",
     "pos": "Lượng từ",
     "level": 2,
@@ -4078,7 +4078,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-292",
     "hanzi": "句",
-    "pinyin": "gōu",
+    "pinyin": "jù",
     "meaningVi": "câu (lượng từ cho lời nói, câu văn)",
     "pos": "Lượng từ",
     "level": 2,
@@ -4107,14 +4107,14 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "id": "hsk30-2-294",
     "hanzi": "卡",
     "pinyin": "kǎ",
-    "meaningVi": "thẻ; kẹt, mắc; giật lag",
+    "meaningVi": "thẻ (ngân hàng, xe buýt, điện thoại...)",
     "pos": "Danh từ",
     "level": 2,
     "lesson": 12,
     "example": {
-      "hanzi": "请问这里可以刷银行卡吗？",
-      "pinyin": "Qǐngwèn zhèlǐ kěyǐ shuā yínhángkǎ ma?",
-      "meaningVi": "Xin hỏi ở đây có thể quẹt thẻ ngân hàng không?"
+      "hanzi": "出门前记得带上学生卡和身份证。",
+      "meaningVi": "Trước khi ra ngoài nhớ mang theo thẻ sinh viên và căn cước công dân.",
+      "pinyin": "Chūmén qián jìde dàishàng xuéshengkǎ hé shēnfènzhèng."
     }
   },
   {
@@ -4316,7 +4316,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-309",
     "hanzi": "克",
-    "pinyin": "Kè",
+    "pinyin": "kè",
     "meaningVi": "gam (đơn vị khối lượng); khắc phục",
     "pos": "Lượng từ",
     "level": 2,
@@ -4443,7 +4443,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "id": "hsk30-2-318",
     "hanzi": "快要",
     "pinyin": "kuài yào",
-    "meaningVi": "sắp; gần như",
+    "meaningVi": "sắp; sắp sửa",
     "pos": "Phó từ",
     "level": 2,
     "lesson": 13,
@@ -4568,15 +4568,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-327",
     "hanzi": "老是",
-    "pinyin": "lǎo shi",
+    "pinyin": "lǎo shì",
     "meaningVi": "luôn luôn; cứ mãi (thường mang sắc thái phàn nàn)",
     "pos": "Phó từ",
     "level": 2,
     "lesson": 14,
     "example": {
-      "hanzi": "你怎么老是忘记带钥匙？",
-      "pinyin": "Nǐ zěnme lǎoshi wàngjì dài yàoshi?",
-      "meaningVi": "Sao bạn cứ mãi quên mang chìa khóa thế?"
+      "hanzi": "最近几天老是下雨，洗好的衣服一直干不了。",
+      "meaningVi": "Mấy ngày gần đây trời cứ mưa suốt, quần áo giặt xong mãi chẳng khô nổi.",
+      "pinyin": "Zuìjìn jǐ tiān lǎoshì xiàyǔ, xǐhǎo de yīfu yīzhí gānbuliǎo."
     }
   },
   {
@@ -4722,7 +4722,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-338",
     "hanzi": "凉",
-    "pinyin": "Liáng",
+    "pinyin": "liáng",
     "meaningVi": "mát mẻ; nguội; lạnh",
     "pos": "Tính từ",
     "level": 2,
@@ -4974,7 +4974,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-356",
     "hanzi": "满",
-    "pinyin": "Mǎn",
+    "pinyin": "mǎn",
     "meaningVi": "đầy; tràn đầy; mãn nguyện",
     "pos": "Tính từ",
     "level": 2,
@@ -5366,7 +5366,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-384",
     "hanzi": "弄",
-    "pinyin": "lòng",
+    "pinyin": "nòng",
     "meaningVi": "làm; nghịch; xử lý; kiếm",
     "pos": "Động từ",
     "level": 2,
@@ -5422,7 +5422,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-388",
     "hanzi": "怕",
-    "pinyin": "Pà",
+    "pinyin": "pà",
     "meaningVi": "sợ; e rằng",
     "pos": "Động từ",
     "level": 2,
@@ -5534,7 +5534,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-396",
     "hanzi": "片",
-    "pinyin": "piān",
+    "pinyin": "piàn",
     "meaningVi": "miếng, lát, mảnh; vùng, mảng (lượng từ)",
     "pos": "Lượng từ",
     "level": 2,
@@ -5562,7 +5562,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-398",
     "hanzi": "平",
-    "pinyin": "Píng",
+    "pinyin": "píng",
     "meaningVi": "phẳng; bằng phẳng; ngang bằng; hòa",
     "pos": "Tính từ",
     "level": 2,
@@ -6052,7 +6052,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-433",
     "hanzi": "全",
-    "pinyin": "Quán",
+    "pinyin": "quán",
     "meaningVi": "toàn bộ; tất cả; đầy đủ",
     "pos": "Phó từ",
     "level": 2,
@@ -6711,7 +6711,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "id": "hsk30-2-480",
     "hanzi": "数",
     "pinyin": "shǔ",
-    "meaningVi": "đếm; tính là; con số",
+    "meaningVi": "đếm; tính là",
     "pos": "Động từ",
     "level": 2,
     "lesson": 20,
@@ -7046,7 +7046,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-504",
     "hanzi": "提",
-    "pinyin": "dī",
+    "pinyin": "tí",
     "meaningVi": "xách; nâng lên; đề cập; đưa ra",
     "pos": "Động từ",
     "level": 2,
@@ -7746,15 +7746,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-554",
     "hanzi": "闻",
-    "pinyin": "Wén",
-    "meaningVi": "ngửi; nghe thấy; tin tức",
+    "pinyin": "wén",
+    "meaningVi": "ngửi; nghe thấy",
     "pos": "Động từ",
     "level": 2,
     "lesson": 23,
     "example": {
-      "hanzi": "一进门我就闻到了饭菜的香味。",
-      "pinyin": "Yī jìnmén wǒ jiù wéndào le fàncài de xiāngwèi.",
-      "meaningVi": "Vừa bước vào cửa tôi đã ngửi thấy mùi thơm của thức ăn."
+      "hanzi": "路过面包店的时候，我闻到了刚出炉的面包香味。",
+      "meaningVi": "Lúc đi ngang qua tiệm bánh mì, tôi ngửi thấy mùi thơm của bánh mì mới ra lò.",
+      "pinyin": "Lùguò miànbāodiàn de shíhou, wǒ wéndào le gāng chūlú de miànbāo xiāngwèi."
     }
   },
   {
@@ -8236,7 +8236,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-589",
     "hanzi": "心里",
-    "pinyin": "xīn li",
+    "pinyin": "xīnlǐ",
     "meaningVi": "trong lòng; trong tâm trí",
     "pos": "Danh từ",
     "level": 2,
@@ -8628,15 +8628,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-617",
     "hanzi": "药水",
-    "pinyin": "Yào shuǐ",
+    "pinyin": "yào shuǐ",
     "meaningVi": "thuốc nước; dung dịch thuốc",
     "pos": "Danh từ",
     "level": 2,
     "lesson": 25,
     "example": {
-      "hanzi": "护士用消毒药水帮他清理了伤口。",
-      "pinyin": "Hùshi yòng xiāodú yàoshuǐ bāng tā qīnglǐ le shāngkǒu.",
-      "meaningVi": "Y tá dùng dung dịch sát trùng giúp anh ấy rửa sạch vết thương."
+      "hanzi": "医生给我开了两瓶治嗓子疼的药水。",
+      "meaningVi": "Bác sĩ kê cho tôi hai lọ thuốc nước chữa đau họng.",
+      "pinyin": "Yīshēng gěi wǒ kāi le liǎng píng zhì sǎngzi téng de yàoshuǐ."
     }
   },
   {
@@ -8684,7 +8684,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-621",
     "hanzi": "夜里",
-    "pinyin": "yè li",
+    "pinyin": "yèlǐ",
     "meaningVi": "ban đêm; trong đêm",
     "pos": "Danh từ",
     "level": 2,
@@ -9488,9 +9488,9 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "level": 2,
     "lesson": 28,
     "example": {
-      "hanzi": "你平时喜欢什么运动？",
-      "pinyin": "Nǐ píngshí xǐhuan shénme yùndòng?",
-      "meaningVi": "Bình thường bạn thích môn thể thao nào?"
+      "hanzi": "他每天早上都会去公园运动半小时。",
+      "meaningVi": "Sáng nào anh ấy cũng ra công viên tập thể dục nửa tiếng.",
+      "pinyin": "Tā měitiān zǎoshang dōu huì qù gōngyuán yùndòng bàn xiǎoshí."
     }
   },
   {
@@ -9524,7 +9524,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-681",
     "hanzi": "脏",
-    "pinyin": "zàng",
+    "pinyin": "zāng",
     "meaningVi": "bẩn; dơ",
     "pos": "Tính từ",
     "level": 2,
@@ -9762,7 +9762,7 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-698",
     "hanzi": "这时候",
-    "pinyin": "zhè shíhòu",
+    "pinyin": "zhè shíhou",
     "meaningVi": "vào lúc này; thời điểm này",
     "pos": "Danh từ",
     "level": 2,
@@ -9848,13 +9848,13 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "hanzi": "正是",
     "pinyin": "zhèng shì",
     "meaningVi": "chính là; đúng là",
-    "pos": "Phó từ",
+    "pos": "Cụm từ",
     "level": 2,
     "lesson": 29,
     "example": {
-      "hanzi": "这正是我一直在寻找的那本书。",
-      "pinyin": "Zhè zhèngshì wǒ yīzhí zài xúnzhǎo de nà běn shū.",
-      "meaningVi": "Đây chính là cuốn sách tôi vẫn luôn tìm kiếm."
+      "hanzi": "今天来的这位新同事，正是我大学时的室友。",
+      "meaningVi": "Đồng nghiệp mới đến hôm nay chính là bạn cùng phòng thời đại học của tôi.",
+      "pinyin": "Jīntiān lái de zhè wèi xīn tóngshì, zhèngshì wǒ dàxué shí de shìyǒu."
     }
   },
   {
@@ -10070,15 +10070,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-720",
     "hanzi": "周",
-    "pinyin": "Zhōu",
-    "meaningVi": "tuần lễ; chu vi; chu đáo",
+    "pinyin": "zhōu",
+    "meaningVi": "tuần lễ; chu vi",
     "pos": "Danh từ",
     "level": 2,
     "lesson": 29,
     "example": {
-      "hanzi": "我们每周三下午都有一次讨论课。",
-      "pinyin": "Wǒmen měi zhōusān xiàwǔ dōu yǒu yī cì tǎolùnkè.",
-      "meaningVi": "Chiều thứ Tư hàng tuần chúng tôi đều có một buổi thảo luận."
+      "hanzi": "下周我们公司要接待几位来自北京的客人。",
+      "meaningVi": "Tuần sau công ty chúng tôi phải tiếp đón mấy vị khách đến từ Bắc Kinh.",
+      "pinyin": "Xià zhōu wǒmen gōngsī yào jiēdài jǐ wèi láizì Běijīng de kèrén."
     }
   },
   {
@@ -10308,15 +10308,15 @@ export const HSK30_2_WORDS: VocabWord[] = [
   {
     "id": "hsk30-2-737",
     "hanzi": "组",
-    "pinyin": "Zǔ",
+    "pinyin": "zǔ",
     "meaningVi": "tổ; nhóm; bộ",
     "pos": "Danh từ",
     "level": 2,
     "lesson": 30,
     "example": {
-      "hanzi": "每组派一名代表上台发言。",
-      "pinyin": "Měi zǔ pài yī míng dàibiǎo shàngtái fāyán.",
-      "meaningVi": "Mỗi nhóm cử một đại diện lên bục phát biểu."
+      "hanzi": "老师把全班同学分成四个组进行讨论。",
+      "meaningVi": "Giáo viên chia cả lớp thành bốn nhóm để tiến hành thảo luận.",
+      "pinyin": "Lǎoshī bǎ quánbān tóngxué fēnchéng sì gè zǔ jìnxíng tǎolùn."
     }
   },
   {

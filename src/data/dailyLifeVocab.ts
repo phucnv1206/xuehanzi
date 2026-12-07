@@ -236,9 +236,9 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "theme": "food-drink",
     "usageNoteVi": "Hầu hết nhà hàng tại Trung Quốc đều dán mã QR trên bàn để khách tự quét bằng WeChat hoặc Alipay để gọi món.",
     "example": {
-      "hanzi": "桌上有二维码，直接扫码点餐就行了。",
-      "pinyin": "Zhuōshàng yǒu èrwéimǎ, zhíjiē sǎomǎ diǎncān jiù xíng le.",
-      "meaningVi": "Trên bàn có mã vuông đấy, cứ quét mã gọi món trực tiếp là được."
+      "hanzi": "桌角贴着二维码，客人用微信扫码点餐非常方便。",
+      "meaningVi": "Góc bàn có dán mã QR, khách dùng WeChat quét mã gọi món rất tiện lợi.",
+      "pinyin": "Zhuōjiǎo tiēzhe èrwéimǎ, kèrén yòng Wēixìn sǎomǎ diǎncān fēicháng fāngbiàn."
     }
   },
   {
@@ -966,10 +966,10 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "hanzi": "通宵",
     "pinyin": "tōngxiāo",
     "meaningVi": "thức trắng đêm, xuyên đêm",
-    "pos": "Phó từ",
+    "pos": "Động từ",
     "level": 4,
     "theme": "work-study",
-    "usageNoteVi": "Mức độ nặng hơn 熬夜, chỉ việc thức suốt từ tối cho đến sáng hôm sau không ngủ để học bài, làm dự án hay chơi trò chơi.",
+    "usageNoteVi": "Mức độ nặng hơn 熬夜, chỉ việc thức suốt từ tối đến sáng hôm sau không ngủ để học bài, làm dự án hay chơi trò chơi; cũng thường dùng làm trạng ngữ với nghĩa 'xuyên đêm'.",
     "example": {
       "hanzi": "为了准备明天的答辩，他直接通宵改完了论文。",
       "pinyin": "Wèile zhǔnbèi míngtiān de dábiàn, tā zhíjiē tōngxiāo gǎiwán le lùnwén.",
@@ -1580,11 +1580,11 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "id": "life-101",
     "hanzi": "种草",
     "pinyin": "zhòngcǎo",
-    "meaningVi": "bị kích thích muốn mua, được giới thiệu món đồ hấp dẫn",
+    "meaningVi": "giới thiệu khiến người khác muốn mua; đem lòng mê muốn mua",
     "pos": "Động từ",
     "level": 4,
     "theme": "emotions-slang",
-    "usageNoteVi": "Rất hay gặp trên Xiaohongshu và trong hội thoại mua sắm khi xem đánh giá hay nghe bạn kể mà sinh lòng thèm muốn mua món gì đó.",
+    "usageNoteVi": "Rất hay gặp trên Xiaohongshu và trong hội thoại mua sắm: giới thiệu món đồ hay khiến người khác thích dùng 种草, còn người bị kích thích muốn mua theo dùng dạng bị động 被种草.",
     "example": {
       "hanzi": "看你背这个包这么好看，我也被种草了！",
       "pinyin": "Kàn nǐ bēi zhège bāo zhème hǎokàn, wǒ yě bèi zhòngcǎo le!",
@@ -1640,15 +1640,15 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "id": "life-105",
     "hanzi": "破防",
     "pinyin": "pòfáng",
-    "meaningVi": "chạm đúng tim đen, xúc động rưng rưng hoặc mất bình tĩnh",
+    "meaningVi": "bị chạm đúng tim đen, vỡ òa xúc động hoặc mất bình tĩnh",
     "pos": "Động từ",
     "level": 4,
     "theme": "emotions-slang",
     "usageNoteVi": "Xuất phát từ thuật ngữ trò chơi phá vỡ phòng thủ, nay dùng rộng rãi khi một câu nói hay cảnh phim khiến lòng mình rưng rưng xúc động hoặc nhói lòng.",
     "example": {
-      "hanzi": "看到电影结尾父女重逢那一幕，我瞬间破防了。",
-      "pinyin": "Kàndào diànyǐng jiéwěi fùnǚ chóngféng nà yímù, wǒ shùnjiān pòfáng le.",
-      "meaningVi": "Nhìn thấy cảnh hai cha con đoàn tụ ở cuối phim, tôi lập tức xúc động không kìm được nước mắt."
+      "hanzi": "看到那张老照片，他瞬间破防，眼眶红了起来。",
+      "meaningVi": "Nhìn thấy tấm ảnh cũ đó, anh ấy lập tức vỡ òa xúc động, khóe mắt đỏ hoe.",
+      "pinyin": "Kàndào nà zhāng lǎo zhàopiàn, tā shùnjiān pòfáng, yǎnkuàng hóng le qǐlái."
     }
   },
   {
@@ -2052,8 +2052,8 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "usageNoteVi": "Món ăn sáng quen thuộc thường chấm cùng sữa đậu nành nóng hoặc ăn với cháo.",
     "example": {
       "hanzi": "现炸出来的油条又酥又脆。",
-      "pinyin": "Xiàn zhà chūlái de yóutiáo yòu sū yòu cuì.",
-      "meaningVi": "Quẩy mới chiên xong vừa xốp vừa giòn."
+      "meaningVi": "Quẩy mới chiên xong vừa xốp vừa giòn.",
+      "pinyin": "Xiàn zhá chūlái de yóutiáo yòu sū yòu cuì."
     }
   },
   {
@@ -2652,8 +2652,8 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "usageNoteVi": "Từ chối thẳng thừng hoặc trêu đùa thân mật khi đối phương đòi hỏi điều vô lý.",
     "example": {
       "hanzi": "想让我帮你抄作业？没门儿！",
-      "pinyin": "Xiǎng ràng wǒ bāng nǐ chāo zuòyè? Méiménr!",
-      "meaningVi": "Muốn tôi cho cậu chép bài tập á? Đừng hòng!"
+      "meaningVi": "Muốn tôi chép bài tập hộ cậu á? Đừng hòng!",
+      "pinyin": "Xiǎng ràng wǒ bāng nǐ chāo zuòyè? Méiménr!"
     }
   },
   {
@@ -2734,7 +2734,7 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
   {
     "id": "life-178",
     "hanzi": "压根儿",
-    "pinyin": "yāgēnr",
+    "pinyin": "yàgēnr",
     "meaningVi": "vốn dĩ / ngay từ đầu đã",
     "pos": "Phó từ",
     "level": 4,
@@ -2742,8 +2742,8 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "usageNoteVi": "Thường đi kèm câu phủ định (压根儿没/压根儿不) để nhấn mạnh hoàn toàn không có chuyện đó.",
     "example": {
       "hanzi": "他压根儿就没打算参加今天的聚会。",
-      "pinyin": "Tā yāgēnr jiù méi dǎsuàn cānjiā jīntiān de jùhuì.",
-      "meaningVi": "Ngay từ đầu anh ta vốn đã chẳng định tham gia buổi tụ tập hôm nay."
+      "meaningVi": "Ngay từ đầu anh ta vốn đã chẳng định tham gia buổi tụ tập hôm nay.",
+      "pinyin": "Tā yàgēnr jiù méi dǎsuàn cānjiā jīntiān de jùhuì."
     }
   },
   {
@@ -2974,16 +2974,16 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
   {
     "id": "life-194",
     "hanzi": "实在",
-    "pinyin": "shízài",
-    "meaningVi": "chân thành / thực thà / chắc chắn",
+    "pinyin": "shízai",
+    "meaningVi": "chân thành / thực thà / đầy đặn",
     "pos": "Tính từ",
     "level": 3,
     "theme": "daily-chat",
     "usageNoteVi": "Khi nói về người: thật thà, đáng tin; khi nói về đồ ăn/hàng hóa: đầy đặn, đáng đồng tiền.",
     "example": {
       "hanzi": "这家店给的菜量真实在，两个人根本吃不完。",
-      "pinyin": "Zhè jiā diàn gěi de càiliàng zhēn shízai, liǎng ge rén gēnběn chībùwán.",
-      "meaningVi": "Quán này cho phần ăn thật sự đầy đặn, hai người ăn không tài nào hết."
+      "meaningVi": "Quán này cho phần ăn thật sự đầy đặn, hai người ăn không tài nào hết.",
+      "pinyin": "Zhè jiā diàn gěi de càiliàng zhēn shízai, liǎng ge rén gēnběn chībuwán."
     }
   },
   {
@@ -3596,9 +3596,9 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "theme": "travel-commute",
     "usageNoteVi": "Dùng khi đổi kế hoạch nên hủy vé tàu, vé máy bay hoặc vé tham quan để lấy lại tiền.",
     "example": {
-      "hanzi": "临时有事去不了了，我得赶紧把高铁票退票。",
-      "pinyin": "Línshí yǒushì qùbuliǎo le, wǒ děi gǎnjǐn bǎ gāotiěpiào tuìpiào.",
-      "meaningVi": "Đột xuất có việc không đi được rồi, tôi phải mau chóng hủy vé tàu cao tốc."
+      "hanzi": "临时有事去不了了，我得赶紧在网上退票。",
+      "meaningVi": "Đột xuất có việc không đi được rồi, tôi phải mau chóng hủy vé trên mạng.",
+      "pinyin": "Línshí yǒushì qùbuliǎo le, wǒ děi gǎnjǐn zài wǎngshàng tuìpiào."
     }
   },
   {
@@ -4356,10 +4356,10 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "hanzi": "宝藏",
     "pinyin": "bǎozàng",
     "meaningVi": "kho báu, cực phẩm ẩn giấu",
-    "pos": "Tính từ",
+    "pos": "Danh từ",
     "level": 3,
     "theme": "emotions-slang",
-    "usageNoteVi": "Nghĩa gốc là kho báu; giới trẻ dùng làm tính từ khen ngợi người tài năng kín tiếng hoặc quán ngon ít người biết (宝藏小店).",
+    "usageNoteVi": "Nghĩa gốc là kho báu; giới trẻ dùng làm định ngữ khen ngợi người tài năng kín tiếng hoặc quán ngon ít người biết (宝藏小店).",
     "example": {
       "hanzi": "巷子口那家面馆真是宝藏小店，便宜又好吃。",
       "pinyin": "Xiàngzikǒu nà jiā miànguǎn zhēn shì bǎozàng xiǎodiàn, piányi yòu hǎochī.",
@@ -4595,15 +4595,15 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "id": "life-302",
     "hanzi": "断舍离",
     "pinyin": "duànshělí",
-    "meaningVi": "lối sống tối giản, dọn bỏ đồ thừa",
-    "pos": "Động từ",
+    "meaningVi": "lối sống tối giản, sự thanh lọc và dọn bỏ đồ thừa",
+    "pos": "Danh từ",
     "level": 3,
     "theme": "health-home",
     "usageNoteVi": "Nghĩa là ngưng mua đồ không cần, vứt bỏ đồ đạc dư thừa và rời xa sự chấp niệm vật chất; dùng rất nhiều khi dọn nhà.",
     "example": {
-      "hanzi": "搬家前我做了一次断舍离，把三年没穿过的衣服都捐了。",
-      "pinyin": "Bānjiā qián wǒ zuò le yícì duànshělí, bǎ sān nián méi chuānguo de yīfu dōu juān le.",
-      "meaningVi": "Trước khi chuyển nhà mình làm một đợt thanh lọc đồ đạc, đem quyên góp hết quần áo ba năm không mặc."
+      "hanzi": "坚持断舍离以后，家里的空间明显宽敞了很多。",
+      "meaningVi": "Sau khi kiên trì lối sống tối giản, không gian trong nhà rõ ràng rộng rãi hơn hẳn.",
+      "pinyin": "Jiānchí duànshělí yǐhòu, jiālǐ de kōngjiān míngxiǎn kuānchǎng le hěn duō."
     }
   },
   {
@@ -5014,7 +5014,7 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
   {
     "id": "life-330",
     "hanzi": "撒狗粮",
-    "pinyin": "sā gǒuliáng",
+    "pinyin": "sǎ gǒuliáng",
     "meaningVi": "phát cẩu lương (tình tứ trước mặt người độc thân)",
     "pos": "Cụm từ",
     "level": 3,
@@ -5022,8 +5022,8 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "usageNoteVi": "Nghĩa hài hước: cặp đôi thể hiện tình cảm ngọt ngào khiến hội 单身狗 (FA) nhìn mà ngưỡng mộ hoặc gato.",
     "example": {
       "hanzi": "你们俩别在这里撒狗粮了，考虑一下单身朋友的感受！",
-      "pinyin": "Nǐmen liǎ bié zài zhèlǐ sā gǒuliáng le, kǎolǜ yíxià dānshēn péngyou de gǎnshòu!",
-      "meaningVi": "Hai cậu đừng phát cẩu lương ở đây nữa, nghĩ cho cảm giác của bạn bè đang độc thân với!"
+      "meaningVi": "Hai cậu đừng phát cẩu lương ở đây nữa, nghĩ cho cảm giác của bạn bè đang độc thân với!",
+      "pinyin": "Nǐmen liǎ bié zài zhèlǐ sǎ gǒuliáng le, kǎolǜ yíxià dānshēn péngyou de gǎnshòu!"
     }
   },
   {
@@ -5202,8 +5202,8 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "usageNoteVi": "Nghĩa gốc là lốp xe dự phòng; nghĩa bóng chỉ người bị đối phương giữ mối mập mờ để phòng khi không tìm được ai tốt hơn.",
     "example": {
       "hanzi": "她根本不喜欢你，只是把你当成备胎而已。",
-      "pinyin": "Tā gēnběn bù xǐhuan nǐ, zhǐshì bǎ nǐ dāngchéng bèitāi éryǐ.",
-      "meaningVi": "Cô ấy căn bản không thích cậu đâu, chỉ xem cậu như lốp dự phòng thôi."
+      "meaningVi": "Cô ấy căn bản không thích cậu đâu, chỉ xem cậu như lốp dự phòng thôi.",
+      "pinyin": "Tā gēnběn bù xǐhuan nǐ, zhǐshì bǎ nǐ dàngchéng bèitāi éryǐ."
     }
   },
   {
@@ -5364,7 +5364,7 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "pos": "Tính từ",
     "level": 3,
     "theme": "love-dating",
-    "usageNoteVi": "Dùng cho người yêu thích dính lấy nhau không rời hoặc thú cưng như mèo con, cún con lúc nào cũng quấn chủ.",
+    "usageNoteVi": "Dùng cho người yêu thích dính lấy nhau không rời hoặc thú cưng như mèo con, cún con lúc nào cũng quấn chủ. Theo quy chuẩn 《现代汉语词典》, dạng viết chuẩn cho âm nián là 黏人 (niánrén), còn chữ 粘 đọc chuẩn là zhān (dán, dính); tuy nhiên cách viết thông tục 粘人 (niánrén) rất phổ biến trong đời sống.",
     "example": {
       "hanzi": "这只小猫特别粘人，走到哪儿它就跟到哪儿。",
       "pinyin": "Zhè zhī xiǎomāo tèbié niánrén, zǒu dào nǎr tā jiù gēn dào nǎr.",
@@ -6110,15 +6110,15 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
     "id": "life-403",
     "hanzi": "烂尾",
     "pinyin": "lànwěi",
-    "meaningVi": "đầu voi đuôi chuột, cái kết tệ hại",
+    "meaningVi": "kết thúc dở tệ, đầu voi đuôi chuột, bỏ dở dang",
     "pos": "Động từ",
     "level": 3,
     "theme": "entertainment",
     "usageNoteVi": "Từ lóng mạng rất hay dùng cho phim truyền hình, truyện tiểu thuyết hoặc anime có phần đầu rất hay nhưng đoạn kết vội vàng, vô lý.",
     "example": {
-      "hanzi": "这部剧前面拍得特别精彩，可惜大结局有点烂尾了。",
-      "pinyin": "Zhè bù jù qiánmiàn pāi de tèbié jīngcǎi, kěxī dàjiéjú yǒudiǎn lànwěi le.",
-      "meaningVi": "Bộ phim này mấy tập đầu quay cực kỳ hấp dẫn, tiếc là tập cuối hơi bị đầu voi đuôi chuột."
+      "hanzi": "大家追了半年的小说最后竟然烂尾了，真让人失望。",
+      "meaningVi": "Bộ tiểu thuyết mọi người theo suốt nửa năm cuối cùng lại kết thúc dở tệ, thật đáng thất vọng.",
+      "pinyin": "Dàjiā zhuī le bàn nián de xiǎoshuō zuìhòu jìngrán lànwěi le, zhēn ràng rén shīwàng."
     }
   },
   {

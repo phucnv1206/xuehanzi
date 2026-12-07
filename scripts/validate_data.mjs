@@ -124,6 +124,8 @@ const validDailyThemes = new Set([
 ]);
 
 const pinyinRegex = /^[a-zA-ZāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'’\s,.;:!?…—·()/-]+$/;
+const singleCharCapPinyinRegex = /^[A-ZĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/;
+const normPinyinChars = (s) => String(s || '').toLowerCase().replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, '');
 const hanziRegex = /[\u4e00-\u9fff]/;
 const viCharRegex = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđĐ]/;
 
@@ -186,6 +188,8 @@ for (const level of ALL_HSK_LEVELS) {
 
     if (!w.pinyin || /\d/.test(w.pinyin) || /u:|˙/i.test(w.pinyin)) {
       err(`${label}: invalid pinyin "${w.pinyin}"`);
+    } else if (w.hanzi && [...w.hanzi].length === 1 && singleCharCapPinyinRegex.test(w.pinyin.trim())) {
+      err(`${label}: single-char hanzi "${w.hanzi}" has capitalized pinyin "${w.pinyin}" (CEDICT surname leak)`);
     }
 
     if (!w.meaningVi || w.meaningVi.trim().length < 1) {
@@ -216,6 +220,13 @@ for (const level of ALL_HSK_LEVELS) {
       const cleanTarget = w.hanzi.replace(/[（(][^）)]*[）)]/g, '').trim();
       if (!w.example.hanzi.includes(w.hanzi) && (!cleanTarget || !w.example.hanzi.includes(cleanTarget))) {
         err(`${label}: example.hanzi "${w.example.hanzi}" does not contain "${w.hanzi}"`);
+      }
+      if (w.hanzi && !w.hanzi.includes('一') && !w.hanzi.includes('不') && !/[（(]/.test(w.hanzi)) {
+        const wp = normPinyinChars(w.pinyin);
+        const ep = normPinyinChars(w.example.pinyin);
+        if (wp && ep && !ep.includes(wp)) {
+          warn(`${label}: word pinyin "${w.pinyin}" does not match example.pinyin "${w.example.pinyin}"`);
+        }
       }
     }
   }
@@ -263,6 +274,9 @@ if (!fs.existsSync(dailyPath)) {
       }
     }
     if (!w.pinyin || /\d/.test(w.pinyin) || /u:|˙/i.test(w.pinyin)) err(`${label}: invalid pinyin "${w.pinyin}"`);
+    else if (w.hanzi && [...w.hanzi].length === 1 && singleCharCapPinyinRegex.test(w.pinyin.trim())) {
+      err(`${label}: single-char hanzi "${w.hanzi}" has capitalized pinyin "${w.pinyin}" (CEDICT surname leak)`);
+    }
     if (!w.meaningVi || !w.usageNoteVi) err(`${label}: empty meaningVi or usageNoteVi`);
     if (!validPos.has(w.pos)) err(`${label}: invalid pos "${w.pos}"`);
     if (![1, 2, 3, 4].includes(w.level)) err(`${label}: invalid level ${w.level}`);
@@ -270,8 +284,21 @@ if (!fs.existsSync(dailyPath)) {
     else dailyThemeCounts[w.theme] = (dailyThemeCounts[w.theme] || 0) + 1;
     if (!w.example || !w.example.hanzi || !w.example.pinyin || !w.example.meaningVi) {
       err(`${label}: incomplete example`);
-    } else if (/\d/.test(w.example.pinyin) || /u:|˙/i.test(w.example.pinyin)) {
-      err(`${label}: example.pinyin has digits or raw CEDICT markers "${w.example.pinyin}"`);
+    } else {
+      if (/\d/.test(w.example.pinyin) || /u:|˙/i.test(w.example.pinyin)) {
+        err(`${label}: example.pinyin has digits or raw CEDICT markers "${w.example.pinyin}"`);
+      }
+      const cleanTarget = w.hanzi.replace(/[（(][^）)]*[）)]/g, '').trim();
+      if (!w.example.hanzi.includes(w.hanzi) && (!cleanTarget || !w.example.hanzi.includes(cleanTarget))) {
+        err(`${label}: example.hanzi "${w.example.hanzi}" does not contain "${w.hanzi}"`);
+      }
+      if (w.hanzi && !w.hanzi.includes('一') && !w.hanzi.includes('不') && !/[（(]/.test(w.hanzi)) {
+        const wp = normPinyinChars(w.pinyin);
+        const ep = normPinyinChars(w.example.pinyin);
+        if (wp && ep && !ep.includes(wp)) {
+          warn(`${label}: word pinyin "${w.pinyin}" does not match example.pinyin "${w.example.pinyin}"`);
+        }
+      }
     }
   }
 
