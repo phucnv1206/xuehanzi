@@ -185,7 +185,7 @@ export default function ReadingLibrary({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#C83E37]/10 px-3 py-1 text-xs font-bold text-[#C83E37]">
               <BookOpen className="h-3.5 w-3.5" />
-              <span>Phòng tự đọc tiếng Trung phân cấp HSK 1–4</span>
+              <span>Phòng tự đọc tiếng Trung phân cấp HSK 1–9</span>
             </div>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1C1917] sm:text-3xl">
               Luyện đọc đoạn văn ngắn

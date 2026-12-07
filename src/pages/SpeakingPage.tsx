@@ -763,7 +763,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
             Phòng Luyện nói & Chấm phát âm
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="mt-1.5 inline-block rounded-xl border border-[#E7E2DA] bg-white/70 px-3 py-1.5 text-sm text-stone-600 leading-relaxed">
             Ghi âm từ đơn, câu giao tiếp hoặc <strong>đọc liền cả đoạn văn dài nhiều phút</strong> · Chấm từng chữ Hán & thanh điệu đồng âm
           </p>
         </div>
@@ -1455,7 +1455,7 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
                 <p className="text-[11px] text-stone-500 text-center leading-relaxed">
                   {isRecording
                     ? 'Đang thu âm... Bạn có thể đọc chậm rãi cả đoạn dài nhiều câu, nói xong bấm "Dừng & Chấm điểm".'
-                    : 'Hỗ trợ ghi âm dài liên tục (tới 10+ phút). Khuyên dùng Small (nhanh & chuẩn) hoặc Large-v3 Turbo (chuẩn bản xứ, xử lý lâu hơn).'}
+                    : 'Hỗ trợ ghi âm dài liên tục (tới 10+ phút). Khuyên dùng SenseVoice (siêu tốc, đa ngữ) hoặc Paraformer-zh (chuyên sâu Phổ thông).'}
                 </p>
               </div>
 

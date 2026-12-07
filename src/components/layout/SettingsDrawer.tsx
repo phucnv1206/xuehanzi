@@ -512,7 +512,7 @@ export default function SettingsDrawer({
       onClick={onClose}
     >
       <aside
-        className={`w-full max-w-[780px] h-full bg-white border-r border-[#E7E2DA] shadow-2xl flex flex-col overflow-hidden ${
+        className={`w-full max-w-[820px] h-full bg-white border-r border-[#E7E2DA] shadow-2xl flex flex-col overflow-hidden ${
           isClosing ? 'xhz-drawer-out' : 'xhz-drawer-in'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -549,7 +549,7 @@ export default function SettingsDrawer({
           {/* Left Category Navigation Rail */}
           <nav
             aria-label="Danh mục cài đặt"
-            className="sm:w-[228px] shrink-0 bg-[#FAF8F5]/85 border-b sm:border-b-0 sm:border-r border-[#E7E2DA] p-2.5 sm:p-3 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto"
+            className="sm:w-[268px] shrink-0 bg-[#FAF8F5]/85 border-b sm:border-b-0 sm:border-r border-[#E7E2DA] p-2.5 sm:p-3 flex sm:flex-col gap-1 overflow-x-auto sm:overflow-y-auto"
           >
             {SETTINGS_CATEGORIES.map((cat) => {
               const Icon = cat.icon;
@@ -563,13 +563,13 @@ export default function SettingsDrawer({
                     setActiveCategory(cat.id);
                     setConfirmResetProgress(false);
                   }}
-                  className={`group shrink-0 sm:w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer border ${
+                  className={`group shrink-0 sm:w-full flex items-center justify-between gap-1.5 px-2.5 py-2.5 rounded-xl text-left transition-all cursor-pointer border ${
                     active
                       ? 'bg-white text-[#C83E37] border-[#C83E37]/35 shadow-xs font-bold'
                       : 'bg-transparent text-stone-700 border-transparent hover:bg-white/75 hover:text-[#1C1917] font-medium'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                         active
@@ -579,7 +579,7 @@ export default function SettingsDrawer({
                     >
                       <Icon className="w-3.5 h-3.5" />
                     </span>
-                    <span className="text-xs truncate">{cat.label}</span>
+                    <span className="text-xs whitespace-nowrap">{cat.label}</span>
                   </div>
                   <ChevronRight
                     className={`hidden sm:block w-3.5 h-3.5 shrink-0 transition-transform ${

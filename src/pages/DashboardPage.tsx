@@ -333,7 +333,7 @@ export default function DashboardPage({
               Luyện nhớ {overallStats.total.toLocaleString('vi-VN')} từ HSK 3.0 (Cấp 1–9)
               &amp; {dailyLifeStats.total} từ đời sống thực chiến, học theo lộ trình Bài khóa,
               tự đọc {readingStats.total} đoạn văn phân cấp, học {grammarStats.total}{' '}
-              điểm ngữ pháp, tập viết Khải &amp; Hành thư và 9 chế độ thi chuẩn HSK.
+              điểm ngữ pháp, tập viết Khải &amp; Hành thư và 11 chế độ thi chuẩn HSK.
             </p>
 
             {/* Key KPI pills */}
@@ -936,7 +936,7 @@ export default function DashboardPage({
           <div>
             <h2 className="text-base font-bold text-[#1C1917]">Làm bài test</h2>
             <p className="text-xs text-stone-500 mt-1">
-              9 chế độ kiểm tra gồm Điền từ, Sắp xếp câu và kiểm tra từ Đời
+              11 chế độ kiểm tra gồm Điền từ, Sắp xếp câu và kiểm tra từ Đời
               sống.
             </p>
           </div>

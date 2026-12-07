@@ -184,7 +184,7 @@ for (const level of ALL_HSK_LEVELS) {
       }
     }
 
-    if (!w.pinyin || /\d/.test(w.pinyin)) {
+    if (!w.pinyin || /\d/.test(w.pinyin) || /u:|˙/i.test(w.pinyin)) {
       err(`${label}: invalid pinyin "${w.pinyin}"`);
     }
 
@@ -210,7 +210,9 @@ for (const level of ALL_HSK_LEVELS) {
       err(`${label}: incomplete example`);
     } else {
       if (!hanziRegex.test(w.example.hanzi)) err(`${label}: example.hanzi has no Chinese`);
-      if (/\d/.test(w.example.pinyin)) err(`${label}: example.pinyin has digits "${w.example.pinyin}"`);
+      if (/\d/.test(w.example.pinyin) || /u:|˙/i.test(w.example.pinyin)) {
+        err(`${label}: example.pinyin has digits or raw CEDICT markers "${w.example.pinyin}"`);
+      }
     }
   }
 }
@@ -256,7 +258,7 @@ if (!fs.existsSync(dailyPath)) {
         if (/[\u4e00-\u9fff]/.test(ch)) uniqueCjkChars.add(ch);
       }
     }
-    if (!w.pinyin || /\d/.test(w.pinyin)) err(`${label}: invalid pinyin "${w.pinyin}"`);
+    if (!w.pinyin || /\d/.test(w.pinyin) || /u:|˙/i.test(w.pinyin)) err(`${label}: invalid pinyin "${w.pinyin}"`);
     if (!w.meaningVi || !w.usageNoteVi) err(`${label}: empty meaningVi or usageNoteVi`);
     if (!validPos.has(w.pos)) err(`${label}: invalid pos "${w.pos}"`);
     if (![1, 2, 3, 4].includes(w.level)) err(`${label}: invalid level ${w.level}`);
@@ -264,8 +266,8 @@ if (!fs.existsSync(dailyPath)) {
     else dailyThemeCounts[w.theme] = (dailyThemeCounts[w.theme] || 0) + 1;
     if (!w.example || !w.example.hanzi || !w.example.pinyin || !w.example.meaningVi) {
       err(`${label}: incomplete example`);
-    } else if (/\d/.test(w.example.pinyin)) {
-      err(`${label}: example.pinyin has digits "${w.example.pinyin}"`);
+    } else if (/\d/.test(w.example.pinyin) || /u:|˙/i.test(w.example.pinyin)) {
+      err(`${label}: example.pinyin has digits or raw CEDICT markers "${w.example.pinyin}"`);
     }
   }
 
@@ -434,9 +436,10 @@ if (!fs.existsSync(grammarPath)) {
   }
 }
 
-// 7. Validate sentenceOrders.ts (60 items, 15 per level)
+// 7. Validate sentenceOrders.ts (110 items: L1-4 = 15/level, L5-9 = 10/level)
 const soPath = path.join(dataDir, 'sentenceOrders.ts');
-const soCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+const soCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+const expectedSoCounts = { 1: 15, 2: 15, 3: 15, 4: 15, 5: 10, 6: 10, 7: 10, 8: 10, 9: 10 };
 if (!fs.existsSync(soPath)) {
   err(`Missing file: ${soPath}`);
 } else {
@@ -445,18 +448,25 @@ if (!fs.existsSync(soPath)) {
   for (const item of soItems) {
     if (!item.id || soIds.has(item.id)) err(`sentenceOrders.ts invalid/duplicate id: "${item.id}"`);
     else soIds.add(item.id);
-    if (![1, 2, 3, 4].includes(item.level)) err(`sentenceOrder ${item.id}: invalid level ${item.level}`);
+    if (!ALL_HSK_LEVELS.includes(item.level)) err(`sentenceOrder ${item.id}: invalid level ${item.level}`);
     else soCounts[item.level]++;
     if (!Array.isArray(item.chunks) || item.chunks.length < 4 || item.chunks.length > 6) {
       err(`sentenceOrder ${item.id}: expected 4-6 chunks, got ${item.chunks?.length}`);
+    } else {
+      const lastChunk = item.chunks[item.chunks.length - 1];
+      if (!lastChunk || !/[。？！]$/.test(lastChunk)) {
+        err(`sentenceOrder ${item.id}: last chunk must end with 。, ？, or ！ (got "${lastChunk}")`);
+      }
     }
-    if (!item.pinyin || !item.meaningVi || !item.grammarHintVi) {
-      err(`sentenceOrder ${item.id}: empty pinyin/meaningVi/grammarHintVi`);
+    if (!item.pinyin || /\d/.test(item.pinyin) || /u:|˙/i.test(item.pinyin) || !item.meaningVi || !item.grammarHintVi) {
+      err(`sentenceOrder ${item.id}: invalid pinyin/meaningVi/grammarHintVi`);
     }
   }
-  if (soItems.length !== 60) err(`Expected 60 sentence order items, got ${soItems.length}`);
-  for (const lvl of [1, 2, 3, 4]) {
-    if (soCounts[lvl] !== 15) err(`HSK ${lvl} sentence orders: expected 15, got ${soCounts[lvl]}`);
+  if (soItems.length !== 110) err(`Expected 110 sentence order items, got ${soItems.length}`);
+  for (const lvl of ALL_HSK_LEVELS) {
+    if (soCounts[lvl] !== expectedSoCounts[lvl]) {
+      err(`HSK ${lvl} sentence orders: expected ${expectedSoCounts[lvl]}, got ${soCounts[lvl]}`);
+    }
   }
 }
 
@@ -624,7 +634,7 @@ console.log(`Reading passages (HSK 3.0): ${ALL_HSK_LEVELS.map((l) => `L${l}=${re
 console.log(`Listening tracks (HSK 3.0): ${ALL_HSK_LEVELS.map((l) => `L${l}=${listeningCounts[l]}`).join(', ')} (total ${totalListeningTracks}/36, ${totalListeningLines} lines, ${totalListeningQuestions} questions)`);
 console.log(`Unique CJK chars covered in charInfo.ts: ${coveredChars} / ${uniqueCjkChars.size} (map size: ${charInfoCount})`);
 console.log(`Grammar points: ${ALL_HSK_LEVELS.map((l) => `L${l}=${grammarCounts[l]}`).join(', ')} (total ${Object.values(grammarCounts).reduce((a, b) => a + b, 0)}/78)`);
-console.log(`Sentence orders: HSK1=${soCounts[1]}, HSK2=${soCounts[2]}, HSK3=${soCounts[3]}, HSK4=${soCounts[4]} (total ${Object.values(soCounts).reduce((a, b) => a + b, 0)}/60)`);
+console.log(`Sentence orders: ${ALL_HSK_LEVELS.map((l) => `L${l}=${soCounts[l]}`).join(', ')} (total ${Object.values(soCounts).reduce((a, b) => a + b, 0)}/110)`);
 console.log(`Special polyphone/polysemy notes: ${specialNoteCount} (all ${requiredSpecialKeys.length} required keys checked)`);
 console.log(`Errors: ${errors} | Warnings: ${warnings}`);
 

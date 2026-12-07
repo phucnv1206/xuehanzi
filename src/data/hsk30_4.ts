@@ -9790,7 +9790,7 @@ export const HSK30_4_WORDS: VocabWord[] = [
   {
     "id": "hsk30-4-700",
     "hanzi": "痛快",
-    "pinyin": "tòng kuài",
+    "pinyin": "tòngkuai",
     "meaningVi": "sảng khoái; thoải mái; thẳng thắn",
     "pos": "Tính từ",
     "level": 4,

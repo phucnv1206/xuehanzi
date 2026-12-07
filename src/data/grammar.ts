@@ -5,7 +5,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-01',
     level: 1,
-    lesson: 3,
+    lesson: 2,
     title: 'Câu vị ngữ động từ 是 (Shì)',
     pattern: 'Chủ ngữ + 是 / 不是 + Danh từ (Tân ngữ)',
     explanationVi:
@@ -21,7 +21,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-02',
     level: 1,
-    lesson: 3,
+    lesson: 1,
     title: 'Câu hỏi nghi vấn với trợ từ 吗 (Ma)',
     pattern: 'Câu trần thuật + 吗？',
     explanationVi:
@@ -36,7 +36,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-03',
     level: 1,
-    lesson: 4,
+    lesson: 3,
     title: 'Trợ từ kết cấu 的 (De) — Sở hữu & Định ngữ',
     pattern: 'Định ngữ (Người sở hữu / Tính chất) + 的 + Danh từ trung tâm',
     explanationVi:
@@ -52,7 +52,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-04',
     level: 1,
-    lesson: 4,
+    lesson: 2,
     title: 'Câu hỏi tỉnh lược 呢 (Ne) & Đại từ nghi vấn',
     pattern: 'Chủ ngữ + 呢？ / Chủ ngữ + Động từ + 什么 / 谁 / 哪儿？',
     explanationVi:
@@ -68,7 +68,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-05',
     level: 1,
-    lesson: 5,
+    lesson: 1,
     title: 'Câu vị ngữ tính từ với phó từ 很 (Hěn)',
     pattern: 'Chủ ngữ + 很 / 非常 / 不 + Tính từ',
     explanationVi:
@@ -84,7 +84,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-06',
     level: 1,
-    lesson: 5,
+    lesson: 3,
     title: 'Động từ 有 (Yǒu) & Phủ định 没有 (Méiyǒu)',
     pattern: 'Chủ ngữ / Nơi chốn + 有 / 没有 + Tân ngữ',
     explanationVi:
@@ -116,7 +116,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk1-08',
     level: 1,
-    lesson: 8,
+    lesson: 5,
     title: 'Số từ + Lượng từ + Danh từ & Động từ 想 (Xiǎng)',
     pattern: 'Số từ / 这 / 那 / 几 + Lượng từ (个, 本, 块...) + Danh từ',
     explanationVi:
@@ -197,7 +197,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-01',
     level: 2,
-    lesson: 1,
+    lesson: 2,
     title: 'Động từ năng nguyện 要 (Yào) & Trợ từ ngữ khí 吧 (Ba)',
     pattern: 'Chủ ngữ + 要 / 不想 + Động từ | Câu đề nghị + 吧',
     explanationVi:
@@ -213,7 +213,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-02',
     level: 2,
-    lesson: 4,
+    lesson: 1,
     title: 'Phân biệt phủ định 不 (Bù) và 没 (Méi)',
     pattern: '不 + Động từ (hiện tại/tương lai/thói quen) | 没(有) + Động từ (quá khứ)',
     explanationVi:
@@ -245,7 +245,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-04',
     level: 2,
-    lesson: 6,
+    lesson: 3,
     title: 'Câu nhân quả 因为……所以…… (Yīnwèi... suǒyǐ...)',
     pattern: '因为 + Nguyên nhân，所以 + Kết quả',
     explanationVi:
@@ -260,7 +260,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-05',
     level: 2,
-    lesson: 7,
+    lesson: 2,
     title: 'Giới từ 离 (Lí) — Khoảng cách không gian & thời gian',
     pattern: 'A + 离 + B + 很近 / 很远 / Khoảng cách / Thời gian',
     explanationVi:
@@ -276,7 +276,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-06',
     level: 2,
-    lesson: 8,
+    lesson: 6,
     title: 'Phó từ 再 (Zài) và 又 (Yòu) — Sự lặp lại hành động',
     pattern: '再 + Động từ (sắp lặp lại ở tương lai) | 又 + Động từ + 了 (đã lặp lại ở quá khứ)',
     explanationVi:
@@ -292,7 +292,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-07',
     level: 2,
-    lesson: 9,
+    lesson: 1,
     title: 'Bổ ngữ kết quả cơ bản (V + 完 / 懂 / 见 / 到 / 好)',
     pattern: 'Chủ ngữ + Động từ + Bổ ngữ kết quả (+ 了 + Tân ngữ)',
     explanationVi:
@@ -308,7 +308,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-08',
     level: 2,
-    lesson: 10,
+    lesson: 5,
     title: 'Câu cầu khiến phủ định 别……了 (Bié... le) & 正在 (Zhèngzài)',
     pattern: '别 / 不要 + Động từ (+ 了) | Chủ ngữ + 正在 + Động từ (+ 呢)',
     explanationVi:
@@ -324,7 +324,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-09',
     level: 2,
-    lesson: 11,
+    lesson: 4,
     title: 'Câu so sánh hơn với 比 (Bǐ)',
     pattern: 'A + 比 + B + Tính từ (+ 一点儿 / 多了 / Số lượng cụ thể)',
     explanationVi:
@@ -340,7 +340,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-10',
     level: 2,
-    lesson: 12,
+    lesson: 7,
     title: 'Bổ ngữ trạng thái với trợ từ 得 (De)',
     pattern: 'Chủ ngữ + (Động từ + Tân ngữ) + Động từ + 得 + Phó từ + Tính từ',
     explanationVi:
@@ -356,7 +356,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-11',
     level: 2,
-    lesson: 13,
+    lesson: 4,
     title: 'Trợ từ động thái 着 (Zhe) — Trạng thái đang duy trì',
     pattern: 'Chủ ngữ + Động từ + 着 (+ Tân ngữ) | Địa điểm + V + 着 + Danh từ',
     explanationVi:
@@ -372,7 +372,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk2-12',
     level: 2,
-    lesson: 14,
+    lesson: 3,
     title: 'Trợ từ 过 (Guo), 虽然……但是…… & 快要……了',
     pattern: 'V + 过 (đã từng) | 虽然……但是…… (tuy... nhưng) | 快要 / 就要 + V + 了 (sắp)',
     explanationVi:
@@ -390,7 +390,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-01',
     level: 3,
-    lesson: 2,
+    lesson: 1,
     title: 'Bổ ngữ xu hướng đơn & kép (V + 来/去, 进来, 出去, 回来)',
     pattern: 'Động từ + (上/下/进/出/回/过/起) + 来 / 去',
     explanationVi:
@@ -406,7 +406,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-02',
     level: 3,
-    lesson: 5,
+    lesson: 3,
     title: 'Biến đổi tăng tiến 越来越…… & 越 A 越 B',
     pattern: 'Chủ ngữ + 越来越 + Tính từ/Động từ tâm lý | 越 + A + 越 + B',
     explanationVi:
@@ -422,7 +422,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-03',
     level: 3,
-    lesson: 4,
+    lesson: 2,
     title: 'Hai hành động diễn ra đồng thời 一边……一边……',
     pattern: 'Chủ ngữ + 一边 + Động từ 1，一边 + Động từ 2',
     explanationVi:
@@ -437,7 +437,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-04',
     level: 3,
-    lesson: 6,
+    lesson: 5,
     title: 'Bổ ngữ khả năng (V + 得 / 不 + Bổ ngữ)',
     pattern: 'Chủ ngữ + Động từ + 得 / 不 + Bổ ngữ (到 / 完 / 懂 / 清楚 / 起来...)',
     explanationVi:
@@ -469,7 +469,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-06',
     level: 3,
-    lesson: 9,
+    lesson: 4,
     title: 'Câu so sánh ngang bằng 跟 / 和……一样',
     pattern: 'A + 跟 / 和 + B + 一样 (+ Tính từ)',
     explanationVi:
@@ -485,7 +485,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-07',
     level: 3,
-    lesson: 11,
+    lesson: 7,
     title: 'Câu chữ 把 (Bǎ) cơ bản — Xử lý & Tác động tân ngữ',
     pattern: 'Chủ ngữ + 把 + Tân ngữ xác định + Động từ + Thành phần khác (了/着/bổ ngữ)',
     explanationVi:
@@ -501,7 +501,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-08',
     level: 3,
-    lesson: 12,
+    lesson: 8,
     title: 'Câu chữ 把 với bổ ngữ kết quả vị trí (在 / 到 / 给 / 成)',
     pattern: 'Chủ ngữ + 把 + O + Động từ + 在/到/给/成 + Vị trí / Người nhận / Kết quả',
     explanationVi:
@@ -517,7 +517,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-09',
     level: 3,
-    lesson: 15,
+    lesson: 6,
     title: 'Cấu trúc 除了……以外，都 / 还 / 也……',
     pattern: '除了 + A (+ 以外)，Chủ ngữ + 都 / 还 / 也 + ...',
     explanationVi:
@@ -532,7 +532,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-10',
     level: 3,
-    lesson: 16,
+    lesson: 2,
     title: 'Câu điều kiện 如果……就…… & 只要……就……',
     pattern: '如果 + Giả thiết，(Chủ ngữ) + 就 + Kết quả | 只要 + Điều kiện đủ，就 + Kết quả',
     explanationVi:
@@ -547,7 +547,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-11',
     level: 3,
-    lesson: 16,
+    lesson: 5,
     title: 'Bổ ngữ mức độ cao: Tính từ / Động từ + 得 + Mệnh đề',
     pattern: 'Chủ ngữ + Tính từ / Động từ tâm lý + 得 + Kết quả / Mức độ',
     explanationVi:
@@ -562,7 +562,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk3-12',
     level: 3,
-    lesson: 20,
+    lesson: 11,
     title: 'Câu bị động với chữ 被 (Bèi)',
     pattern: 'Đối tượng chịu tác động + 被 (+ Tác nhân) + Động từ + Thành phần khác',
     explanationVi:
@@ -595,7 +595,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-02',
     level: 4,
-    lesson: 1,
+    lesson: 2,
     title: 'Câu giả thiết nhượng bộ 即使……也…… (Jíshǐ... yě...)',
     pattern: '即使 + Tình huống giả thiết / cực đoan，(Chủ ngữ) + 也 + Kết quả không đổi',
     explanationVi:
@@ -610,7 +610,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-03',
     level: 4,
-    lesson: 2,
+    lesson: 3,
     title: 'Câu nhượng bộ thực tế 尽管……还是 / 但是…… (Jǐnguǎn...)',
     pattern: '尽管 + Thực tế khách quan，但是 / 可是 / 还是 + Kết quả trái ngược',
     explanationVi:
@@ -641,7 +641,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-05',
     level: 4,
-    lesson: 6,
+    lesson: 5,
     title: 'Câu suy luận tiền đề 既然……就…… (Jìrán... jiù...)',
     pattern: '既然 + Sự thật đã biết，(Chủ ngữ) + 就 + Kết luận / Đề nghị',
     explanationVi:
@@ -656,7 +656,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-06',
     level: 4,
-    lesson: 8,
+    lesson: 6,
     title: 'Cấu trúc nhấn mạnh cực độ 连……都 / 也…… (Lián... dōu/yě...)',
     pattern: '(Chủ ngữ) + 连 + Thành phần nhấn mạnh + 都 / 也 + Vị ngữ',
     explanationVi:
@@ -672,7 +672,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-07',
     level: 4,
-    lesson: 11,
+    lesson: 7,
     title: 'Điều kiện không hạn chế 无论 / 不管……都……',
     pattern: '无论 / 不管 + [A 还是 B / Đại từ nghi vấn]，(Chủ ngữ) + 都 / 也 + Kết quả',
     explanationVi:
@@ -687,7 +687,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-08',
     level: 4,
-    lesson: 12,
+    lesson: 8,
     title: 'Giới từ 关于 (Guānyú) vs 对于 (Duìyú) & Phó từ 居然',
     pattern: '关于 + Phạm vi chủ đề | 对于 + Đối tượng thái độ | 居然 + Sự việc bất ngờ',
     explanationVi:
@@ -703,7 +703,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-09',
     level: 4,
-    lesson: 14,
+    lesson: 9,
     title: 'Xu hướng biến đổi 随着 (Suízhe) & Lấy làm chuẩn 以……为……',
     pattern: '随着 + Danh từ/Cụm động từ (biến đổi)，Mệnh đề kết quả | 以 + A + 为 + B',
     explanationVi:
@@ -718,7 +718,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-10',
     level: 4,
-    lesson: 16,
+    lesson: 10,
     title: 'Câu hỏi tu từ với 难道……吗？ (Nándào... ma?)',
     pattern: '难道 + Câu khẳng định / phủ định + 吗？',
     explanationVi:
@@ -733,7 +733,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-11',
     level: 4,
-    lesson: 18,
+    lesson: 11,
     title: 'Phân biệt 原来 (Yuánlái) và 怪不得 (Guàibude)',
     pattern: '原来 + Sự thật vừa vỡ lẽ | 怪不得 + Kết quả (thảo nào)',
     explanationVi:
@@ -749,7 +749,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk4-12',
     level: 4,
-    lesson: 20,
+    lesson: 12,
     title: 'Truy vấn đến cùng: 究竟 (Jiūjìng) vs 到底 (Dàodǐ)',
     pattern: 'Chủ ngữ + 究竟 / 到底 + Đại từ nghi vấn (怎么 / 什么 / 哪儿 / 为什么)？',
     explanationVi:
@@ -797,7 +797,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk5-03',
     level: 5,
-    lesson: 3,
+    lesson: 1,
     title: 'Nhượng bộ chủ động: 宁可……也…… (Nìngkě... yě...)',
     pattern: 'Chủ ngữ + 宁可 + A，也 + (不) B',
     explanationVi:
@@ -812,7 +812,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk5-04',
     level: 5,
-    lesson: 4,
+    lesson: 3,
     title: 'Tác nhân & Căn cứ: 由 (Yóu) và 凭 (Píng)',
     pattern: 'Sự việc + 由 + Người phụ trách + Động từ | 凭 + Căn cứ / Chứng từ + Động từ',
     explanationVi:
@@ -827,7 +827,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk5-05',
     level: 5,
-    lesson: 5,
+    lesson: 3,
     title: 'Phản bác nhẹ & Chuyển ngoặt: 反而 (Fǎn’ér) và 倒是 (Dàoshi)',
     pattern: 'Tình huống / Nỗ lực，反而 + Kết quả ngược lại | A 倒是 + Đánh giá，只是/不过 + B',
     explanationVi:
@@ -842,7 +842,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk5-06',
     level: 5,
-    lesson: 6,
+    lesson: 2,
     title: 'Kéo theo & Chắc chắn: 一旦……就…… (Yídàn... jiù...) & 难免 (Nánmiǎn)',
     pattern: '一旦 + Tình huống xảy ra，就 + Hệ quả | 难免 (+ 会) + Động từ / Tính từ',
     explanationVi:
@@ -889,7 +889,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk6-03',
     level: 6,
-    lesson: 3,
+    lesson: 4,
     title: 'Chủ động phòng tránh: 以免 (Yǐmiǎn) và 免得 (Miǎnde)',
     pattern: 'Hành động phòng ngừa，以免 / 免得 + Hậu quả không mong muốn',
     explanationVi:
@@ -904,7 +904,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk6-04',
     level: 6,
-    lesson: 4,
+    lesson: 3,
     title: 'Đừng nói là… ngay cả…: 尚且……何况…… (Shàngqiě... hékuàng...)',
     pattern: 'A + 尚且 + X，何况 + B (+ 呢)？',
     explanationVi:
@@ -919,7 +919,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk6-05',
     level: 6,
-    lesson: 5,
+    lesson: 1,
     title: 'Bắt buộc phải làm: 非……不可 (Fēi... bùkě)',
     pattern: 'Chủ ngữ + 非 + Động từ / Cụm động từ + 不可',
     explanationVi:
@@ -934,7 +934,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk6-06',
     level: 6,
-    lesson: 6,
+    lesson: 2,
     title: 'Phủ định tuyệt đối: 丝毫 (Sīháo) & 毫无 (Háowú)',
     pattern: '丝毫 + 不 / 没 + Động từ / Tính từ | 毫无 + Danh từ trừu tượng',
     explanationVi:
@@ -966,7 +966,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk7-02',
     level: 7,
-    lesson: 2,
+    lesson: 1,
     title: 'Căn cứ phân tích: 鉴于 (Jiànyú) & 基于 (Jīyú)',
     pattern: '鉴于 + Thực trạng / Lý do khách quan，Chủ ngữ + Biện pháp | 基于 + Nền tảng / Dữ liệu',
     explanationVi:
@@ -981,7 +981,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk7-03',
     level: 7,
-    lesson: 3,
+    lesson: 4,
     title: 'Phủ định khéo léo: 未必 (Wèibì) & 未免 (Wèimiǎn)',
     pattern: 'Chủ ngữ + 未必 + Vị ngữ | Chủ ngữ + 未免 + (太/有点儿) + Tính từ tiêu cực',
     explanationVi:
@@ -996,7 +996,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk7-04',
     level: 7,
-    lesson: 4,
+    lesson: 2,
     title: 'Điều chỉnh cách diễn đạt: 与其说……倒不如说……',
     pattern: '与其说 + A，(倒)不如说 + B',
     explanationVi:
@@ -1011,7 +1011,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk7-05',
     level: 7,
-    lesson: 5,
+    lesson: 2,
     title: 'Nguyên nhân sâu xa: 归根结底 (Guīgēn-jiédǐ) & 之所以……是因为……',
     pattern: '之所以 + Kết quả，是因为 / 在于 + Nguyên nhân | 归根结底，……',
     explanationVi:
@@ -1026,7 +1026,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk7-06',
     level: 7,
-    lesson: 6,
+    lesson: 3,
     title: 'Giới hạn mục đích & Phạm vi: 以便 (Yǐbiàn) và 以……为…… (văn viết)',
     pattern: 'Hành động，以便 + Mục đích thuận tiện | 以 + Tiêu chuẩn/Trung tâm + 为 + Danh từ',
     explanationVi:
@@ -1088,7 +1088,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk8-04',
     level: 8,
-    lesson: 4,
+    lesson: 1,
     title: 'Phủ định biện chứng: 并非 (Bìngfēi) & 无非 (Wúfēi)',
     pattern: 'Chủ ngữ + 并非 + A，而是 + B | Chủ ngữ + 无非(是) + Thực chất đơn giản',
     explanationVi:
@@ -1103,7 +1103,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk8-05',
     level: 8,
-    lesson: 5,
+    lesson: 3,
     title: 'Điều kiện giả định trang trọng: 倘若 / 假使……则……',
     pattern: '倘若 / 假使 + Giả thiết，则 / 便 + Kết quả suy ra',
     explanationVi:
@@ -1118,7 +1118,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk8-06',
     level: 8,
-    lesson: 6,
+    lesson: 2,
     title: 'Không thể tách rời & Tương hỗ: 相辅相成 & 密不可分',
     pattern: 'A 与 B + 密不可分 / 相辅相成 | 离不开……的支撑',
     explanationVi:
@@ -1150,7 +1150,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk9-02',
     level: 9,
-    lesson: 2,
+    lesson: 3,
     title: 'Tương phản hai mặt: 抑或 (Yìhuò) & 抑扬转折 (然则 / 反之)',
     pattern: '是 A，抑或 B？ | A……；反之，B……',
     explanationVi:
@@ -1165,7 +1165,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk9-03',
     level: 9,
-    lesson: 3,
+    lesson: 4,
     title: 'Giả thiết nhượng bộ văn viết: 纵然 / 纵使……亦 / 也……',
     pattern: '纵然 / 纵使 + Tình huống cực đoan，亦 / 仍 / 也 + Ý chí / Kết quả',
     explanationVi:
@@ -1180,7 +1180,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk9-04',
     level: 9,
-    lesson: 4,
+    lesson: 2,
     title: 'Cấu trúc bị động văn viết: 为……所…… (Wéi... suǒ...)',
     pattern: 'Chủ ngữ + 为 + Tác nhân + 所 + Động từ (2 âm tiết)',
     explanationVi:
@@ -1195,7 +1195,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk9-05',
     level: 9,
-    lesson: 5,
+    lesson: 1,
     title: 'Mối quan hệ tất yếu: 势必 (Shìbì) & 毋庸置疑 (Wúyōng-zhìyí)',
     pattern: 'Nguyên nhân / Xu thế，势必 + Hệ quả tất yếu | 毋庸置疑，Mệnh đề khẳng định',
     explanationVi:
@@ -1210,7 +1210,7 @@ export const GRAMMAR_POINTS: GrammarPoint[] = [
   {
     id: 'g-hsk9-06',
     level: 9,
-    lesson: 6,
+    lesson: 2,
     title: 'Cấu trúc sở hữu & Chuẩn mực văn ngôn: 之 (Zhī) và 乃 (Nǎi)',
     pattern: 'Định ngữ + 之 + Trung tâm ngữ | A + 乃 + B (chính là)',
     explanationVi:

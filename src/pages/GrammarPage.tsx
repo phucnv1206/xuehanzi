@@ -123,7 +123,7 @@ export default function GrammarPage({ onNavigate }: GrammarPageProps) {
           <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-tight">
             Ngữ pháp cốt lõi HSK 1–9
           </h1>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="mt-1.5 inline-block rounded-xl border border-[#E7E2DA] bg-white/70 px-3 py-1.5 text-sm text-stone-600 leading-relaxed">
             {totalCount} cấu trúc trọng điểm kèm công thức, lỗi người Việt hay
             nhầm và ví dụ có phát âm chuẩn
           </p>

@@ -1,6 +1,6 @@
 # XueHanzi (学汉字) — Ứng dụng Windows Desktop học tiếng Trung cho người Việt
 
-**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, học trọn bộ chuẩn **HSK 3.0 (Cấp 1–9)** với hệ thống **Bài khóa 4 bước**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **9 chế độ kiểm tra** kèm hiệu ứng vui nhộn.
+**XueHanzi** là ứng dụng **Windows Desktop (Electron)** mã nguồn mở dành cho người Việt, học trọn bộ chuẩn **HSK 3.0 (Cấp 1–9)** với hệ thống **Bài khóa 4 bước**, luyện đọc hiểu phân cấp, chiết tự bộ thủ, luyện viết **Khải thư 100% ngoại tuyến** & **Hành thư**, ôn tập thông minh **SM-2 SRS**, và **11 chế độ kiểm tra** kèm hiệu ứng vui nhộn.
 
 > **Giấy phép:** MIT (`LICENSE`) · **Người phát triển:** `phucnv126`
 
@@ -22,7 +22,7 @@
 - **Ngữ pháp & Luyện viết:**
   - **78 cấu trúc ngữ pháp HSK 1–9** kèm cảnh báo lỗi hay gặp của người Việt.
   - Luyện viết **Khải thư chuẩn nét 100% ngoại tuyến** (`hanzi-writer` + 2.978 bộ nét nhúng sẵn) và **bảng vẽ bút lông Hành thư**.
-- **9 chế độ kiểm tra thông minh + Hiệu ứng Đúng/Sai vui nhộn:**
+- **11 chế độ kiểm tra thông minh + Hiệu ứng Đúng/Sai vui nhộn:**
   - Nghe hiểu, Hán tự ↔ Nghĩa, Gõ Pinyin, Ghép cặp, Nhớ mặt chữ viết lại, Điền từ vào câu, Sắp xếp câu...
   - Hiệu ứng trả lời đúng (pháo hoa, mưa sao, tim bay, cúp) & trả lời sai phong phú (**sét đánh, cảnh báo đỏ, bom nổ, đóng băng, chóng mặt**) kèm âm thanh Web Audio ngoại tuyến và **nhân vật biểu cảm theo điểm số**.
 - **Trải nghiệm Desktop Windows mượt mà:**

@@ -7850,8 +7850,8 @@ export const HSK30_2_WORDS: VocabWord[] = [
     "level": 2,
     "lesson": 23,
     "example": {
-      "hanzi": "每天运动完我都要洗个澡。",
-      "pinyin": "Měitiān yùndòng wán wǒ dōu yào xǐ gè zǎo.",
+      "hanzi": "每天运动完我都要洗澡。",
+      "pinyin": "Měitiān yùndòng wán wǒ dōu yào xǐzǎo.",
       "meaningVi": "Mỗi ngày tập thể dục xong tôi đều đi tắm."
     }
   },

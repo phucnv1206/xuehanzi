@@ -299,11 +299,75 @@ export function buildClozeSentence(
   return null;
 }
 
+const GENERIC_TEMPLATE_PATTERNS: readonly RegExp[] = [
+  // Original HSK 5-9 boilerplate templates
+  /^这篇文章重点讨论了关于.+的问题。$/,
+  /^在实际生活中，我们需要学会如何.+。$/,
+  /^这个方案的表现显得非常.+。$/,
+  /^面对这种情况，他.+做出了明确的决定。$/,
+  /^老师用“[^”]+”来形容这段难忘的经历。$/,
+  /^在正式表达中，我们常常会用到“[^”]+”。$/,
+  // Diversified HSK 5-9 fallback templates
+  /^报告中详细介绍了有关.+的最新进展。$/,
+  /^大家在研讨会上围绕.+展开了深入交流。$/,
+  /^我们在日常生活中经常会接触到.+。$/,
+  /^展厅和资料里经常能看到与.+相关的介绍。$/,
+  /^在日常工作中，团队成员经常需要认真.+。$/,
+  /^通过不断实践，大家逐渐懂得了怎样更好地.+。$/,
+  /^老师提醒我们，在遇到类似任务时应当妥善.+。$/,
+  /^在日常工作与生活中，大家应当警惕并防止.+的情况发生。$/,
+  /^为了保证顺利进行，我们必须提前采取措施避免.+。$/,
+  /^在具体分析时，我们需要看清楚这里是否存在.+的情况。$/,
+  /^经过全面评估，大家认为这项举措十分.+。$/,
+  /^从实际效果来看，这种做法确实相当.+。$/,
+  /^面对这样.+的局面，我们必须冷静寻找解决办法。$/,
+  /^大家一致认为，当时的状况显得相当.+。$/,
+  /^熟悉他的人都知道，他平时为人非常.+。$/,
+  /^得知这件事的结果后，大家心里都觉得十分.+。$/,
+  /^置身其中时，这种独特的.+感受让人印象深刻。$/,
+  /^在相关领域中，这类.+特征十分具有代表性。$/,
+  /^经过认真思考，团队.+推进了下一步工作。$/,
+  /^在关键时刻，大家.+完成了既定目标。$/,
+  /^为了保证质量，他们.+检查了每一个细节。$/,
+  /^与过去相比，这里的变化.+明显，大家都很关注。$/,
+];
+
 /**
- * Check if a vocabulary word has a valid cloze sentence and enough surrounding context (>= 2 CJK chars).
+ * Return true if `exampleHanzi` is a generic/repetitive HSK 5-9 boilerplate template
+ * or a quote-wrapped dictionary mention (`“<word>”`), rather than an authentic contextual sentence.
+ */
+export function isGenericTemplateSentence(
+  exampleHanzi: string,
+  targetHanzi?: string
+): boolean {
+  const text = exampleHanzi.trim();
+  if (!text) return true;
+
+  for (const pattern of GENERIC_TEMPLATE_PATTERNS) {
+    if (pattern.test(text)) return true;
+  }
+
+  if (targetHanzi) {
+    const cleanTarget = stripParen(targetHanzi);
+    if (
+      (targetHanzi && text.includes(`“${targetHanzi}”`)) ||
+      (cleanTarget && text.includes(`“${cleanTarget}”`))
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Check if a vocabulary word has a valid, non-generic cloze sentence and enough surrounding context (>= 2 CJK chars).
  */
 export function isGoodFillBlankWord(word: VocabWord): boolean {
-  const cloze = buildClozeSentence(word.example?.hanzi ?? '', word.hanzi);
+  const exampleHanzi = word.example?.hanzi ?? '';
+  if (isGenericTemplateSentence(exampleHanzi, word.hanzi)) return false;
+
+  const cloze = buildClozeSentence(exampleHanzi, word.hanzi);
   if (!cloze) return false;
   if (countCjk(cloze.matched) < 1) return false;
   return countCjk(cloze.before) + countCjk(cloze.after) >= 2;

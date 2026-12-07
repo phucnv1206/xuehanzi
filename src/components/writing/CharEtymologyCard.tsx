@@ -24,7 +24,7 @@ export default function CharEtymologyCard({
               Chiết tự &amp; Hán-Việt chữ 「{character}」
             </span>
             <p className="mt-0.5">
-              Chữ này nằm ngoài bảng HSK 1–4 nên chưa có thẻ chiết tự — bạn vẫn có thể luyện nét chuẩn &amp; bút lông bình thường.
+              Chữ này nằm ngoài bảng HSK 1–9 nên chưa có thẻ chiết tự — bạn vẫn có thể luyện nét chuẩn &amp; bút lông bình thường.
             </p>
           </div>
         </div>

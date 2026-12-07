@@ -2974,7 +2974,7 @@ export const DAILY_LIFE_WORDS: DailyLifeWord[] = [
   {
     "id": "life-194",
     "hanzi": "实在",
-    "pinyin": "shízai",
+    "pinyin": "shízài",
     "meaningVi": "chân thành / thực thà / chắc chắn",
     "pos": "Tính từ",
     "level": 3,

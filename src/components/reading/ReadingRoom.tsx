@@ -21,7 +21,54 @@ import { useProgressStore } from '../../store/useProgressStore';
 import { speakChinese, stopSpeaking } from '../../utils/tts';
 import ReadingComprehension from './ReadingComprehension';
 import WordLookupCard from './WordLookupCard';
-import { segmentSentence, speakSentenceTracked } from './readingHelpers';
+import {
+  segmentSentence,
+  speakSentenceTracked,
+  type TextSegment,
+} from './readingHelpers';
+
+const TRAILING_PUNCT_PREFIX_RE = /^([。？！，、；：”’》）]+)/;
+
+interface SentenceRenderUnit {
+  vocab?: TextSegment;
+  trailingPunct: string;
+  plainText?: string;
+}
+
+/**
+ * Glues leading Chinese closing/trailing punctuation onto the preceding
+ * clickable token so punctuation never orphans alone at the start of a line.
+ */
+function buildSentenceRenderUnits(
+  segments: readonly TextSegment[],
+): SentenceRenderUnit[] {
+  const units: SentenceRenderUnit[] = [];
+  for (let i = 0; i < segments.length; i += 1) {
+    const seg = segments[i];
+    if (seg.type === 'plain') {
+      units.push({ trailingPunct: '', plainText: seg.text });
+      continue;
+    }
+
+    const nextSeg = segments[i + 1];
+    if (nextSeg?.type === 'plain') {
+      const match = nextSeg.text.match(TRAILING_PUNCT_PREFIX_RE);
+      if (match) {
+        const trailingPunct = match[1];
+        const rest = nextSeg.text.slice(trailingPunct.length);
+        i += 1;
+        units.push({ vocab: seg, trailingPunct });
+        if (rest) {
+          units.push({ trailingPunct: '', plainText: rest });
+        }
+        continue;
+      }
+    }
+
+    units.push({ vocab: seg, trailingPunct: '' });
+  }
+  return units;
+}
 
 interface ReadingRoomProps {
   passage: ReadingPassage;
@@ -79,9 +126,11 @@ export default function ReadingRoom({
   const segmentedSentences = useMemo(
     () =>
       passage.sentences.map((s) =>
-        segmentSentence(s.zh, passage.keyVocab, lookupWordByHanzi)
+        buildSentenceRenderUnits(
+          segmentSentence(s.zh, passage.keyVocab, lookupWordByHanzi),
+        ),
       ),
-    [passage.sentences, passage.keyVocab]
+    [passage.sentences, passage.keyVocab],
   );
 
   const stopReadAlong = useCallback(() => {
@@ -396,15 +445,15 @@ export default function ReadingRoom({
 
                       {/* Segmented Clickable Chinese Text */}
                       <p className={`font-kai text-[#1C1917] ${fontClasses.zh}`}>
-                        {segments.map((seg, segIdx) => {
-                          if (seg.type === 'plain') {
-                            return <span key={segIdx}>{seg.text}</span>;
+                        {segments.map((unit, unitIdx) => {
+                          if (!unit.vocab) {
+                            return <span key={unitIdx}>{unit.plainText}</span>;
                           }
 
+                          const seg = unit.vocab;
                           const isSelected = selectedLookup?.hanzi === seg.text;
-                          return (
+                          const wordButton = (
                             <button
-                              key={segIdx}
                               type="button"
                               onClick={() => handleWordClick(seg.text, seg.note)}
                               className={`mx-[1px] inline cursor-pointer rounded-md px-0.5 transition-colors ${
@@ -419,6 +468,17 @@ export default function ReadingRoom({
                             >
                               {seg.text}
                             </button>
+                          );
+
+                          if (!unit.trailingPunct) {
+                            return <span key={unitIdx}>{wordButton}</span>;
+                          }
+
+                          return (
+                            <span key={unitIdx} className="whitespace-nowrap">
+                              {wordButton}
+                              <span>{unit.trailingPunct}</span>
+                            </span>
                           );
                         })}
                       </p>
