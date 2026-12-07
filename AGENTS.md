@@ -1,14 +1,14 @@
 # AGENTS.md — XueHanzi Architecture, Guardrails & Safe-Extension Guide
 
-Complete engineering handbook for AI coding agents and team contributors maintaining, customizing, or releasing **XueHanzi** (`v1.6.3+`, MIT-licensed Vietnamese-UI Chinese learning **Windows Desktop (Electron)** app: **HSK 3.0 Levels 1–9 New Standard**, 122 Structured Course Lessons, 480 Everyday Spoken Words, 176 Graded Short Readings, Vietnamese ↔ Chinese Dictionary with Handwriting & Online Translate, Radicals, Grammar, Offline Khải/Hành Calligraphy, SM-2 SRS, 9 Quiz Modes, and 2-Layer Guided Tours). HSK 2.0 has been completely removed (`v1.4.0+`), and standalone web browser usage is intentionally disabled in `src/main.tsx` (`DesktopOnlyNotice` when Electron preload bridges are absent).
+Complete engineering handbook for AI coding agents and team contributors maintaining, customizing, or releasing **XueHanzi** (`v1.9.3+`, MIT-licensed Vietnamese-UI Chinese learning **Windows x64 Desktop (Electron)** app — Windows-only by design: **HSK 3.0 Levels 1–9 New Standard**, 122 Structured Course Lessons, 480 Everyday Spoken Words, 176 Graded Short Readings, 36 Graded Listening Tracks, Offline Speaking Lab & Pronunciation Scoring via **Sherpa-ONNX**, Vietnamese ↔ Chinese Dictionary with Handwriting & Online Translate, Radicals (merged into Vocab), Grammar, Offline Khải/Hành Calligraphy, SM-2 SRS, 11 Quiz Modes, HSK 5-Skill Placement & Promotion Exams, 12 Preset Themes + Custom with WebGL/seasonal intros, and 2-Layer Guided Tours). HSK 2.0 has been completely removed (`v1.4.0+`), and standalone web browser usage is intentionally disabled in `src/main.tsx` (`DesktopOnlyNotice` when Electron preload bridges are absent).
 
 ---
 
 ## 1. Quick Orientation & Architecture Diagram
 
 - **Frontend**: React 19 + TypeScript 5.8 (`strict`) + Vite 6 (`manualChunks` code splitting + `__APP_VERSION__` from `package.json`) + Tailwind CSS 4 (`@tailwindcss/vite`) + `lucide-react` + `hanzi-writer`.
-- **Desktop**: Electron 45 (`electron/main.cjs` + `electron/preload.cjs` + `electron/splash.html`, Windows `AppUserModelId: com.xuehanzi.desktop`, zero-dependency GitHub Releases auto-updater → `phucnv1206/xuehanzi`) + `electron-builder` 26 (`win32 x64` assisted NSIS installer `XueHanzi-Setup.exe`, `oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `compression: "maximum"`, `electronLanguages: ["vi", "en-US", "zh-CN"]`, `deleteAppDataOnUninstall: false`).
-- **License**: MIT (`LICENSE` at repo root) with third-party attributions (`React`, `Electron`, `Hanzi Writer`, `MakeMeAHanzi`, `Lucide`, Google Fonts OFL). All UI text is natural Vietnamese.
+- **Desktop**: Electron 45 (`electron/main.cjs` + `electron/preload.cjs` + `electron/splash.html`, Windows `AppUserModelId: com.xuehanzi.desktop`, zero-dependency GitHub Releases auto-updater → `phucnv1206/xuehanzi`, startup auto-check + hot `app.asar` update) + `electron-builder` 26 (`win32 x64` assisted NSIS installer `XueHanzi-Setup.exe`, `oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `compression: "maximum"`, `electronLanguages: ["vi", "en-US", "zh-CN"]`, `deleteAppDataOnUninstall: false`).
+- **License & Author**: MIT (`LICENSE` at repo root) with third-party attributions (`React`, `Electron`, `Hanzi Writer`, `MakeMeAHanzi`, `Lucide`, Google Fonts OFL). Contact: `phucnv126@gmail.com`. All UI text is natural Vietnamese.
 
 ```text
 +------------------------------------------------------------------------------+
@@ -20,34 +20,41 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 |  - Low-RAM Windows Tray Mode: optional close-to-tray destroys mainWindow     |
 |    (~30 MB RAM), native Tray menu with 10 daily words + 2-way sync           |
 |  - Privileged protocol: app://xuehanzi/  ---> serves dist/ (+ SPA fallback)  |
-|  - Preload IPC bridges:                                                      |
-|      * window.xuehanziUpdater (app.asar hot-update via original-fs +         |
-|        detached wscript.exe/.vbs + PS .bak rollback + /S installer fallback) |
+|  - Preload IPC bridges (6 bridges):                                          |
+|      * window.xuehanziUpdater (startup auto-check + app.asar hot-update via  |
+|        original-fs + detached wscript.exe/.vbs + PS .bak + /S fallback)      |
 |      * window.xuehanziTts     (Baidu Fanyi Mandarin -> Youdao -> Google MP3) |
-|      * window.xuehanziTray    (Tray 10-word daily sync & window toggle)      |
 |      * window.xuehanziDict    (Google Handwriting + 3-provider Translate)    |
+|      * window.xuehanziTray    (Tray 10-word daily sync & window toggle)      |
+|      * window.xuehanziSpeech  (Sherpa-ONNX v2.0.3 ephemeral warm WS server:  |
+|        SenseVoice & Paraformer-zh in %APPDATA%\XueHanzi\speech\, 0 MB idle)  |
+|      * window.xuehanziMemory  (memory:trim on-demand renderer/main trim)     |
 |  - BrowserWindow 1280x820 (min 960x640), sandbox:true, contextIsolation:true |
 +--------------------------------------+---------------------------------------+
                                        | loads app://xuehanzi/index.html
                                        v
 +------------------------------------------------------------------------------+
 |  src/main.tsx -> src/App.tsx                                                 |
-|  └── SettingsProvider ('xuehanzi_settings_v1')                               |
+|  └── SettingsProvider ('xuehanzi_settings_v1', default theme: 'ink-wash')    |
 |        └── ProgressProvider ('xuehanzi_progress_v1') + TrayBridgeSync        |
 |              └── Layout (src/components/layout/Layout.tsx)                   |
-|                    ├── Header (9-tab pill, Ctrl+K QuickDict, ≡ Settings, 🔥) |
-|                    ├── 2-Layer OnboardingTour (main + 9 tabs + Settings)     |
-|                    ├── DailyStreakCelebration + Click FX + Update UI + About |
-|                    └── Active Page (AppPage union — 9 tabs):                 |
-|                         1. DashboardPage  (HSK 3.0 L1-9 KPIs, SRS, history)  |
+|                    ├── Header (10-tab pill, Ctrl+K QuickDict, ≡ Settings, 🔥)|
+|                    ├── 2-Layer OnboardingTour (13 TourScopes, 52 targets)    |
+|                    ├── DailyStreakCelebration + Click FX + PageTransition    |
+|                    ├── AppIntroOverlay (WebGL Ink Diffusion / Seasonal FX)   |
+|                    ├── HSK Placement & Promotion Modals + Update + About     |
+|                    └── Active Page (AppPage union — 10 visible nav tabs):    |
+|                         1. DashboardPage  (HSK 3.0 L1-9 KPIs, SRS, exams)    |
 |                         2. LessonsPage    (122 structured HSK 1-9 lessons)   |
-|                         3. VocabPage      (HSK 3.0 10,969 + Daily 480, SRS)  |
-|                         4. ReadingPage    (176 passages HSK 1-9 + Reader)    |
-|                         5. DictionaryPage (Vi<->Zh, Handwriting, Translate)  |
-|                         6. RadicalsPage   (Associative radical explorer)     |
-|                         7. GrammarPage    (78 HSK 1-9 formulas + mistakes)   |
-|                         8. WritingPage    (HSK 3.0, Offline Khải + Hành)     |
-|                         9. QuizPage       (9 modes + post-answer TTS button) |
+|                         3. VocabPage      (HSK 10,969 + Daily 480 + Radicals)|
+|                         4. DictionaryPage (Vi<->Zh, Handwriting, Translate)  |
+|                         5. ListeningPage  (36 tracks: Quiz/Dictation/Podcast)|
+|                         6. SpeakingPage   (Offline Sherpa-ONNX + F0/phoneme) |
+|                         7. ReadingPage    (176 passages HSK 1-9 + Reader)    |
+|                         8. GrammarPage    (78 HSK 1-9 formulas + mistakes)   |
+|                         9. WritingPage    (HSK 3.0, Offline Khải + Hành)     |
+|                        10. QuizPage       (11 modes incl. Speaking + TTS btn)|
+|                        (RadicalsPage kept in AppPage union for compatibility)|
 +--------------------------+-------------------------------+-------------------+
                            |                               |
                            v                               v
@@ -56,12 +63,15 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 |  - hsk30_1..9.ts (10,969 unique words)   |  |  - hanziLoader.ts (local first |
 |  - courseLessons_*.ts (122 lessons)      |  |    -> public/hanzi-data/*.json |
 |  - dailyLifeVocab.ts (12 themes, 480 w)  |  |    -> jsDelivr CDN fallback)   |
-|  - readingHsk30_1..9.ts (176 passages)   |  |  - dictionary.ts (lazy index)  |
-|  - charInfo.ts (3,026 chars, 100% CJK)   |  |  - tts.ts (IPC MP3 + LRU + WS) |
-|  - grammar.ts (78) | sentenceOrders (60) |  |  - soundEffects.ts (Web Audio) |
-|  - specialNotes.ts (61) | tourGuides (11)|  |  - dailyTrayWords.ts (10/day)  |
-+------------------------------------------+  |  - pinyin.ts (tone matcher)    |
+|  - listeningTracks.ts (36 tracks, 196 l) |  |  - dictionary.ts (lazy index)  |
+|  - readingHsk30_1..9.ts (176 passages)   |  |  - tts.ts (IPC MP3 + LRU + WS) |
+|  - charInfo.ts (3,026 map / 3,020 CJK)   |  |  - speechScoring.ts +          |
+|  - grammar.ts (78) | sentenceOrders (60) |  |    pronunciationAnalysis.ts    |
+|  - specialNotes.ts (61) | tourGuides (13)|  |  - micDevice.ts (DSP + mic)    |
++------------------------------------------+  |  - soundEffects.ts | pinyin.ts |
+                                              |  - dailyTrayWords.ts (10/day)  |
                                               |  - public/hanzi-data/ (3,026)  |
+                                              |  - public/assets/donate-qr.jpg |
                                               +--------------------------------+
 ```
 
@@ -70,8 +80,8 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 ## 2. Golden Rules — Non-Negotiable Invariants ("DO NOT BREAK")
 
 1. **Persistence Contract (`xuehanzi_progress_v1` & `app://xuehanzi`)**:
-   - NEVER rename `STORAGE_KEY = 'xuehanzi_progress_v1'` in `src/store/useProgressStore.ts` or change `APP_SCHEME`/`APP_HOST` (`app://xuehanzi`) or `app.setName('XueHanzi')` in `electron/main.cjs`. User progress lives in `%APPDATA%\XueHanzi` bound to that exact origin and MUST survive installer upgrades and uninstalls (`deleteAppDataOnUninstall: false`).
-   - Preserve all existing `localStorage` keys (`xuehanzi_progress_v1`, `xuehanzi_settings_v1`, `xuehanzi_daily10_v1`, `xuehanzi_onboarding_v1`, `xuehanzi_tours_seen_v1`, `xuehanzi_dict_history_v1`).
+   - NEVER rename `STORAGE_KEY = 'xuehanzi_progress_v1'` in `src/store/useProgressStore.ts` or change `APP_SCHEME`/`APP_HOST` (`app://xuehanzi`) or `app.setName('XueHanzi')` in `electron/main.cjs`. User progress lives in `%APPDATA%\XueHanzi` (`Local Storage\leveldb`, `tray-state.json`, `speech\`) bound to that exact origin and MUST survive installer upgrades and uninstalls (`deleteAppDataOnUninstall: false`).
+   - Preserve all 9 `localStorage` keys (`xuehanzi_progress_v1`, `xuehanzi_settings_v1`, `xuehanzi_daily10_v1`, `xuehanzi_onboarding_v1`, `xuehanzi_tours_seen_v1`, `xuehanzi_dict_history_v1`, `xuehanzi_speech_model_v1`, `xuehanzi_mic_device_v1`, `xuehanzi_dsp_filter_v1`).
    - NEVER delete existing keys in `StoredProgressData`. Any new top-level or `WordProgress` fields MUST be optional/defaulted safely in both `loadFromStorage()` and `createEmptyState()`.
    - ALWAYS mutate store state through `commit(...)` so `localStorage.setItem` runs synchronously on every user click.
 2. **Single Source of Truth for Types**:
@@ -80,23 +90,27 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 3. **Data Integrity & Validator Contract**:
    - `node scripts/validate_data.mjs` MUST exit `0` with **0 errors**.
    - Keep top-level data exports as literal expressions matching `export const NAME: Type = [...]` (or `{...}`) so `parseTsExport` in `scripts/validate_data.mjs` parses them cleanly.
-   - Maintain **100% CJK character coverage** in `CHAR_INFO_MAP` (`src/data/charInfo.ts` — 3,026 chars) for every character in `hsk30_1..9.ts`, `dailyLifeVocab.ts`, and `readingHsk30_1..9.ts` `keyVocab`.
-   - Maintain **zero duplicate IDs**, **zero duplicate Hanzi** within HSK 3.0 and within Daily-Life, **zero digits in Pinyin** (use UTF-8 tone marks), and **100% exact substring match** for every reading passage `keyVocab[j].hanzi` in its passage sentences.
+   - Maintain **100% CJK character coverage** in `CHAR_INFO_MAP` (`src/data/charInfo.ts` — 3,020/3,020 unique CJK covered; 3,026 map entries) for every character in `hsk30_1..9.ts`, `dailyLifeVocab.ts`, and `readingHsk30_1..9.ts` `keyVocab`.
+   - Maintain **zero duplicate IDs**, **zero duplicate Hanzi** within HSK 3.0 and within Daily-Life, **zero digits in Pinyin** (use UTF-8 tone marks), **100% exact substring match** for every reading passage `keyVocab[j].hanzi` in its passage sentences, and valid `listeningTracks.ts` tracks (`36` tracks, `196` dialogue lines, `93` questions).
 4. **Offline Khải thư & React 19 StrictMode Safety**:
    - Every `HanziWriter.create(...)` call (`KaiWriter.tsx`, `WritingRecallQuestion.tsx`, or any new writing view) MUST pass `charDataLoader: loadHanziCharData` from `src/utils/hanziLoader.ts` so HSK/Daily-Life chars load 100% offline from `./hanzi-data/<char>.json` with automatic CDN fallback.
    - ALWAYS clear the target DOM container (`container.innerHTML = ''`) and guard async callbacks with a `let cancelled = false` cleanup flag inside `useEffect` to prevent duplicate SVGs under React 19 StrictMode.
    - Whenever new CJK chars are added to `src/data/charInfo.ts`, run `npm.cmd run bundle:hanzi` (also runs automatically during `prebuild`) so `public/hanzi-data/` stays synced.
-5. **Electron Packaging, Splash, Auto-Updater & Licensing Rules**:
-   - `package.json` `"build.files"` intentionally includes `"dist/**/*"`, `"electron/**/*"`, `"build/icon.png"`, `"LICENSE"`, and `"!node_modules/**/*"` with `"npmRebuild": false` because Vite bundles all frontend dependencies into `dist/` and `electron/{main.cjs,preload.cjs}` use ONLY Node/Electron built-ins (`fs`, `original-fs`, `path`, `electron`). NEVER `require()` an npm package inside `electron/` unless you also update `"build.files"`.
+5. **Electron Packaging, Splash, Auto-Updater, Speech & UI Theme Rules**:
+   - `package.json` `"build.files"` intentionally includes `"dist/**/*"`, `"electron/**/*"`, `"build/icon.png"`, `"LICENSE"`, and `"!node_modules/**/*"` with `"npmRebuild": false` because Vite bundles all frontend dependencies into `dist/` and `electron/{main.cjs,preload.cjs}` use ONLY Node/Electron built-ins (`fs`, `original-fs`, `path`, `electron`, `http`, `child_process`, etc.). NEVER `require()` an npm package inside `electron/` unless you also update `"build.files"`.
+   - **Sherpa-ONNX Speech Engine & RAM Isolation**: Native speech binaries (`sherpa-onnx-v2.0.3`, `sherpa-onnx-offline-websocket-server.exe`, `sherpa-onnx-offline.exe`) and ASR models (`sensevoice`, `paraformer-zh`) are downloaded on demand into `%APPDATA%\XueHanzi\speech\{sherpa-bin,sherpa-models}` — NEVER bundle speech binaries/models into `app.asar`. Keep ephemeral server auto-kill on idle/tab leave (0 MB idle RAM) and legacy v1.8.x Whisper model cleanup intact.
    - **ASAR Hot-Update Rule (`original-fs` + `wscript.exe`)**: Electron patches Node `fs` so `.asar` paths behave as read-only virtual filesystems (`fs.accessSync(..., W_OK)` throws `EACCES`). ALWAYS use Electron built-in `require('original-fs')` for real-disk `resources/app.asar` writability probes, `.asar` streaming, and magic-header validation (`04 00 00 00`). Launch the swap PowerShell script via detached `System32\wscript.exe //nologo <utf16le-bom.vbs>` (NOT direct `powershell.exe` / `cmd /c start`, which Windows kills on parent Electron exit), use cross-drive `Copy-Item` + `Remove-Item`, preserve `.bak` rollback + auto-relaunch, and keep silent `/S /D=<installDir>` installer fallback when `resources/` is non-writable.
-   - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC bridges: `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziTray`, `window.xuehanziDict`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
+   - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC bridges: `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
+   - **Dark/Tinted Theme `.bg-white` Override Guard**: `src/index.css` overrides `.bg-white` across themes (e.g., `ink-wash`, `sepia`, `slate-dark`, `midnight-ink`). Any scannable image (like `public/assets/donate-qr.jpg` in `SettingsDrawer.tsx`) MUST wrap `<img>` with inline `style={{ backgroundColor: '#FFFFFF' }}` so banking apps always read pure `#FFFFFF` contrast.
    - Keep `electron/splash.html` 100% self-contained offline (inline CSS/SVG, zero external fonts/URLs) so the splash paints in <100ms, and preserve `mainWindow` reveal synchronization (`ready-to-show` + `did-finish-load` + `8000ms` fallback) before `destroySplash()`.
    - Keep assisted NSIS installer settings (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `deleteAppDataOnUninstall: false`), `"electronLanguages": ["vi", "en-US", "zh-CN"]`, and `"compression": "maximum"`.
    - Add new static file extensions (e.g. `.mp3`, `.ogg`, `.wav`) to `MIME_TYPES` in `electron/main.cjs` or Electron will serve them as `application/octet-stream`.
-   - Keep root `LICENSE` (MIT + `THIRD-PARTY NOTICES`), `"license": "MIT"` in `package.json`, and `AboutLicenseModal.tsx` intact when redistributing or customizing.
-6. **Mandatory Detailed Changelog on Every Version Commit & Release**:
-   - Every time you commit a new version (`vX.Y.Z`) or publish a GitHub Release, you **MUST** write a clear, detailed summary of everything changed (features added, bugs fixed, data/count updates, and key files modified) in **both** the `git commit` message body AND the GitHub Release notes so every team member immediately understands what changed without digging through diffs.
-   - NEVER commit binary build artifacts (`release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, `*.zip`) into Git — they are `.gitignore`d and belong strictly to **GitHub Releases**.
+   - Keep root `LICENSE` (MIT + `THIRD-PARTY NOTICES`), `"license": "MIT"` in `package.json`, `public/assets/donate-qr.jpg`, `phucnv126@gmail.com`, and `AboutLicenseModal.tsx` intact when customizing.
+6. **Mandatory Detailed Changelog & Clean Releases (`.asar` + `.exe` ONLY)**:
+   - Every time you commit a new version (`vX.Y.Z`) or publish a GitHub Release, write a clear summary of changes in **both** the `git commit` body and the GitHub Release notes (unless the user explicitly specifies concise release notes).
+   - GitHub Releases ship ONLY **2 compiled assets**: `app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe` (**NO `.zip` files**).
+   - NEVER commit binary build artifacts (`release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, `*.exe`) into Git — they belong strictly to **GitHub Releases**.
+   - `scripts/post_electron_build.mjs` runs automatically at the end of `npm.cmd run electron:build` to delete older versioned artifacts in `release/` so disk usage stays lean.
 7. **Fork / Derivative App Identity & Auto-Updater Isolation (MANDATORY for Forks)**:
    - If an agent or developer forks XueHanzi to build/distribute a **separate derivative app**, they **MUST** replace ALL upstream identity & update targets BEFORE building or shipping:
      - **Auto-Updater target (`electron/main.cjs`)**: Change `GITHUB_OWNER`, `GITHUB_REPO`, `RELEASES_URL`, and the `github.com/phucnv1206/xuehanzi/` host allowlist check. NEVER leave a forked build pointing at `phucnv1206/xuehanzi`.
@@ -115,45 +129,54 @@ $env:PATH = "$env:LOCALAPPDATA\Programs\nodejs;$env:PATH"
 
 npm.cmd run dev                 # Vite dev server (http://localhost:5173)
 node scripts/validate_data.mjs  # Validate all datasets & 100% CJK coverage (must exit 0)
-npm.cmd run bundle:hanzi        # Copy all 3,026 CJK stroke JSONs -> public/hanzi-data/
+npm.cmd run bundle:hanzi        # Copy all CJK stroke JSONs -> public/hanzi-data/
 npm.cmd run build               # prebuild (bundle:hanzi) -> tsc -b -> vite build (0 errors required)
 npm.cmd run electron:dev        # Launch Electron against app://xuehanzi/ (or $env:ELECTRON_DEV_URL)
-npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.exe -> root XueHanzi-Setup.exe + release/app-vX.Y.Z.asar
+npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copies XueHanzi-Setup.exe + app-vX.Y.Z.asar & auto-prunes older release/*)
 ```
 
-> **Windows NSIS Installer Note**: Close any running `XueHanzi.exe` before building or upgrading locally (`Start-Process .\XueHanzi-Setup.exe -ArgumentList '/S' -Wait` for silent install to `%LOCALAPPDATA%\Programs\xuehanzi\XueHanzi.exe`, or `/S /D=C:\Custom\Path`).
+> **Windows Live Preview & NSIS Notes**:
+> - Agent shell sessions run in an isolated Windows desktop/job-object context, so Electron windows launched from agent `run_command` will NOT appear on the user's desktop. Always instruct the user to run `.\node_modules\electron\dist\electron.exe .` (or `npm.cmd run electron:dev`) in their own terminal for live visual preview.
+> - Close any running `XueHanzi.exe` before building or upgrading locally (`Start-Process .\XueHanzi-Setup.exe -ArgumentList '/S' -Wait` for silent install to `%LOCALAPPDATA%\Programs\xuehanzi\XueHanzi.exe`, or `/S /D=C:\Custom\Path`).
 
 ---
 
-## 4. Complete File Map & Public API Reference (`v1.6.3`)
+## 4. Complete File Map & Public API Reference (`v1.9.3`)
 
 | Path | Responsibility & Key Exports |
 | --- | --- |
-| `LICENSE`, `package.json`, `vite.config.ts` | MIT license (`phucnv126`) + notices; build scripts, `electron-builder` config, `__APP_VERSION__` define, `manualChunks` code splitting. |
-| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → maximized `mainWindow`, low-RAM Windows Tray mode (`%APPDATA%\XueHanzi\tray-state.json`), `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, `tts:synthesize` IPC (Baidu Fanyi Mandarin primary → Youdao DictVoice short-word fallback → Google TTS fallback), `dict:handwriting` IPC (Google Input Tools Handwriting, accepts both `[xs, ys, ts]` & `{ xs, ys, ts }`), `dict:translate` IPC (3-provider fallback: Google GTX → Google Clients5 → MyMemory + 200-entry LRU cache), zero-dep GitHub Releases updater (`updater:check`, `updater:download-and-install` via `original-fs` + `wscript.exe` `.vbs` swap + `/S` fallback, `updater:open-releases`). |
-| `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziTray`, `window.xuehanziDict` (typed in `src/vite-env.d.ts`). |
+| `LICENSE`, `package.json`, `vite.config.ts` | MIT license (`phucnv126`) + notices; build scripts (`electron:build` includes `post_electron_build.mjs`), win32 x64 `electron-builder` config, `__APP_VERSION__` define, `manualChunks` code splitting. |
+| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → maximized `mainWindow`, low-RAM Windows Tray mode (`%APPDATA%\XueHanzi\tray-state.json`), `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, `tts:synthesize` IPC (Baidu Fanyi → Youdao → Google), `dict:handwriting` & `dict:translate` IPC, `speech:*` IPC (Sherpa-ONNX `sherpa-onnx-v2.0.3` SenseVoice & Paraformer-zh warm server + auto-idle-kill + v1.8.x model cleanup), `memory:trim` IPC, zero-dep GitHub Releases updater (`updater:check`, `updater:download-and-install` via `original-fs` + `wscript.exe` `.vbs` swap + `/S` fallback, `updater:open-releases`). |
+| `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory` (typed in `src/vite-env.d.ts`). |
 | `electron/splash.html` | Self-contained offline startup splash (`420×270`, `#FAF8F5` card, inline SVG `#C83E37` seal `学`, dynamic `?v=` version pill with static fallback text). |
 | `build/icon.{png,ico}` | 256×256 PNG + multi-res ICO (16..256px) cinnabar `#C83E37` seal with STKaiti `学`. |
-| `scripts/validate_data.mjs` | Zero-dep validator checking 10,969 HSK 3.0 L1–9 words, 122 course lessons, 480 daily-life words (12 themes × 40), 176 reading passages (L1–4: 19/lvl, L5–9: 20/lvl, 12 domains), 3,026 `charInfo` chars (100% CJK), 78 grammar points, 60 sentence orders, 61 special notes. |
-| `scripts/bundle_hanzi_data.mjs` | Extracts all 3,026 CJK keys from `src/data/charInfo.ts` and copies stroke JSONs from `node_modules/hanzi-writer-data` into `public/hanzi-data/` (~8.07 MB, auto-runs in `prebuild`). |
-| `src/types/index.ts` | All shared types: `HskLevel` (`1..9`), `WordStatus`, `SrsRating`, `VocabWord`, `CourseLesson`, `CharInfo`, `SpecialWordNote`, `RadicalGroup`, `GrammarPoint`, `SentenceOrderItem`, `DailyLifeThemeId` (12 themes), `DailyLifeWord`, `ReadingPassage`, `WordProgress`, `QuizMode`, `QuizHistoryEntry`, `AppPage` (9 tabs), `AppTheme`, `AppSettings`, `DictHandwritingResult`, `DictTranslateResult`. |
-| `src/index.css` | Tailwind v4 `@import "tailwindcss"`, `@theme` palette tokens (`#FAF8F5`, `#1C1917`, `#C83E37`, `#A9322C`, `#15803D`, `#D97706`), 8 preset themes + custom CSS variables, `.font-kai`, `.font-xing-1/2/3`, 3D flashcard helpers, click FX & Flame streak animations. |
-| `src/store/useProgressStore.ts` & `useSettingsStore.ts` | `ProgressProvider` (`xuehanzi_progress_v1`) and `SettingsProvider` (`xuehanzi_settings_v1`). |
-| `src/utils/` | `hanziLoader.ts` (offline-first stroke JSON loader), `dictionary.ts` (lazy index over 10,969 HSK + 480 Daily-Life + 3,026 chars + `xuehanzi_dict_history_v1`), `tts.ts` (IPC MP3 + 200-entry LRU Blob cache + `preservesPitch` + anti-overlap + Web Speech fallback), `soundEffects.ts`, `dailyTrayWords.ts`, `pinyin.ts`. |
-| `src/data/` | `index.ts` barrel, `hsk30_1..9.ts`, `courseLessons*.ts`, `dailyLifeVocab.ts`, `readingHsk30_1..9.ts`, `charInfo.ts`, `grammar.ts`, `sentenceOrders.ts`, `specialNotes.ts`, `tourGuides.ts` (11 tour scopes, 35 `data-tour` anchors). |
-| `src/components/layout/` | `Layout.tsx` (9-tab shell, `Ctrl+K` QuickDict trigger, `≡` SettingsDrawer, Flame streak badge, per-tab first-visit tour auto-trigger), `OnboardingTour.tsx` (2-layer spotlight engine, `xuehanzi_tours_seen_v1`), `SettingsDrawer.tsx` (includes "Hướng dẫn trang này" & "Xem lại từ đầu"), `InteractionEffects.tsx`, `DailyStreakCelebration.tsx`, `UpdateBanner.tsx`, `UpdateScreen.tsx`, `AboutLicenseModal.tsx`. |
+| `scripts/validate_data.mjs` | Zero-dep validator checking 10,969 HSK 3.0 L1–9 words, 122 course lessons, 480 daily-life words (12 themes × 40), 176 reading passages (L1–4: 19/lvl, L5–9: 20/lvl), 36 listening tracks (4/lvl, 196 lines, 93 questions), 3,020/3,020 CJK chars (3,026 `charInfo` entries), 78 grammar points, 60 sentence orders, 61 special notes. |
+| `scripts/bundle_hanzi_data.mjs` | Extracts all CJK keys from `src/data/charInfo.ts` and copies stroke JSONs from `node_modules/hanzi-writer-data` into `public/hanzi-data/` (auto-runs in `prebuild`). |
+| `scripts/post_electron_build.mjs` | Post-build hook copying `release/XueHanzi-Setup-v<v>.exe` → root `XueHanzi-Setup.exe`, `win-unpacked/resources/app.asar` → `release/app-v<v>.asar`, and deleting older versioned `release/` files. |
+| `public/assets/donate-qr.jpg` | Developer BIDV VietQR image rendered inside `SettingsDrawer.tsx` (`support` tab). |
+| `src/types/index.ts` | All shared types: `HskLevel` (`1..9`), `WordStatus`, `SrsRating`, `VocabWord`, `CourseLesson`, `CharInfo`, `SpecialWordNote`, `RadicalGroup`, `GrammarPoint`, `SentenceOrderItem`, `DailyLifeThemeId` (12), `DailyLifeWord`, `ReadingPassage`, `ListeningMode` (`dialogue-quiz \| dictation \| podcast`), `ListeningTrack`, `HskExamSkillBreakdown`, `HskExamAttempt`, `WordProgress`, `QuizMode` (11 modes incl. `speaking-read`, `speaking-vi-zh`), `AppPage` (11 literals), `AppThemeId` (13 themes), `PageTransitionId`, `IntroAnimationId`, `AppSettings`, `TrayDailyWord`. |
+| `src/index.css` | Tailwind v4 `@import "tailwindcss"`, `@theme` palette tokens, 12 preset themes (default `ink-wash` Thủy Mặc) + `custom`, `.font-kai`, `.font-xing-1/2/3`, 3D flashcard helpers, click FX, seasonal decorations & animations. |
+| `src/store/useProgressStore.ts` & `useSettingsStore.ts` | `ProgressProvider` (`xuehanzi_progress_v1`) and `SettingsProvider` (`xuehanzi_settings_v1`, default `theme: 'ink-wash'`). |
+| `src/utils/` | `hanziLoader.ts`, `dictionary.ts`, `tts.ts` (IPC MP3 + LRU Blob cache + Web Speech fallback), `speechScoring.ts`, `pronunciationAnalysis.ts` (pYIN F0 tone & phoneme analysis), `micDevice.ts` (DSP 5-stage + mic picker), `soundEffects.ts`, `dailyTrayWords.ts`, `pinyin.ts`. |
+| `src/data/` | `index.ts` barrel, `hsk30_1..9.ts`, `courseLessons*.ts`, `dailyLifeVocab.ts`, `listeningTracks.ts`, `readingHsk30_1..9.ts`, `charInfo.ts`, `grammar.ts`, `sentenceOrders.ts`, `specialNotes.ts`, `tourGuides.ts` (13 `TourScope`s, 52 `targetSelector` anchors). |
+| `src/components/layout/` | `Layout.tsx` (10-tab shell, `Ctrl+K` QuickDict, `≡` SettingsDrawer, Flame streak, tour trigger), `OnboardingTour.tsx`, `SettingsDrawer.tsx` (2-column layout + Speech model setup + **Ủng hộ nhà phát triển** Donate QR + `phucnv126@gmail.com` contact), `AppIntroOverlay.tsx`, `OrganicInkDiffusionCanvas.tsx`, `CinematicChristmasIntro.tsx`, `CinematicSpringNewYearIntro.tsx`, `InkWashBackdrop.tsx`, `SeasonalDecorations.tsx`, `SeasonalLogo.tsx`, `PageTransition.tsx`, `InteractionEffects.tsx`, `DailyStreakCelebration.tsx`, `UpdateBanner.tsx`, `UpdateScreen.tsx`, `AboutLicenseModal.tsx`. |
+| `src/components/assessment/` | `HskLevelSetupModal.tsx`, `HskPlacementTestModal.tsx`, `HskPromotionExamModal.tsx`, `AssessmentSpeakingCard.tsx`, `examGenerator.ts`. |
+| `src/components/listening/` | `ListeningDialogueQuiz.tsx`, `ListeningDictation.tsx`, `ListeningPodcastPlayer.tsx`, `listeningHelpers.ts`. |
+| `src/components/speaking/` | `PronunciationBreakdownPanel.tsx`, `PronunciationGuidePanel.tsx`, `SpeechModelQuickPicker.tsx`, `SpeechSettingsSection.tsx`. |
 | `src/components/dictionary/` | `HandwritingCanvas.tsx`, `DictionaryDetailPanel.tsx`, `OnlineTranslateCard.tsx` (850ms debounce), `DictResultItem.tsx`, `QuickDictModal.tsx` (`Ctrl+K`). |
-| `src/pages/` | `DashboardPage.tsx`, `LessonsPage.tsx`, `VocabPage.tsx`, `ReadingPage.tsx`, `DictionaryPage.tsx`, `RadicalsPage.tsx`, `GrammarPage.tsx`, `WritingPage.tsx`, `QuizPage.tsx`. |
+| `src/components/quiz/` | `QuizSetup.tsx`, `QuizSummary.tsx`, `FeedbackCard.tsx`, `QuizFeedbackFx.tsx`, `QuizResultMascot.tsx`, `MultipleChoiceQuestion.tsx`, `PinyinInputQuestion.tsx`, `MatchingRound.tsx`, `WritingRecallQuestion.tsx`, `FillBlankQuestion.tsx`, `SentenceOrderQuestion.tsx`, `SpeakingQuestion.tsx`, `quizHelpers.ts`. |
+| `src/pages/` | `DashboardPage.tsx`, `LessonsPage.tsx`, `VocabPage.tsx` (includes Radicals view), `DictionaryPage.tsx`, `ListeningPage.tsx`, `SpeakingPage.tsx`, `ReadingPage.tsx`, `GrammarPage.tsx`, `WritingPage.tsx`, `QuizPage.tsx`, plus legacy `RadicalsPage.tsx`. |
 
 ---
 
 ## 5. Safe-Extension Playbooks
 
-### Playbook 1: Adding Vocabulary, Daily-Life Words, or Reading Passages
+### Playbook 1: Adding Vocabulary, Daily-Life Words, Listening Tracks, or Reading Passages
 1. **Daily-Life (`src/data/dailyLifeVocab.ts`)**: Append `DailyLifeWord` (`life-481`..). If adding a new theme: update `DailyLifeThemeId` (`src/types/index.ts`), `DAILY_LIFE_THEMES`, `DAILY_THEME_ICONS` (`src/pages/VocabPage.tsx`), and `validDailyThemes` (`scripts/validate_data.mjs`).
-2. **Reading Passages (`src/data/readingHsk30_{1..9}.ts`)**:
+2. **Listening Tracks (`src/data/listeningTracks.ts`)**: Append `ListeningTrack` (`lines` with `speaker: 'A' | 'B' | 'Narrator'`, `questions` with 4 options and `0 <= correctIndex <= 3`) and update expected counts in `scripts/validate_data.mjs`.
+3. **Reading Passages (`src/data/readingHsk30_{1..9}.ts`)**:
    - Strict invariants: NO numeric tones in `pinyin`; **every `keyVocab[i].hanzi` MUST appear as an exact substring** of `sentences.map(s => s.zh).join('')`; every MCQ has 4 `options` and `0 <= correctIndex <= 3`.
-3. **100% CJK & Offline Strokes**: Add every new CJK character to `CHAR_INFO_MAP` (`src/data/charInfo.ts`), update expected counts in `scripts/validate_data.mjs`, then run `node scripts/validate_data.mjs` and `npm.cmd run bundle:hanzi`.
+4. **100% CJK & Offline Strokes**: Add every new CJK character to `CHAR_INFO_MAP` (`src/data/charInfo.ts`), update expected counts in `scripts/validate_data.mjs`, then run `node scripts/validate_data.mjs` and `npm.cmd run bundle:hanzi`.
 
 ### Playbook 2: Adding Grammar, Sentence Orders, or Special Notes
 - **Grammar (`src/data/grammar.ts`)**: Append `GrammarPoint`, update expected count in `scripts/validate_data.mjs`.
@@ -161,21 +184,21 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 - **Special Notes (`src/data/specialNotes.ts`)**: Keyed by `char` or `word`; `getSpecialNotesForWord(hanzi)` automatically surfaces across Vocab, Radicals, Writing, Reading, and Dictionary.
 
 ### Playbook 3: Adding a New Navigation Tab, Quiz Mode, or Guided Tour Anchor
-- **New Navigation Tab**: Add literal to `AppPage` (`src/types/index.ts`) → add to `NAV_ITEMS` (`src/components/layout/Layout.tsx`) → create `src/pages/<Name>Page.tsx` → render in `src/App.tsx` → add `data-tour` anchors and a matching tab guide in `src/data/tourGuides.ts` (update both `main` overview and the new per-tab guide).
-- **New Quiz Mode**: Add literal to `QuizMode` (`src/types/index.ts`) → builder in `src/components/quiz/quizHelpers.ts` → card in `QuizSetup.tsx` → component in `src/components/quiz/` (include post-answer `Volume2` speaker buttons on Chinese option cards!) → wire in `QuizPage.tsx`, `QuizSummary.tsx`, and `DashboardPage.tsx`.
+- **New Navigation Tab**: Add literal to `AppPage` (`src/types/index.ts`) → add to `NAV_ITEMS` (`src/components/layout/Layout.tsx` — currently 10 visible tabs, Radicals merged into Vocab) → create `src/pages/<Name>Page.tsx` → render in `src/App.tsx` → add `data-tour` anchors and a matching tab guide in `src/data/tourGuides.ts` (update both `main` overview and the new per-tab guide).
+- **New Quiz Mode**: Add literal to `QuizMode` (`src/types/index.ts` — currently 11 modes) → builder in `src/components/quiz/quizHelpers.ts` → card in `QuizSetup.tsx` → component in `src/components/quiz/` (include post-answer `Volume2` speaker buttons on Chinese option cards!) → wire in `QuizPage.tsx`, `QuizSummary.tsx`, and `DashboardPage.tsx`.
 
 ### Playbook 4: Safely Extending `localStorage` Progress Schema (`StoredProgressData`)
 1. Keep `STORAGE_KEY = 'xuehanzi_progress_v1'` and `version: 1` unchanged.
 2. Add any new field as optional/defaulted defensively in BOTH `createEmptyState()` AND `loadFromStorage()`.
 3. ALWAYS update through `commit((prev) => ({ ...prev, ... }))` in `src/store/useProgressStore.ts`.
 
-### Playbook 5: Versioning, Detailed Git Commit & GitHub Release Workflow (`.asar`, `.exe`, `.zip`)
+### Playbook 5: Versioning, Detailed Git Commit & GitHub Release Workflow (`.asar` + `.exe` ONLY)
 
 > [!IMPORTANT]
 > **Git Repo vs. GitHub Releases — Critical Rule for All Contributors**:
-> - **DO NOT** `git add` or commit `release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, or `*.zip`. They are ignored in `.gitignore` (and GitHub rejects files >100 MB in Git history).
-> - **Commit ONLY source code, data `.ts`, scripts, and config files** to `main`, create a version tag `vX.Y.Z`, and upload the **3 compiled release assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-Setup-vX.Y.Z.zip`) to **GitHub Releases**.
-> - **Mandatory Detailed Changelog**: Every release commit message AND GitHub Release body **MUST** list clearly what changed (new features, bug fixes, data updates, key files) so all team members can review the version at a glance.
+> - **DO NOT** `git add` or commit `release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, or `*.asar`. They are ignored in `.gitignore` (and GitHub rejects files >100 MB in Git history).
+> - **Commit ONLY source code, data `.ts`, scripts, and config files** to `main`, create a version tag `vX.Y.Z`, and upload **ONLY 2 compiled release assets** (`app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe`) to **GitHub Releases** — **NEVER create or upload `.zip` files**.
+> - `npm.cmd run electron:build` runs `scripts/post_electron_build.mjs` automatically, copying root `XueHanzi-Setup.exe` & `release/app-vX.Y.Z.asar` and auto-pruning older versioned files in `release/`.
 
 #### Step-by-Step Release Checklist (`vX.Y.Z`)
 
@@ -186,56 +209,45 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
    ```powershell
    $env:PATH = "$env:LOCALAPPDATA\Programs\nodejs;$env:PATH"
    node scripts/validate_data.mjs   # MUST exit 0 with 0 errors
-   npm.cmd run electron:build       # Builds dist/ -> release/XueHanzi-Setup-vX.Y.Z.exe, root XueHanzi-Setup.exe, release/app-vX.Y.Z.asar
-   ```
-3. **Create Browser-Friendly `.zip` Archive**:
-   ```powershell
+   npm.cmd run electron:build       # build -> NSIS -> post_electron_build.mjs (keeps release/ lean)
    $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
-   Compress-Archive -Path "release/XueHanzi-Setup-v$v.exe" -DestinationPath "release/XueHanzi-Setup-v$v.zip" -Force
-   Get-ChildItem "release/app-v$v.asar", "release/XueHanzi-Setup-v$v.exe", "release/XueHanzi-Setup-v$v.zip" | Select-Object Name, Length
+   Get-ChildItem "release/app-v$v.asar", "release/XueHanzi-Setup-v$v.exe" | Select-Object Name, Length
    ```
-   Verify all **3 assets** exist:
-   - `release/app-vX.Y.Z.asar` (~16 MB — fast in-app hot-update via `original-fs` + PowerShell `.bak` swap)
+   Verify **ONLY the 2 release assets** for `vX.Y.Z` exist (and no stale versioned artifacts remain in `release/`):
+   - `release/app-vX.Y.Z.asar` (~17 MB — fast in-app hot-update via `original-fs` + PowerShell `.bak` swap)
    - `release/XueHanzi-Setup-vX.Y.Z.exe` (~112 MB — full NSIS installer + silent `/S /D=<installDir>` fallback)
-   - `release/XueHanzi-Setup-vX.Y.Z.zip` (~112 MB — browser-friendly download for fresh installs)
-4. **Commit Source Code with Detailed Changelog & Tag `vX.Y.Z`**:
-   Check `git status` first to confirm no binary/build files are staged. Write a **structured, detailed commit message** (title + bulleted changelog covering Features / Fixes / Data / Files):
+3. **Commit Source Code with Changelog & Tag `vX.Y.Z`**:
+   Check `git status` first to confirm no binary/build files are staged. On PowerShell, **always use single-quoted here-string `@'...'@`** (NOT `@"..."@`, which corrupts backticks):
    ```powershell
    git status
    git add -A
-   git commit -m "release: vX.Y.Z — <tổng quan ngắn gọn>" -m @"
-   ### Tính năng mới
-   - <Mô tả rõ tính năng 1 & cách hoạt động>
-   - <Mô tả rõ tính năng 2>
-
-   ### Sửa lỗi & Cải tiến
-   - <Lỗi đã fix, nguyên nhân và cách xử lý>
-
-   ### Dữ liệu & Kiến trúc (nếu có)
-   - <Cập nhật bộ dữ liệu / số lượng từ / bài đọc / IPC / storage keys>
+   $body = @'
+   ### Tính năng mới / Cải tiến
+   - <Mô tả ngắn gọn, rõ ràng những thay đổi chính>
 
    ### File thay đổi chính
-   - <Liệt kê các file/module trọng tâm để thành viên dễ review>
-   "@
+   - <Liệt kê các file/module trọng tâm>
+   '@
+   git commit -m "release: vX.Y.Z — <tổng quan ngắn gọn>" -m $body
    git tag -a "vX.Y.Z" -m "XueHanzi vX.Y.Z — <tổng quan ngắn gọn>"
    git push origin main
    git push origin "vX.Y.Z"
    ```
    > **Security Note**: Never hardcode a GitHub Personal Access Token (PAT) in `.git/config` or commit files. Use Windows Credential Manager (`git push`) or inject an auth header transiently at runtime.
-5. **Publish GitHub Release (`vX.Y.Z` on `phucnv1206/xuehanzi`) & Upload All 3 Assets**:
-   - **Option A — GitHub CLI (`gh`)** (recommended if installed):
+4. **Publish GitHub Release (`vX.Y.Z` on `phucnv1206/xuehanzi`) & Upload the 2 Assets**:
+   - **Option A — GitHub CLI (`gh`)** (if installed):
      ```powershell
      gh release create "vX.Y.Z" `
        "release/app-vX.Y.Z.asar" `
        "release/XueHanzi-Setup-vX.Y.Z.exe" `
-       "release/XueHanzi-Setup-vX.Y.Z.zip" `
-       --title "XueHanzi vX.Y.Z — <Tiêu đề ngắn gọn>" `
-       --notes-file RELEASE_NOTES.md   # Or --notes "..." with full Vietnamese changelog
+       --title "XueHanzi vX.Y.Z" `
+       --notes "Mô tả thay đổi..."
      ```
-   - **Option B — GitHub Web UI**: Open `https://github.com/phucnv1206/xuehanzi/releases/new`, choose tag `vX.Y.Z`, paste the full detailed changelog in the description, drag-and-drop all 3 files (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-Setup-vX.Y.Z.zip`), and click **Publish release**.
-   - **Option C — GitHub REST API**: `POST /repos/phucnv1206/xuehanzi/releases` (returns `upload_url`), then `POST` each of the 3 assets (`Content-Type: application/octet-stream` / `application/zip`) and verify `HTTP 201` for all 3.
-6. **Post-Release Sanity Check**:
-   - Confirm `https://github.com/phucnv1206/xuehanzi/releases/tag/vX.Y.Z` shows the full changelog and all **3 downloadable assets** with exact filenames (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-Setup-vX.Y.Z.zip`) — the in-app auto-updater matches `app-v<ver>.asar` and `XueHanzi-Setup-v<ver>.exe` by exact naming convention.
+   - **Option B — GitHub Web UI**: Open `https://github.com/phucnv1206/xuehanzi/releases/new`, choose tag `vX.Y.Z`, fill in the release notes, upload `app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe`, and click **Publish release**.
+   - **Option C — GitHub REST API via Node + `curl.exe` (when `gh` is not installed)**:
+     Fetch the token transiently in memory using Node `execFileSync('git', ['credential', 'fill'], { input: 'protocol=https\nhost=github.com\n\n', encoding: 'utf8' })` (never log/print the token; note direct PowerShell piping into `git credential fill` hits CRLF parsing issues), create the release via `POST https://api.github.com/repos/phucnv1206/xuehanzi/releases`, and upload the 2 binary files using `curl.exe --fail --data-binary @<file>` (`Content-Type: application/octet-stream`).
+5. **Post-Release Sanity Check**:
+   - Confirm `https://github.com/phucnv1206/xuehanzi/releases/tag/vX.Y.Z` shows the release notes and **2 downloadable assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe` — no `.zip`), as the in-app auto-updater matches both filenames by exact convention.
 
 ---
 
@@ -244,6 +256,7 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 | Symptom | Root Cause | Fix |
 | --- | --- | --- |
 | Duplicate Khải thư SVGs in Writing/Quiz | React 19 StrictMode mounts `useEffect` twice | Always reset `container.innerHTML = ''` + guard async load with `let cancelled = false` cleanup. |
+| QR or white card appears gray/dark in themes | `src/index.css` overrides `.bg-white` per theme | Add inline `style={{ backgroundColor: '#FFFFFF' }}` on the QR wrapper (`SettingsDrawer.tsx`). |
 | `validate_data.mjs` fails to parse export | Data file uses helper function or non-literal export | Keep top-level data as `export const NAME: Type = [...]` (or `{...}`). |
 | Installer build/install fails with `EBUSY` / lock | Existing `XueHanzi.exe` process is running | Close running XueHanzi window before `npm.cmd run electron:build` or running `XueHanzi-Setup.exe`. |
 | Splash screen lingers or never closes | `mainWindow` failed to fire `ready-to-show` / `did-finish-load` | Keep `SPLASH_FALLBACK_MS` (8000ms) + `did-fail-load` fallback in `electron/main.cjs`; keep `electron/splash.html` 100% offline. |
@@ -251,15 +264,17 @@ npm.cmd run electron:build      # Full build -> release/XueHanzi-Setup-vX.Y.Z.ex
 | Handwriting falls back to stroke-count offline | Ink payload format mismatch or network offline | Send `number[][][]` (`[xs, ys, ts]`) from renderer; `electron/main.cjs` accepts both tuple and `{ xs, ys, ts }`. |
 | Online Translate returns `HTTP 429` | Too-frequent requests while typing | Keep `850ms` debounce in `OnlineTranslateCard.tsx` and 3-provider fallback (`GTX` → `Clients5` → `MyMemory`) + LRU cache in `electron/main.cjs`. |
 | PowerShell blocks `npm` / `npx` scripts | Windows default `.ps1` ExecutionPolicy | Always invoke `npm.cmd` and `npx.cmd` instead of bare `npm` / `npx`. |
-| `git push` rejected (>100 MB file) | Binary `.exe`/`.zip` accidentally staged | Remove from index (`git rm --cached ...`), verify `.gitignore`, upload binaries only to GitHub Releases. |
+| PowerShell `git commit` corrupts backticks | Double-quoted here-string `@"..."@` expands `` ` `` | Always use single-quoted here-string `@'...'@` for multi-line commit bodies. |
+| Agent-launched Electron window not visible | Agent `run_command` runs in an isolated desktop context | Ask user to run `.\node_modules\electron\dist\electron.exe .` in their own terminal for live preview. |
+| `git push` rejected (>100 MB file) | Binary `.exe`/`.asar` accidentally staged | Remove from index (`git rm --cached ...`), verify `.gitignore`, upload binaries only to GitHub Releases. |
 
 ---
 
 ## 7. Mandatory Pre-Ship Verification Checklist
 
 Before declaring any change or release complete, verify ALL of the following:
-- [ ] `node scripts/validate_data.mjs` exits `0` with **0 errors** (100% CJK char coverage, valid IDs, pinyin, reading `keyVocab` substrings, questions).
+- [ ] `node scripts/validate_data.mjs` exits `0` with **0 errors** (100% CJK char coverage, valid IDs, pinyin, reading `keyVocab` substrings, listening tracks, questions).
 - [ ] `npm.cmd run build` (`bundle:hanzi` + `tsc -b` + `vite build`) exits `0` with **0 TypeScript / Vite errors**.
 - [ ] New/modified pages smoke-tested in Electron with **0 console errors, 0 page exceptions, 0 failed network requests** (verifying `app://xuehanzi/hanzi-data/<char>.json` returns `200 OK` offline).
 - [ ] `localStorage` persistence verified across reload/restart on `xuehanzi_progress_v1` (existing user data still loads without error).
-- [ ] If shipping a new version (`vX.Y.Z`): `npm.cmd run electron:build` succeeds, `.zip` created, **detailed changelog** written in both `git commit` and GitHub Release notes, tag `vX.Y.Z` pushed, and all **3 assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-Setup-vX.Y.Z.zip`) uploaded to GitHub Releases.
+- [ ] If shipping a new version (`vX.Y.Z`): `npm.cmd run electron:build` succeeds and auto-prunes old `release/` artifacts, release notes + `git commit` written cleanly, tag `vX.Y.Z` pushed, and **ONLY the 2 assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`) uploaded to GitHub Releases.
