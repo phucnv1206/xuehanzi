@@ -481,7 +481,9 @@ export default function SpeakingQuestion({
       setIsRecording(false);
       setErrorMsg(
         err instanceof Error && err.name === 'NotAllowedError'
-          ? 'Chưa được cấp quyền micro. Vui lòng bật quyền Micro trong cài đặt Windows.'
+          ? window.xuehanziPlatform?.isMac
+            ? 'Chưa được cấp quyền micro. Vui lòng bật quyền Micro trong System Settings → Privacy & Security → Microphone.'
+            : 'Chưa được cấp quyền micro. Vui lòng bật quyền Micro trong cài đặt Windows.'
           : 'Không tìm thấy micro hoặc không thể mở ghi âm.'
       );
     }

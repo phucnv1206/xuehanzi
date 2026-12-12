@@ -40,7 +40,7 @@ export default function UpdateScreen({
     if (!updateInfo) return;
     const updater = window.xuehanziUpdater;
     if (!updater) {
-      setErrorMessage('Tính năng tự động cập nhật chỉ khả dụng trên ứng dụng Windows.');
+      setErrorMessage('Tính năng tự động cập nhật chỉ khả dụng trên ứng dụng Desktop.');
       setProgress((prev) => ({ ...prev, stage: 'error' }));
       return;
     }

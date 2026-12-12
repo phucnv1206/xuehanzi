@@ -8,9 +8,10 @@ const {
   protocol,
   session,
   shell,
+  systemPreferences,
   Tray,
 } = require('electron');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const nodeNet = require('node:net');
@@ -118,12 +119,23 @@ function getIconPath() {
 }
 
 function canHotUpdateNow() {
-  if (!app.isPackaged || process.platform !== 'win32') return false;
+  if (
+    !app.isPackaged ||
+    (process.platform !== 'win32' && process.platform !== 'darwin')
+  ) {
+    return false;
+  }
   try {
     const resourcesDir = process.resourcesPath;
+    if (
+      process.platform === 'darwin' &&
+      resourcesDir.includes('/AppTranslocation/')
+    ) {
+      return false;
+    }
     const asarPath = path.join(resourcesDir, 'app.asar');
     if (!origFs.existsSync(asarPath)) return false;
-    // Probe real Windows ACL writability on resourcesDir via unpatched original-fs
+    // Probe real OS ACL writability on resourcesDir via unpatched original-fs
     const probePath = path.join(resourcesDir, `.update-probe-${process.pid}`);
     origFs.writeFileSync(probePath, '');
     origFs.unlinkSync(probePath);
@@ -445,6 +457,26 @@ function spawnDetachedPsScript(scriptPath, scriptContent) {
   child.unref();
 }
 
+function escapePosixSingleQuote(str) {
+  return String(str).replace(/'/g, "'\\''");
+}
+
+function getMacAppBundlePath() {
+  if (process.platform !== 'darwin' || !process.resourcesPath) return '';
+  const candidate = path.resolve(process.resourcesPath, '..', '..');
+  return candidate.endsWith('.app') ? candidate : '';
+}
+
+function spawnDetachedMacScript(scriptPath, scriptContent) {
+  const fullShContent = `${scriptContent.trimEnd()}\nrm -f -- '${escapePosixSingleQuote(scriptPath)}' >/dev/null 2>&1 || true\n`;
+  origFs.writeFileSync(scriptPath, fullShContent, { encoding: 'utf8', mode: 0o700 });
+  const child = spawn('/bin/sh', [scriptPath], {
+    detached: true,
+    stdio: 'ignore',
+  });
+  child.unref();
+}
+
 function registerUpdaterIpc() {
   ipcMain.handle('updater:check', async () => {
     const currentVersion = app.getVersion();
@@ -544,7 +576,11 @@ function registerUpdaterIpc() {
       const latestVersion = tagName.replace(/^v/i, '');
       const releaseUrl = sanitizeGithubUrl(resolvedUrl);
       const encodedTag = encodeURIComponent(tagName);
-      let assetName = `XueHanzi-Setup-${tagName}.exe`;
+      const isMac = process.platform === 'darwin';
+      const macArch = process.arch === 'arm64' ? 'arm64' : 'x64';
+      let assetName = isMac
+        ? `XueHanzi-${tagName}-mac-${macArch}.dmg`
+        : `XueHanzi-Setup-${tagName}.exe`;
       let downloadUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${encodedTag}/${encodeURIComponent(assetName)}`;
       let asarName = `app-${tagName}.asar`;
       let asarUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${encodedTag}/${encodeURIComponent(asarName)}`;
@@ -578,24 +614,46 @@ function registerUpdaterIpc() {
               releaseNotes = data.body;
             }
             const assets = Array.isArray(data?.assets) ? data.assets : [];
-            const exeAsset =
-              assets.find(
-                (a) =>
-                  typeof a?.name === 'string' &&
-                  /^XueHanzi-Setup.*\.exe$/i.test(a.name) &&
-                  typeof a?.browser_download_url === 'string',
-              ) ||
-              assets.find(
-                (a) =>
-                  typeof a?.name === 'string' &&
-                  a.name.toLowerCase().endsWith('.exe') &&
-                  typeof a?.browser_download_url === 'string',
-              );
-            if (exeAsset) {
-              assetName = exeAsset.name;
-              downloadUrl = exeAsset.browser_download_url;
-              if (typeof exeAsset.size === 'number') {
-                assetSize = exeAsset.size;
+            const installerAsset = isMac
+              ? assets.find(
+                  (a) =>
+                    typeof a?.name === 'string' &&
+                    new RegExp(`mac-${macArch}\\.dmg$`, 'i').test(a.name) &&
+                    typeof a?.browser_download_url === 'string',
+                ) ||
+                assets.find(
+                  (a) =>
+                    typeof a?.name === 'string' &&
+                    /universal.*\.dmg$/i.test(a.name) &&
+                    typeof a?.browser_download_url === 'string',
+                ) ||
+                assets.find(
+                  (a) =>
+                    typeof a?.name === 'string' &&
+                    a.name.toLowerCase().endsWith('.dmg') &&
+                    !new RegExp(
+                      macArch === 'arm64' ? '(?:^|[-_])x64' : '(?:^|[-_])arm64',
+                      'i',
+                    ).test(a.name) &&
+                    typeof a?.browser_download_url === 'string',
+                )
+              : assets.find(
+                  (a) =>
+                    typeof a?.name === 'string' &&
+                    /^XueHanzi-Setup.*\.exe$/i.test(a.name) &&
+                    typeof a?.browser_download_url === 'string',
+                ) ||
+                assets.find(
+                  (a) =>
+                    typeof a?.name === 'string' &&
+                    a.name.toLowerCase().endsWith('.exe') &&
+                    typeof a?.browser_download_url === 'string',
+                );
+            if (installerAsset) {
+              assetName = installerAsset.name;
+              downloadUrl = installerAsset.browser_download_url;
+              if (typeof installerAsset.size === 'number') {
+                assetSize = installerAsset.size;
               }
             }
 
@@ -718,12 +776,14 @@ function registerUpdaterIpc() {
                 'app.asar.bak',
               );
               const exePath = process.execPath;
-              const scriptPath = path.join(
-                app.getPath('temp'),
-                'xuehanzi-apply-update.ps1',
-              );
 
-              const psScript = `
+              if (process.platform === 'win32') {
+                const scriptPath = path.join(
+                  app.getPath('temp'),
+                  'xuehanzi-apply-update.ps1',
+                );
+
+                const psScript = `
 $ErrorActionPreference = 'Stop'
 $targetPid = ${process.pid}
 $tempAsar = '${escapePsSingleQuote(tempAsarPath)}'
@@ -796,7 +856,61 @@ if (Test-Path -LiteralPath $exePath) {
 }
 `.trimStart();
 
-              spawnDetachedPsScript(scriptPath, psScript);
+                spawnDetachedPsScript(scriptPath, psScript);
+              } else if (process.platform === 'darwin') {
+                const appBundle = getMacAppBundlePath();
+                const scriptPath = path.join(
+                  app.getPath('temp'),
+                  'xuehanzi-apply-update.sh',
+                );
+                const shScript = `#!/bin/sh
+TARGET_PID=${process.pid}
+TEMP_ASAR='${escapePosixSingleQuote(tempAsarPath)}'
+TARGET_ASAR='${escapePosixSingleQuote(targetAsar)}'
+BACKUP_ASAR='${escapePosixSingleQuote(backupAsar)}'
+APP_BUNDLE='${escapePosixSingleQuote(appBundle)}'
+EXE_PATH='${escapePosixSingleQuote(exePath)}'
+LOG_PATH='/tmp/xuehanzi-update.log'
+
+i=0
+while [ "$i" -lt 75 ]; do
+  if ! kill -0 "$TARGET_PID" 2>/dev/null; then
+    break
+  fi
+  sleep 0.2
+  i=$((i + 1))
+done
+sleep 0.3
+
+BACKED_UP=0
+if mv -f "$TARGET_ASAR" "$BACKUP_ASAR" 2>/dev/null; then
+  BACKED_UP=1
+  if cp -f "$TEMP_ASAR" "$TARGET_ASAR" 2>/dev/null; then
+    rm -f "$TEMP_ASAR" "$BACKUP_ASAR" 2>/dev/null || true
+    if [ -n "$APP_BUNDLE" ] && [ -d "$APP_BUNDLE" ]; then
+      /usr/bin/xattr -dr com.apple.quarantine "$APP_BUNDLE" >/dev/null 2>&1 || true
+      /usr/bin/codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null 2>&1 || true
+    fi
+  else
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) [ASAR Hot-Update Error] Failed to copy updated app.asar" > "$LOG_PATH"
+    if [ "$BACKED_UP" -eq 1 ] && [ -f "$BACKUP_ASAR" ]; then
+      mv -f "$BACKUP_ASAR" "$TARGET_ASAR" 2>/dev/null || cp -f "$BACKUP_ASAR" "$TARGET_ASAR" 2>/dev/null || true
+    fi
+    rm -f "$TEMP_ASAR" 2>/dev/null || true
+  fi
+else
+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) [ASAR Hot-Update Error] Failed to back up existing app.asar" > "$LOG_PATH"
+  rm -f "$TEMP_ASAR" 2>/dev/null || true
+fi
+
+if [ -n "$APP_BUNDLE" ] && [ -d "$APP_BUNDLE" ]; then
+  /usr/bin/open -n "$APP_BUNDLE" >/dev/null 2>&1 || "$EXE_PATH" >/dev/null 2>&1 &
+elif [ -x "$EXE_PATH" ]; then
+  "$EXE_PATH" >/dev/null 2>&1 &
+fi
+`;
+                spawnDetachedMacScript(scriptPath, shScript);
+              }
 
               emitUpdateProgress({
                 stage: 'restarting',
@@ -826,11 +940,66 @@ if (Test-Path -LiteralPath $exePath) {
           }
         }
 
-        // 2. Fallback Path: Silent in-place NSIS installer (/S /D=<installDir>)
+        // 2. Fallback Path: Silent in-place NSIS installer on Windows, or .dmg mount on macOS
         if (!downloadUrl || !isAllowedDownloadUrl(downloadUrl)) {
           throw new Error(
             'Liên kết tải bộ cài đặt không hợp lệ hoặc không thuộc kho GitHub chính thức.',
           );
+        }
+
+        if (process.platform === 'darwin') {
+          let safeDmgName = path
+            .basename(rawExeName || 'XueHanzi-mac.dmg')
+            .replace(/[^a-zA-Z0-9._-]/g, '_');
+          if (!safeDmgName.toLowerCase().endsWith('.dmg')) {
+            safeDmgName = `${safeDmgName}.dmg`;
+          }
+          let destDir = app.getPath('temp');
+          try {
+            destDir = app.getPath('downloads') || destDir;
+          } catch {
+            // fallback to temp
+          }
+          const destDmgPath = path.join(destDir, safeDmgName);
+
+          const dlDmg = await streamDownloadFile(
+            downloadUrl,
+            destDmgPath,
+            'installer',
+            'Đang tải bộ cài đặt .dmg bản mới...',
+          );
+
+          if (!dlDmg.ok || !dlDmg.size || dlDmg.size <= 0) {
+            throw new Error(
+              dlDmg.error || 'Không thể tải tệp cài đặt .dmg bản cập nhật.',
+            );
+          }
+
+          emitUpdateProgress({
+            stage: 'applying',
+            mode: 'installer',
+            percent: 100,
+            transferred: dlDmg.size,
+            total: dlDmg.size,
+            message: 'Đang mở tệp cài đặt .dmg...',
+          });
+
+          const openErr = await shell.openPath(destDmgPath);
+          if (openErr) {
+            throw new Error(`Không thể mở tệp cài đặt .dmg: ${openErr}`);
+          }
+
+          emitUpdateProgress({
+            stage: 'restarting',
+            mode: 'installer',
+            percent: 100,
+            transferred: dlDmg.size,
+            total: dlDmg.size,
+            message:
+              'Đã tải và mở bộ cài .dmg — hãy kéo XueHanzi vào Applications để hoàn tất cập nhật.',
+          });
+
+          return { ok: true, mode: 'installer', filePath: destDmgPath };
         }
 
         let safeExeName = path
@@ -1417,7 +1586,8 @@ function getTrayIconImage() {
     try {
       const img = nativeImage.createFromPath(iconPath);
       if (img && !img.isEmpty()) {
-        return img.resize({ width: 16, height: 16 });
+        const size = process.platform === 'darwin' ? 18 : 16;
+        return img.resize({ width: size, height: size });
       }
     } catch {
       // Try next candidate
@@ -1534,10 +1704,12 @@ function ensureTray() {
   tray = new Tray(icon);
   tray.setToolTip('XueHanzi — 10 từ gợi ý mỗi ngày');
   refreshTrayMenu();
-  tray.on('click', () => {
-    refreshTrayMenu();
-    tray.popUpContextMenu();
-  });
+  if (process.platform !== 'darwin') {
+    tray.on('click', () => {
+      refreshTrayMenu();
+      tray.popUpContextMenu();
+    });
+  }
 }
 
 function destroyTray() {
@@ -1599,15 +1771,34 @@ function registerTrayIpc() {
 // ============================================================================
 const SPEECH_ENGINE_RELEASE = 'v2.0.3';
 const SPEECH_ENGINE_VERSION = 'sherpa-onnx-v2.0.3';
-const SPEECH_ENGINE_ARCHIVE_URL = `https://github.com/k2-fsa/sherpa-onnx/releases/download/${SPEECH_ENGINE_RELEASE}/sherpa-onnx-${SPEECH_ENGINE_RELEASE}-win-x64-shared-MT-Release-no-tts.tar.bz2`;
-const SPEECH_ENGINE_REQUIRED_FILES = [
-  'sherpa-onnx-offline-websocket-server.exe',
-  'sherpa-onnx-offline.exe',
-  'onnxruntime.dll',
-  'onnxruntime_providers_shared.dll',
-];
 const SPEECH_MAX_WAV_BYTES = 26 * 1024 * 1024; // ~13.5 minutes at 16 kHz mono 16-bit PCM
 const SPEECH_WARM_IDLE_MS = 90 * 1000;
+
+function getSpeechEngineSpec() {
+  if (process.platform === 'darwin') {
+    const macArch = process.arch === 'arm64' ? 'arm64' : 'x64';
+    return {
+      url: `https://github.com/k2-fsa/sherpa-onnx/releases/download/${SPEECH_ENGINE_RELEASE}/sherpa-onnx-${SPEECH_ENGINE_RELEASE}-osx-${macArch}-shared-no-tts.tar.bz2`,
+      serverFile: 'sherpa-onnx-offline-websocket-server',
+      cliFile: 'sherpa-onnx-offline',
+      runtimeLib: 'libonnxruntime.dylib',
+      approxSizeMB: macArch === 'arm64' ? 19 : 22,
+    };
+  }
+  return {
+    url: `https://github.com/k2-fsa/sherpa-onnx/releases/download/${SPEECH_ENGINE_RELEASE}/sherpa-onnx-${SPEECH_ENGINE_RELEASE}-win-x64-shared-MT-Release-no-tts.tar.bz2`,
+    serverFile: 'sherpa-onnx-offline-websocket-server.exe',
+    cliFile: 'sherpa-onnx-offline.exe',
+    runtimeLib: 'onnxruntime.dll',
+    requiredFiles: [
+      'sherpa-onnx-offline-websocket-server.exe',
+      'sherpa-onnx-offline.exe',
+      'onnxruntime.dll',
+      'onnxruntime_providers_shared.dll',
+    ],
+    approxSizeMB: 29,
+  };
+}
 
 const SPEECH_MODELS = {
   'sense-voice': {
@@ -1688,23 +1879,58 @@ function findFileRecursive(rootDir, targetFileName) {
 }
 
 function findSherpaServerExe(binDir) {
-  const direct = path.join(binDir, 'sherpa-onnx-offline-websocket-server.exe');
+  const { serverFile } = getSpeechEngineSpec();
+  if (process.platform === 'darwin') {
+    const inBin = path.join(binDir, 'bin', serverFile);
+    if (fs.existsSync(inBin)) return inBin;
+  }
+  const direct = path.join(binDir, serverFile);
   if (fs.existsSync(direct)) return direct;
-  return findFileRecursive(binDir, 'sherpa-onnx-offline-websocket-server.exe');
+  return findFileRecursive(binDir, serverFile);
 }
 
 function findSherpaCliExe(binDir) {
-  const direct = path.join(binDir, 'sherpa-onnx-offline.exe');
+  const { cliFile } = getSpeechEngineSpec();
+  if (process.platform === 'darwin') {
+    const inBin = path.join(binDir, 'bin', cliFile);
+    if (fs.existsSync(inBin)) return inBin;
+  }
+  const direct = path.join(binDir, cliFile);
   if (fs.existsSync(direct)) return direct;
-  return findFileRecursive(binDir, 'sherpa-onnx-offline.exe');
+  return findFileRecursive(binDir, cliFile);
 }
 
 function isSherpaEngineReady(binDir) {
   const serverExe = findSherpaServerExe(binDir);
   const cliExe = findSherpaCliExe(binDir);
   if (!serverExe || !cliExe) return false;
-  const dir = path.dirname(serverExe);
-  return fs.existsSync(path.join(dir, 'onnxruntime.dll'));
+  const { runtimeLib } = getSpeechEngineSpec();
+  const exeDir = path.dirname(serverExe);
+  if (process.platform === 'darwin') {
+    return (
+      fs.existsSync(path.join(binDir, 'lib', runtimeLib)) ||
+      fs.existsSync(path.resolve(exeDir, '..', 'lib', runtimeLib)) ||
+      Boolean(findFileRecursive(binDir, runtimeLib))
+    );
+  }
+  return fs.existsSync(path.join(exeDir, runtimeLib));
+}
+
+function buildSherpaSpawnEnv(exePath) {
+  if (process.platform !== 'darwin') return undefined;
+  const binLibDir = path.join(getSpeechBinDir(), 'lib');
+  const siblingLibDir = path.resolve(path.dirname(exePath), '..', 'lib');
+  const libDirs = [binLibDir];
+  if (siblingLibDir !== binLibDir) {
+    libDirs.push(siblingLibDir);
+  }
+  const existing = process.env.DYLD_LIBRARY_PATH;
+  return {
+    ...process.env,
+    DYLD_LIBRARY_PATH: existing
+      ? `${libDirs.join(':')}:${existing}`
+      : libDirs.join(':'),
+  };
 }
 
 function isSherpaModelInstalled(modelId) {
@@ -2044,6 +2270,7 @@ async function ensureWarmSherpaServer(modelId, modelDir) {
 
     const proc = spawn(serverExe, args, {
       cwd: path.dirname(serverExe),
+      env: buildSherpaSpawnEnv(serverExe),
       windowsHide: true,
       stdio: ['ignore', 'ignore', 'pipe'],
     });
@@ -2334,8 +2561,10 @@ function moveFileSafe(srcPath, destPath) {
 function extractTarBz2(archivePath, destDir) {
   return new Promise((resolve, reject) => {
     fs.mkdirSync(destDir, { recursive: true });
-    const systemRoot = process.env.SystemRoot || 'C:\\Windows';
-    const tarExe = path.join(systemRoot, 'System32', 'tar.exe');
+    const tarExe =
+      process.platform === 'win32'
+        ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
+        : '/usr/bin/tar';
     const proc = spawn(tarExe, ['-xjf', archivePath, '-C', destDir], {
       windowsHide: true,
     });
@@ -2390,6 +2619,16 @@ function registerMediaPermissions() {
         (permission === 'media' || permission === 'audioCapture') &&
         isAllowedOrigin(origin)
       ) {
+        if (
+          process.platform === 'darwin' &&
+          typeof systemPreferences?.askForMediaAccess === 'function'
+        ) {
+          systemPreferences
+            .askForMediaAccess('microphone')
+            .then((granted) => callback(Boolean(granted)))
+            .catch(() => callback(false));
+          return;
+        }
         callback(true);
         return;
       }
@@ -2451,6 +2690,7 @@ function registerSpeechIpc() {
 
       if (needsEngine) {
         stopWarmSpeechServer();
+        const engineSpec = getSpeechEngineSpec();
         const archivePath = path.join(
           getSpeechBaseDir(),
           `sherpa-bin-${SPEECH_ENGINE_RELEASE}.tar.bz2`,
@@ -2461,12 +2701,12 @@ function registerSpeechIpc() {
           stage: 'downloading-engine',
           percent: 0,
           transferred: 0,
-          total: 30 * 1024 * 1024,
-          message: 'Đang tải bộ xử lý Sherpa-ONNX siêu tốc (~29 MB)...',
+          total: engineSpec.approxSizeMB * 1024 * 1024,
+          message: `Đang tải bộ xử lý Sherpa-ONNX siêu tốc (~${engineSpec.approxSizeMB} MB)...`,
         });
 
         await downloadFileWithProgress(
-          SPEECH_ENGINE_ARCHIVE_URL,
+          engineSpec.url,
           archivePath,
           ac.signal,
           (percent, transferred, total) => {
@@ -2494,10 +2734,59 @@ function registerSpeechIpc() {
           }
           await extractTarBz2(archivePath, extractTmp);
           fs.mkdirSync(binDir, { recursive: true });
-          for (const fileName of SPEECH_ENGINE_REQUIRED_FILES) {
-            const found = findFileRecursive(extractTmp, fileName);
-            if (found) {
-              fs.copyFileSync(found, path.join(binDir, fileName));
+          if (process.platform === 'darwin') {
+            const outBinDir = path.join(binDir, 'bin');
+            const outLibDir = path.join(binDir, 'lib');
+            fs.mkdirSync(outBinDir, { recursive: true });
+            fs.mkdirSync(outLibDir, { recursive: true });
+
+            for (const exeName of [engineSpec.serverFile, engineSpec.cliFile]) {
+              const found = findFileRecursive(extractTmp, exeName);
+              if (found) {
+                const dest = path.join(outBinDir, exeName);
+                fs.copyFileSync(found, dest);
+                fs.chmodSync(dest, 0o755);
+              }
+            }
+
+            const runtimeLibFound = findFileRecursive(
+              extractTmp,
+              engineSpec.runtimeLib,
+            );
+            const extractedLibDir = runtimeLibFound
+              ? path.dirname(runtimeLibFound)
+              : null;
+            if (extractedLibDir && fs.existsSync(extractedLibDir)) {
+              for (const entry of fs.readdirSync(extractedLibDir, {
+                withFileTypes: true,
+              })) {
+                if (
+                  (entry.isFile() || entry.isSymbolicLink()) &&
+                  entry.name.includes('.dylib')
+                ) {
+                  const dest = path.join(outLibDir, entry.name);
+                  fs.copyFileSync(
+                    path.join(extractedLibDir, entry.name),
+                    dest,
+                  );
+                  fs.chmodSync(dest, 0o755);
+                }
+              }
+            }
+
+            try {
+              spawnSync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', binDir], {
+                stdio: 'ignore',
+              });
+            } catch {
+              // ignore quarantine removal error
+            }
+          } else {
+            for (const fileName of engineSpec.requiredFiles) {
+              const found = findFileRecursive(extractTmp, fileName);
+              if (found) {
+                fs.copyFileSync(found, path.join(binDir, fileName));
+              }
             }
           }
         } finally {
@@ -2808,6 +3097,7 @@ function registerSpeechIpc() {
       const combinedOut = await new Promise((resolve, reject) => {
         const proc = spawn(cliExe, args, {
           cwd: path.dirname(cliExe),
+          env: buildSherpaSpawnEnv(cliExe),
           windowsHide: true,
         });
         activeSpeechProc = proc;
@@ -3039,7 +3329,9 @@ function createSplashWindow() {
     },
   });
 
-  splash.setMenuBarVisibility(false);
+  if (process.platform !== 'darwin') {
+    splash.setMenuBarVisibility(false);
+  }
   splash.loadFile(path.join(app.getAppPath(), 'electron', 'splash.html'), {
     query: { v: app.getVersion() },
   });
@@ -3082,7 +3374,9 @@ function createMainWindow() {
   });
 
   // Hide default menu completely (Alt still reveals if autoHideMenuBar is used)
-  win.setMenuBarVisibility(false);
+  if (process.platform !== 'darwin') {
+    win.setMenuBarVisibility(false);
+  }
 
   let readyToShow = false;
   let finishedLoad = false;
@@ -3206,7 +3500,48 @@ if (!gotSingleInstanceLock) {
     }
   });
 
+  function setupMacApplicationMenu() {
+    if (process.platform !== 'darwin') return;
+    const template = [
+      {
+        label: 'XueHanzi',
+        submenu: [
+          { role: 'about', label: 'Giới thiệu XueHanzi' },
+          { type: 'separator' },
+          { role: 'hide', label: 'Ẩn XueHanzi' },
+          { role: 'hideOthers', label: 'Ẩn các ứng dụng khác' },
+          { role: 'unhide', label: 'Hiện tất cả' },
+          { type: 'separator' },
+          { role: 'quit', label: 'Thoát XueHanzi' },
+        ],
+      },
+      {
+        label: 'Chỉnh sửa',
+        submenu: [
+          { role: 'undo', label: 'Hoàn tác' },
+          { role: 'redo', label: 'Làm lại' },
+          { type: 'separator' },
+          { role: 'cut', label: 'Cắt' },
+          { role: 'copy', label: 'Sao chép' },
+          { role: 'paste', label: 'Dán' },
+          { role: 'selectAll', label: 'Chọn tất cả' },
+        ],
+      },
+      {
+        label: 'Cửa sổ',
+        submenu: [
+          { role: 'minimize', label: 'Thu nhỏ' },
+          { role: 'zoom', label: 'Phóng to / Thu gọn' },
+          { type: 'separator' },
+          { role: 'close', label: 'Đóng cửa sổ' },
+        ],
+      },
+    ];
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  }
+
   app.whenReady().then(() => {
+    setupMacApplicationMenu();
     loadTrayState();
     registerMediaPermissions();
     registerAppProtocol();

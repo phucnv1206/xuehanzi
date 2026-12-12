@@ -616,13 +616,21 @@ export default function Layout({
                 type="button"
                 data-tour="quick-dict-btn"
                 onClick={onOpenQuickDict}
-                aria-label="Tra từ điển nhanh (Ctrl+K)"
-                title="Tra từ điển nhanh & Vẽ tay (Ctrl+K)"
+                aria-label={
+                  window.xuehanziPlatform?.isMac
+                    ? 'Tra từ điển nhanh (⌘K)'
+                    : 'Tra từ điển nhanh (Ctrl+K)'
+                }
+                title={
+                  window.xuehanziPlatform?.isMac
+                    ? 'Tra từ điển nhanh & Vẽ tay (⌘K)'
+                    : 'Tra từ điển nhanh & Vẽ tay (Ctrl+K)'
+                }
                 className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 text-stone-600 hover:text-[#C83E37] border border-[#E7E2DA] text-xs font-medium transition-colors cursor-pointer shrink-0"
               >
                 <Search className="w-4 h-4 shrink-0" />
                 <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E7E2DA] text-stone-500">
-                  Ctrl+K
+                  {window.xuehanziPlatform?.isMac ? '⌘K' : 'Ctrl+K'}
                 </kbd>
               </button>
             )}

@@ -60,7 +60,10 @@ const THIRD_PARTY_CREDITS: { name: string; role: string; license: string }[] = [
   },
   {
     name: 'React & Electron',
-    role: 'Giao diện ứng dụng & nền tảng Windows Desktop',
+    role:
+      typeof window !== 'undefined' && window.xuehanziPlatform?.isMac
+        ? 'Giao diện ứng dụng & nền tảng macOS Desktop'
+        : 'Giao diện ứng dụng & nền tảng Windows Desktop',
     license: 'MIT',
   },
   {
@@ -343,7 +346,9 @@ export default function AboutLicenseModal({
                 sử kiểm tra được lưu{' '}
                 <strong>100% cục bộ trên máy của bạn</strong> (
                 <code className="text-[11px] bg-white/80 px-1 py-0.5 rounded">
-                  %APPDATA%\XueHanzi
+                  {typeof window !== 'undefined' && window.xuehanziPlatform?.isMac
+                    ? '~/Library/Application Support/XueHanzi'
+                    : '%APPDATA%\\XueHanzi'}
                 </code>
                 ), tuyệt đối không thu thập hay gửi dữ liệu cá nhân ra ngoài.
               </p>

@@ -354,7 +354,11 @@ export default function SpeechSettingsSection() {
                 onChange={(e) => handleChangeMic(e.target.value)}
                 className="w-full sm:max-w-[260px] px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white border border-[#E7E2DA] text-[#1C1917] focus:outline-none focus:border-[#C83E37]"
               >
-                <option value="">Mặc định của Windows</option>
+                <option value="">
+                  {window.xuehanziPlatform?.isMac
+                    ? 'Mặc định của macOS'
+                    : 'Mặc định của Windows'}
+                </option>
                 {micDevices.map((d) => (
                   <option key={d.deviceId} value={d.deviceId}>
                     {d.label}

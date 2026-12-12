@@ -1,0 +1,53 @@
+name: Build macOS DMG
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional existing GitHub Release tag (e.g. v1.10.0) to attach .dmg assets'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build macOS DMG (arm64 + x64)
+        run: npm run electron:build:mac
+
+      - name: Verify DMG artifacts
+        run: |
+          ls -lh release/XueHanzi-v*-mac-arm64.dmg
+          ls -lh release/XueHanzi-v*-mac-x64.dmg
+
+      - name: Upload DMG workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: xuehanzi-macos-dmg
+          path: release/XueHanzi-v*-mac-*.dmg
+          retention-days: 14
+
+      - name: Attach DMG assets to GitHub Release
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" release/XueHanzi-v*-mac-*.dmg --clobber

@@ -207,6 +207,13 @@ interface XueHanziMemoryBridge {
   trim: () => Promise<{ ok: boolean; throttled?: boolean }>;
 }
 
+interface XueHanziPlatformInfo {
+  platform: string;
+  arch: string;
+  isMac: boolean;
+  isWindows: boolean;
+}
+
 interface Window {
   xuehanziUpdater?: XueHanziUpdaterBridge;
   xuehanziTts?: XuehanziTtsBridge;
@@ -214,4 +221,5 @@ interface Window {
   xuehanziTray?: XuehanziTrayBridge;
   xuehanziSpeech?: XueHanziSpeechBridge;
   xuehanziMemory?: XueHanziMemoryBridge;
+  xuehanziPlatform?: XueHanziPlatformInfo;
 }

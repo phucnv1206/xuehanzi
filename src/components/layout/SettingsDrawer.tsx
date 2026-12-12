@@ -1322,7 +1322,9 @@ export default function SettingsDrawer({
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#1C1917]">
-                            Chạy trong nền với Windows Tray Icon
+                            {window.xuehanziPlatform?.isMac
+                              ? 'Chạy trong nền trên thanh Menu Bar (macOS)'
+                              : 'Chạy trong nền với Windows Tray Icon'}
                           </p>
                           <p className="text-[11px] text-stone-500 mt-1 leading-relaxed">
                             Khi đóng cửa sổ, ứng dụng sẽ giải phóng RAM giao

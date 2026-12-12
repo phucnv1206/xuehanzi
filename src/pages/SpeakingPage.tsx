@@ -690,7 +690,9 @@ export default function SpeakingPage(_props: SpeakingPageProps) {
       setIsRecording(false);
       setErrorMsg(
         err instanceof Error && err.name === 'NotAllowedError'
-          ? 'Chưa được cấp quyền micro. Hãy kiểm tra cài đặt Micro trong Windows Settings.'
+          ? window.xuehanziPlatform?.isMac
+            ? 'Chưa được cấp quyền micro. Hãy bật quyền Micro cho XueHanzi trong System Settings → Privacy & Security → Microphone.'
+            : 'Chưa được cấp quyền micro. Hãy kiểm tra cài đặt Micro trong Windows Settings.'
           : 'Không tìm thấy micro hoặc không thể mở ghi âm.',
       );
     }

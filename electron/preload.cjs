@@ -89,3 +89,10 @@ contextBridge.exposeInMainWorld('xuehanziSpeech', {
 contextBridge.exposeInMainWorld('xuehanziMemory', {
   trim: () => ipcRenderer.invoke('memory:trim'),
 });
+
+contextBridge.exposeInMainWorld('xuehanziPlatform', {
+  platform: process.platform,
+  arch: process.arch,
+  isMac: process.platform === 'darwin',
+  isWindows: process.platform === 'win32',
+});

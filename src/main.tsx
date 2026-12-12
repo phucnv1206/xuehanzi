@@ -16,7 +16,7 @@ function DesktopOnlyNotice() {
           学
         </div>
         <h1 className="text-xl font-bold tracking-tight">
-          XueHanzi chỉ hỗ trợ ứng dụng Windows Desktop
+          XueHanzi hỗ trợ ứng dụng Desktop (Windows &amp; macOS)
         </h1>
         <p className="text-sm text-stone-600 leading-relaxed">
           Phiên bản hiện tại được thiết kế chạy trực tiếp trên ứng dụng Desktop (Electron)
@@ -28,7 +28,7 @@ function DesktopOnlyNotice() {
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-[#C83E37] hover:bg-[#A9322C] text-white font-semibold text-sm transition-colors"
         >
-          Tải bộ cài Windows mới nhất
+          Tải bộ cài mới nhất (Windows / macOS)
         </a>
         <p className="text-xs text-stone-400 pt-1">
           Dành cho nhà phát triển: chạy <code className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-700">npm run build &amp;&amp; npm run electron:dev</code>

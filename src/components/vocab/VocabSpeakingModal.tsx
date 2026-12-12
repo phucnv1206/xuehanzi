@@ -324,7 +324,9 @@ export default function VocabSpeakingModal({
       setIsRecording(false);
       setErrorMsg(
         err instanceof Error && err.name === 'NotAllowedError'
-          ? 'Chưa được cấp quyền Micro trên Windows.'
+          ? window.xuehanziPlatform?.isMac
+            ? 'Chưa được cấp quyền Micro trên macOS (System Settings → Privacy & Security → Microphone).'
+            : 'Chưa được cấp quyền Micro trên Windows.'
           : 'Không tìm thấy micro để ghi âm.',
       );
     }

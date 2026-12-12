@@ -579,7 +579,9 @@ export default function LessonSpeakingPanel({
       setIsRecording(false);
       setErrorMsg(
         err instanceof Error && err.name === 'NotAllowedError'
-          ? 'Chưa được cấp quyền Micro trên Windows. Hãy bật quyền micro cho XueHanzi rồi thử lại.'
+          ? window.xuehanziPlatform?.isMac
+            ? 'Chưa được cấp quyền Micro trên macOS. Hãy bật quyền Micro cho XueHanzi trong System Settings → Privacy & Security → Microphone.'
+            : 'Chưa được cấp quyền Micro trên Windows. Hãy bật quyền micro cho XueHanzi rồi thử lại.'
           : 'Không tìm thấy micro để ghi âm.',
       );
     }

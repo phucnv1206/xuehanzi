@@ -1,7 +1,7 @@
 {
   "name": "xuehanzi",
   "private": true,
-  "version": "1.9.9",
+  "version": "1.10.0",
   "description": "Ứng dụng học tiếng Trung HSK 3.0 (Cấp 1–9) và luyện viết chữ Hán Khải thư & Hành thư",
   "author": "XueHanzi",
   "license": "MIT",
@@ -18,7 +18,8 @@
     "prebuild": "node scripts/bundle_hanzi_data.mjs",
     "build": "tsc -b && vite build",
     "electron:dev": "electron .",
-    "electron:build": "npm run build && electron-builder --win nsis && node scripts/post_electron_build.mjs"
+    "electron:build": "npm run build && electron-builder --win nsis && node scripts/post_electron_build.mjs",
+    "electron:build:mac": "npm run build && electron-builder --mac dmg --arm64 --x64"
   },
   "dependencies": {
     "hanzi-writer": "^3.7.2",
@@ -81,6 +82,48 @@
       "shortcutName": "XueHanzi",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "build/icon-mac.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "XueHanzi cần quyền truy cập micro để ghi âm và chấm điểm phát âm tiếng Trung ngoại tuyến."
+      },
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "XueHanzi-v${version}-mac-${arch}.dmg"
+    },
+    "dmg": {
+      "title": "XueHanzi v${version}",
+      "iconSize": 100,
+      "window": {
+        "width": 550,
+        "height": 340
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 170
+        },
+        {
+          "x": 410,
+          "y": 170,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     }
   }
 }
