@@ -19,7 +19,7 @@
     "build": "tsc -b && vite build",
     "electron:dev": "electron .",
     "electron:build": "npm run build && electron-builder --win nsis && node scripts/post_electron_build.mjs",
-    "electron:build:mac": "npm run build && electron-builder --mac dmg --arm64 --x64"
+    "electron:build:mac": "npm run build && electron-builder --mac dmg --arm64 --x64 --publish never"
   },
   "dependencies": {
     "hanzi-writer": "^3.7.2",
