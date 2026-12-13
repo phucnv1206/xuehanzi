@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   build-macos:
+    if: ${{ !github.event.release.prerelease }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
