@@ -8,6 +8,7 @@
 - Không tự tăng phiên bản, không tạo GitHub Release, không chạy `electron:build` để phát hành nếu chưa được yêu cầu. Bản phát hành công khai chỉ làm sau khi cả hai người đã thử bản build.
 - Trước khi báo xong: `node scripts/validate_data.mjs` (0 lỗi) và `npm run build` (tsc 0 lỗi).
 - Việc lớn (nhiều file, đổi dữ liệu): lập kế hoạch trước, chờ duyệt rồi mới sửa.
+- Hướng dẫn dùng Claude Code cho dự án này (kế hoạch, skill, kiểm tra, lệnh, chuyển máy): `docs/CLAUDE-CODE.md`.
 
 ## Các kiểu chạy app và dữ liệu của chúng
 | Kiểu | Lấy ở đâu | Dữ liệu | Tự cập nhật |
