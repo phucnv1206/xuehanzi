@@ -46,6 +46,17 @@ const TTS_BROWSER_UA =
 
 // Ensure consistent %APPDATA%\XueHanzi storage directory across installs/upgrades
 app.setName('XueHanzi');
+
+// Bản chạy từ mã nguồn (npm run electron:dev, chưa đóng gói) lưu dữ liệu riêng ở
+// %APPDATA%\XueHanzi-Dev để thử code không làm hỏng tiến độ của bản đã cài.
+// Bản đã cài (app.isPackaged) vẫn dùng %APPDATA%\XueHanzi như cũ.
+// Riêng mô hình giọng nói (speech\) vẫn dùng chung thư mục của bản đã cài để
+// khỏi phải tải lại vài trăm MB (xem getSpeechBaseDir).
+const SHARED_USER_DATA_DIR = app.getPath('userData');
+if (!app.isPackaged) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'XueHanzi-Dev'));
+}
+
 if (process.platform === 'win32') {
   app.setAppUserModelId('com.xuehanzi.desktop');
 }
@@ -1838,7 +1849,7 @@ let warmServerIdleTimer = null;
 let warmServerStartingPromise = null;
 
 function getSpeechBaseDir() {
-  return path.join(app.getPath('userData'), 'speech');
+  return path.join(SHARED_USER_DATA_DIR, 'speech');
 }
 
 function getSpeechBinDir() {
