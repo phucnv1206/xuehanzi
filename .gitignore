@@ -28,4 +28,5 @@ public/hanzi-data
 *.sln
 *.sw?
 
-reference/
+# Tài liệu tham khảo 字感 ở gốc repo (chỉ thư mục gốc, không chặn thư mục "reference" khác)
+/reference/
