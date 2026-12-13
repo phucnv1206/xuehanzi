@@ -9,16 +9,19 @@
 - Trước khi báo xong: `node scripts/validate_data.mjs` (0 lỗi) và `npm run build` (tsc 0 lỗi).
 - Việc lớn (nhiều file, đổi dữ liệu): lập kế hoạch trước, chờ duyệt rồi mới sửa.
 
-## Ba kiểu chạy app và dữ liệu của chúng
-| Kiểu | Lệnh | Dữ liệu | Tự cập nhật |
+## Các kiểu chạy app và dữ liệu của chúng
+| Kiểu | Lấy ở đâu | Dữ liệu | Tự cập nhật |
 |---|---|---|---|
 | Chạy từ code | `npm.cmd run build` rồi `npm.cmd run electron:dev` | `%APPDATA%\XueHanzi-Dev` | Không |
-| Bản Beta (thử nội bộ) | `npm.cmd run electron:build:beta` → `release-beta\XueHanzi-Beta-Setup-vX.Y.Z.exe` | `%APPDATA%\XueHanzi-Beta` | Không |
-| Bản chính thức | Chỉ người phát hành, theo Playbook 5 trong `AGENTS.md` | `%APPDATA%\XueHanzi` | Có |
+| Beta tự build | `npm.cmd run electron:build:beta` → `release-beta\` | `%APPDATA%\XueHanzi-Beta` | Không |
+| Beta của PR | Trang PR → Checks → Build Windows Beta (PR) → Artifacts | `%APPDATA%\XueHanzi-Beta` | Không |
+| **Beta kênh chung** | Trang Release `beta-channel` → `XueHanzi-Beta-Setup.exe` (cài một lần) | `%APPDATA%\XueHanzi-Beta` | Có, mỗi khi `main` có code mới |
+| Bản chính thức | Chỉ người phát hành, theo Playbook 5 trong `AGENTS.md` | `%APPDATA%\XueHanzi` | Có, từ bản Latest |
 
-- Bản Beta là "XueHanzi Beta": mục riêng trong Settings → Apps, cài ở `%LOCALAPPDATA%\Programs\XueHanzi Beta`, cài song song với bản chính thức. Cấu hình ở `electron-builder.beta.cjs`; `electron/main.cjs` nhận ra Beta qua trường `xuehanziChannel: "beta"` trong `package.json` đóng gói kèm.
-- Được phép chạy `electron:build:beta` để thử bất cứ lúc nào. Không bao giờ đưa file Beta lên GitHub Releases.
-- Mỗi Pull Request vào `main` được GitHub Actions (`.github/workflows/build-beta-windows.yml`) tự build bản Beta. Người duyệt tải ở trang PR → Checks → Build Windows Beta (PR) → Artifacts, cài thử, duyệt rồi merge. Người phát hành làm bản chính thức sau đó.
+- Bản Beta là "XueHanzi Beta": mục riêng trong Settings → Apps, cài ở `%LOCALAPPDATA%\Programs\XueHanzi Beta`, cài song song với bản chính thức. Chi tiết kỹ thuật: Playbook 6 trong `AGENTS.md`.
+- Quy trình hằng ngày: sửa code trên nhánh → PR → người kia duyệt và merge → khoảng 3 phút sau Beta trên cả hai máy tự cập nhật → cả hai thử → người phát hành làm bản chính thức.
+- Được phép chạy `electron:build:beta` để thử bất cứ lúc nào.
+- Ngoại lệ duy nhất của quy tắc "không tạo GitHub Release": Pre-release `beta-channel`, và chỉ do workflow `beta-channel.yml` tạo hoặc ghi đè. Không tự tay tạo Release Beta, không đánh dấu `beta-channel` là Latest, không đưa file Beta vào bản `vX.Y.Z`.
 
 ## Gộp app 字感
 - Tài liệu và mã tham khảo ở `reference/zigan-port-kit/` (đọc `FEATURES.md` trước). Đây là tài liệu tham khảo, không đóng gói vào app.
