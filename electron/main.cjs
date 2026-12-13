@@ -47,17 +47,32 @@ const TTS_BROWSER_UA =
 // Bản Beta (đóng gói bằng `npm run electron:build:beta`, xem electron-builder.beta.cjs)
 // được đánh dấu bằng trường "xuehanziChannel": "beta" trong package.json đóng gói kèm.
 // Bản chính thức không có trường này nên IS_BETA_BUILD = false và mọi thứ như cũ.
-const IS_BETA_BUILD = (() => {
+const PACKAGED_META = (() => {
   try {
-    const pkg = JSON.parse(
+    return JSON.parse(
       fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf8'),
     );
-    return pkg.xuehanziChannel === 'beta';
   } catch {
-    return false;
+    return {};
   }
 })();
+const IS_BETA_BUILD = PACKAGED_META.xuehanziChannel === 'beta';
 const APP_DISPLAY_NAME = IS_BETA_BUILD ? 'XueHanzi Beta' : 'XueHanzi';
+
+// Kênh Beta tự cập nhật: bản Beta do GitHub Actions build (beta-channel.yml) mang
+// số build > 0 và tự cập nhật từ Pre-release cố định "beta-channel". Bản Beta tự build
+// trên máy có số build = 0 và không tự cập nhật. Bản chính thức không dùng kênh này
+// (GitHub không bao giờ coi Pre-release là "latest").
+const BETA_BUILD_NUMBER =
+  IS_BETA_BUILD && Number.isInteger(PACKAGED_META.xuehanziBetaBuild)
+    ? PACKAGED_META.xuehanziBetaBuild
+    : 0;
+const BETA_CHANNEL_TAG = 'beta-channel';
+const BETA_CHANNEL_PAGE = `${GITHUB_RELEASES_URL}/tag/${BETA_CHANNEL_TAG}`;
+const BETA_CHANNEL_DOWNLOAD = `${GITHUB_RELEASES_URL}/download/${BETA_CHANNEL_TAG}`;
+const BETA_MANIFEST_NAME = 'beta-manifest.json';
+const BETA_ASAR_NAME = 'app-beta.asar';
+const BETA_INSTALLER_NAME = 'XueHanzi-Beta-Setup.exe';
 
 // Ensure consistent %APPDATA%\XueHanzi storage directory across installs/upgrades
 app.setName('XueHanzi');
@@ -511,28 +526,105 @@ function spawnDetachedMacScript(scriptPath, scriptContent) {
   child.unref();
 }
 
+// Kiểm tra kênh Beta: đọc beta-manifest.json trong Pre-release "beta-channel",
+// so số build (số nguyên, không dùng compareSemver vì "beta.9" > "beta.12" theo chữ).
+// Trả về cùng dạng kết quả với updater:check của bản chính thức để giao diện dùng chung.
+async function checkBetaChannelUpdate(currentVersion, hotUpdateEligible) {
+  const baseResult = {
+    currentVersion,
+    latestVersion: currentVersion,
+    releaseUrl: BETA_CHANNEL_PAGE,
+    releaseNotes: '',
+    downloadUrl: '',
+    assetName: '',
+    assetSize: 0,
+    asarUrl: '',
+    asarName: '',
+    asarSize: 0,
+    canHotUpdate: hotUpdateEligible,
+  };
+
+  // Beta tự build trên máy, hoặc không phải Windows: không tự cập nhật.
+  if (!BETA_BUILD_NUMBER || process.platform !== 'win32') {
+    return { ...baseResult, status: 'up-to-date' };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), UPDATE_CHECK_TIMEOUT_MS);
+  try {
+    const res = await net.fetch(`${BETA_CHANNEL_DOWNLOAD}/${BETA_MANIFEST_NAME}`, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: { 'User-Agent': `XueHanzi-Beta/${currentVersion}` },
+    });
+    if (res.status === 404) {
+      // Kênh chưa có bản nào.
+      return { ...baseResult, status: 'up-to-date' };
+    }
+    if (!res.ok) {
+      return {
+        ...baseResult,
+        status: 'error',
+        error: `Kênh Beta trả về mã lỗi ${res.status}`,
+      };
+    }
+
+    const manifest = await res.json();
+    const latestBuild = Number.isInteger(manifest?.build) ? manifest.build : 0;
+    if (latestBuild <= BETA_BUILD_NUMBER) {
+      return { ...baseResult, status: 'up-to-date' };
+    }
+
+    const latestVersion =
+      typeof manifest?.version === 'string' && manifest.version.trim()
+        ? manifest.version.trim()
+        : `${currentVersion} (build ${latestBuild})`;
+    // Chỉ thay app.asar khi bản mới dùng cùng phiên bản Electron; nếu khác thì
+    // cài lại bằng file cài đầy đủ cho an toàn.
+    const sameElectron =
+      typeof manifest?.electron === 'string' &&
+      manifest.electron === process.versions.electron;
+    const asarSize = Number.isFinite(manifest?.asarSize) ? manifest.asarSize : 0;
+    const installerSize = Number.isFinite(manifest?.installerSize)
+      ? manifest.installerSize
+      : 0;
+
+    return {
+      ...baseResult,
+      status: 'available',
+      latestVersion,
+      releaseNotes: typeof manifest?.notes === 'string' ? manifest.notes : '',
+      downloadUrl: `${BETA_CHANNEL_DOWNLOAD}/${BETA_INSTALLER_NAME}`,
+      assetName: BETA_INSTALLER_NAME,
+      assetSize: installerSize,
+      asarUrl: sameElectron ? `${BETA_CHANNEL_DOWNLOAD}/${BETA_ASAR_NAME}` : '',
+      asarName: sameElectron ? BETA_ASAR_NAME : '',
+      asarSize: sameElectron ? asarSize : 0,
+      canHotUpdate: hotUpdateEligible && sameElectron,
+    };
+  } catch (err) {
+    const message =
+      err && err.name === 'AbortError'
+        ? 'Hết thời gian kết nối kênh Beta'
+        : err instanceof Error
+          ? err.message
+          : String(err);
+    return { ...baseResult, status: 'error', error: message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function registerUpdaterIpc() {
   ipcMain.handle('updater:check', async () => {
     const currentVersion = app.getVersion();
     const hotUpdateEligible = canHotUpdateNow();
 
-    // Bản Beta không tự cập nhật: nếu không, nó sẽ tải bản chính thức về đè lên
-    // code đang thử.
+    // Bản Beta KHÔNG bao giờ xem bản chính thức (nếu không sẽ bị code chính thức
+    // đè lên code đang thử); nó chỉ xem kênh beta-channel.
     if (IS_BETA_BUILD) {
-      return {
-        status: 'up-to-date',
-        currentVersion,
-        latestVersion: currentVersion,
-        releaseUrl: GITHUB_RELEASES_URL,
-        releaseNotes: '',
-        downloadUrl: '',
-        assetName: '',
-        assetSize: 0,
-        asarUrl: '',
-        asarName: '',
-        asarSize: 0,
-        canHotUpdate: false,
-      };
+      return checkBetaChannelUpdate(currentVersion, hotUpdateEligible);
     }
 
     try {
@@ -773,8 +865,12 @@ function registerUpdaterIpc() {
   ipcMain.handle(
     'updater:download-and-install',
     async (_event, payload = {}) => {
-      if (IS_BETA_BUILD) {
-        return { ok: false, error: 'Bản Beta không tự cập nhật.' };
+      if (IS_BETA_BUILD && !BETA_BUILD_NUMBER) {
+        return {
+          ok: false,
+          error:
+            'Bản Beta tự build trên máy không tự cập nhật. Cài bản từ trang beta-channel để nhận bản mới tự động.',
+        };
       }
       if (isDownloadingUpdate) {
         return { ok: false, error: 'Đang tải bản cập nhật...' };

@@ -86,7 +86,7 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 
 1. **Persistence Contract (`xuehanzi_progress_v1` & `app://xuehanzi`)**:
    - NEVER rename `STORAGE_KEY = 'xuehanzi_progress_v1'` in `src/store/useProgressStore.ts` or change `APP_SCHEME`/`APP_HOST` (`app://xuehanzi`) or `app.setName('XueHanzi')` in `electron/main.cjs`. User progress lives in `%APPDATA%\XueHanzi` (Windows) / `~/Library/Application Support/XueHanzi` (macOS) (`Local Storage\leveldb`, `tray-state.json`, `speech\`) bound to that exact origin and MUST survive installer upgrades and uninstalls (`deleteAppDataOnUninstall: false`).
-   - **Dev & Beta data isolation (intentional)**: unpackaged runs (`electron:dev`) override `userData` to `%APPDATA%\XueHanzi-Dev` (speech models still shared from `XueHanzi\speech`), and Beta builds (`npm.cmd run electron:build:beta` via `electron-builder.beta.cjs`, detected by `xuehanziChannel: "beta"` in the packaged `package.json`) use `%APPDATA%\XueHanzi-Beta`, appId `com.xuehanzi.desktop.beta`, and have the auto-updater disabled. Official packaged builds are untouched. Never upload Beta installers to GitHub Releases.
+   - **Dev & Beta data isolation (intentional)**: unpackaged runs (`electron:dev`) override `userData` to `%APPDATA%\XueHanzi-Dev` (speech models still shared from `XueHanzi\speech`), and Beta builds (`npm.cmd run electron:build:beta` via `electron-builder.beta.cjs`, detected by `xuehanziChannel: "beta"` in the packaged `package.json`) use `%APPDATA%\XueHanzi-Beta`, appId `com.xuehanzi.desktop.beta`, and NEVER check the official `/releases/latest`. Channel Beta builds (built by `.github/workflows/beta-channel.yml`, carrying `xuehanziBetaBuild > 0`) auto-update only from the `beta-channel` Pre-release; locally built Beta builds (`xuehanziBetaBuild` absent) never auto-update. Official packaged builds are untouched. See **Playbook 6**.
    - Preserve all 9 `localStorage` keys (`xuehanzi_progress_v1`, `xuehanzi_settings_v1`, `xuehanzi_daily10_v1`, `xuehanzi_onboarding_v1`, `xuehanzi_tours_seen_v1`, `xuehanzi_dict_history_v1`, `xuehanzi_speech_model_v1`, `xuehanzi_mic_device_v1`, `xuehanzi_dsp_filter_v1`).
    - NEVER delete existing keys in `StoredProgressData`. Any new top-level or `WordProgress` fields MUST be optional/defaulted safely in both `loadFromStorage()` and `createEmptyState()`.
    - ALWAYS mutate store state through `commit(...)` so `localStorage.setItem` runs synchronously on every user click.
@@ -119,6 +119,7 @@ Complete engineering handbook for AI coding agents and team contributors maintai
      - Built & attached automatically by `.github/workflows/build-macos.yml` (`npm run electron:build:mac` with `--publish never`) when the non-prerelease GitHub Release is published: `XueHanzi-vX.Y.Z-mac-arm64.dmg` (Apple Silicon) and `XueHanzi-vX.Y.Z-mac-x64.dmg` (Intel).
    - NEVER commit binary build artifacts (`release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, `*.exe`, `*.dmg`) into Git — they belong strictly to **GitHub Releases**.
    - `scripts/post_electron_build.mjs` runs automatically at the end of `npm.cmd run electron:build` to delete older versioned artifacts in `release/` so disk usage stays lean.
+   - **Only exception — the `beta-channel` Pre-release**: it is created and overwritten ONLY by `.github/workflows/beta-channel.yml` (on push to `main` or manual dispatch). It MUST stay `prerelease: true` and NEVER be marked Latest (the official updater reads `/releases/latest`, which never returns a Pre-release). NEVER upload Beta files to a `vX.Y.Z` release, and NEVER create other Pre-releases by hand.
 7. **Fork / Derivative App Identity & Auto-Updater Isolation (MANDATORY for Forks)**:
    - If an agent or developer forks XueHanzi to build/distribute a **separate derivative app**, they **MUST** replace ALL upstream identity & update targets BEFORE building or shipping:
      - **Auto-Updater target (`electron/main.cjs`)**: Change `GITHUB_OWNER`, `GITHUB_REPO`, `RELEASES_URL`, and the `github.com/phucnv1206/xuehanzi/` host allowlist check. NEVER leave a forked build pointing at `phucnv1206/xuehanzi`.
@@ -156,7 +157,10 @@ npm run electron:build:mac      # build -> electron-builder --mac dmg --arm64 --
 | Path | Responsibility & Key Exports |
 | --- | --- |
 | `LICENSE`, `package.json`, `vite.config.ts` | MIT license (`phucnv126`) + notices; build scripts (`electron:build` includes `post_electron_build.mjs`; `electron:build:mac` runs `--mac dmg --arm64 --x64 --publish never`), `win32 x64` & `darwin arm64/x64` `electron-builder` config, `__APP_VERSION__` define, `manualChunks` code splitting. |
-| `.github/workflows/build-macos.yml` | GitHub Actions workflow (`macos-latest`) triggered on `release: [published]` (or `workflow_dispatch`) to build `XueHanzi-vX.Y.Z-mac-{arm64,x64}.dmg` and upload them via `gh release upload --clobber`. |
+| `.github/workflows/build-macos.yml` | GitHub Actions workflow (`macos-latest`) triggered on `release: [published]` (or `workflow_dispatch`) to build `XueHanzi-vX.Y.Z-mac-{arm64,x64}.dmg` and upload them via `gh release upload --clobber`. Skips Pre-releases. |
+| `.github/workflows/build-beta-windows.yml` | On every PR to `main`: builds a local-style XueHanzi Beta installer and attaches it as a workflow Artifact (14 days) for reviewers. Read-only permissions, never creates a Release. |
+| `.github/workflows/beta-channel.yml` | On push to `main` (or manual dispatch): builds a channel Beta (`XUEHANZI_BETA_BUILD = run_number`) and overwrites the `beta-channel` Pre-release with `XueHanzi-Beta-Setup.exe`, `app-beta.asar`, then `beta-manifest.json` (uploaded last). |
+| `electron-builder.beta.cjs` | Beta packaging config extending `package.json` `build`: appId `com.xuehanzi.desktop.beta`, productName `XueHanzi Beta`, output `release-beta/`, `extraMetadata.xuehanziChannel = "beta"`; with `XUEHANZI_BETA_BUILD` set it also writes `version: X.Y.Z-beta.N` and `xuehanziBetaBuild: N`. |
 | `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → maximized `mainWindow`, low-RAM Tray / macOS Menu Bar mode (`userData/tray-state.json`), `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, `tts:synthesize` IPC (Baidu Fanyi → Youdao → Google), `dict:handwriting` & `dict:translate` IPC, `speech:*` IPC (Sherpa-ONNX `sherpa-onnx-v2.0.3` SenseVoice & Paraformer-zh warm server, `win-x64` & `osx-arm64/x64` + macOS `askForMediaAccess`), `memory:trim` IPC, zero-dep GitHub Releases updater (`updater:check` for `.exe`/`.dmg`/`.asar`, `updater:download-and-install` via `original-fs` + `wscript.exe`/`.dmg`/`/bin/sh` + `codesign`, `updater:open-releases`). |
 | `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory`, `window.xuehanziPlatform` (typed in `src/vite-env.d.ts`). |
 | `electron/splash.html` | Self-contained offline startup splash (`420×270`, `#FAF8F5` card, inline SVG `#C83E37` seal `学`, dynamic `?v=` version pill with static fallback text). |
@@ -258,6 +262,30 @@ npm run electron:build:mac      # build -> electron-builder --mac dmg --arm64 --
 5. **Post-Release & macOS CI Sanity Check**:
    - Monitor the `Build macOS DMG` workflow run (`GET /repos/phucnv1206/xuehanzi/actions/workflows/build-macos.yml/runs`) until `conclusion === "success"`. (If needed, re-trigger via `workflow_dispatch` with input `release_tag: "vX.Y.Z"`.)
    - Confirm `https://github.com/phucnv1206/xuehanzi/releases/tag/vX.Y.Z` shows the release notes and **all 4 downloadable assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-vX.Y.Z-mac-arm64.dmg`, `XueHanzi-vX.Y.Z-mac-x64.dmg` — no `.zip`), as the in-app auto-updater matches these filenames by exact convention.
+   - Confirm the new `vX.Y.Z` release (not `beta-channel`) is marked **Latest**.
+
+### Playbook 6: Internal Beta Channel (XueHanzi Beta, Windows only)
+
+Purpose: both developers test every change merged into `main` on a separate **XueHanzi Beta** app before an official release, without passing installers around and without touching real learner data.
+
+| Run mode | How | Data folder | Updates from |
+| --- | --- | --- | --- |
+| From source | `npm.cmd run build` then `npm.cmd run electron:dev` | `%APPDATA%\XueHanzi-Dev` | Never |
+| Local Beta | `npm.cmd run electron:build:beta` → `release-beta\XueHanzi-Beta-Setup-vX.Y.Z.exe` | `%APPDATA%\XueHanzi-Beta` | Never |
+| PR Beta | PR → Checks → `Build Windows Beta (PR)` → Artifacts | `%APPDATA%\XueHanzi-Beta` | Never |
+| **Channel Beta** | `https://github.com/phucnv1206/xuehanzi/releases/tag/beta-channel` → `XueHanzi-Beta-Setup.exe` (install once) | `%APPDATA%\XueHanzi-Beta` | `beta-channel` (automatic) |
+| Official | Playbook 5 | `%APPDATA%\XueHanzi` | `/releases/latest` |
+
+How the channel works:
+1. A push to `main` runs `.github/workflows/beta-channel.yml`, which builds with `XUEHANZI_BETA_BUILD = github.run_number` (version shown as `X.Y.Z-beta.N`).
+2. It overwrites the `beta-channel` Pre-release: `XueHanzi-Beta-Setup.exe`, `app-beta.asar`, and finally `beta-manifest.json` (`build`, `version`, `sha`, `date`, `electron`, `asarSize`, `installerSize`, `notes`).
+3. On startup, a channel Beta (`checkBetaChannelUpdate` in `electron/main.cjs`) downloads `beta-manifest.json` and updates when `manifest.build > xuehanziBetaBuild` (integer compare, NOT `compareSemver`). Same Electron version → `app-beta.asar` hot-update; different Electron version → silent `XueHanzi-Beta-Setup.exe` reinstall. Both reuse the existing `updater:download-and-install` path and URL allowlist.
+4. Roll back: Actions → `Beta Channel (main)` → **Run workflow** on an older commit/branch; it gets a higher build number, so Beta apps "update" back to that code.
+
+Rules:
+- Keep `beta-channel` a Pre-release and never Latest (see Golden Rule 6). Never rename `BETA_CHANNEL_TAG`, `beta-manifest.json`, `app-beta.asar`, or `XueHanzi-Beta-Setup.exe` without updating both `electron/main.cjs` and `beta-channel.yml` (installed Beta apps look for these exact names).
+- The repo is public: `beta-channel` is visible to anyone. Keep its title/notes clearly marked as internal test builds.
+- Beta data schema changes affect only `%APPDATA%\XueHanzi-Beta`; still follow Playbook 4 so the official app can load the same data shape later.
 
 ---
 

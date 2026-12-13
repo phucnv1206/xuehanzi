@@ -1,0 +1,133 @@
+name: Beta Channel (main)
+
+# Mỗi khi có code vào main: build "XueHanzi Beta" có số build tăng dần và đăng vào
+# Pre-release cố định "beta-channel". Ứng dụng XueHanzi Beta của các thành viên đọc
+# beta-manifest.json ở đó và tự cập nhật.
+#
+# An toàn cho người dùng thật:
+# - Luôn là Pre-release và --latest=false: bản chính thức chỉ xem /releases/latest,
+#   GitHub không bao giờ trả Pre-release ở đó.
+# - Chỉ chạy trên main hoặc khi bấm tay (không chạy cho PR, nên PR lạ không đăng được gì).
+# - build-macos.yml bỏ qua Pre-release.
+#
+# Quay về bản cũ: Actions -> Beta Channel (main) -> Run workflow, chọn commit/nhánh cũ.
+# Bản đó có số build mới hơn nên các máy Beta tự "cập nhật" về code cũ.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'reference/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-channel
+  cancel-in-progress: false
+
+env:
+  BETA_TAG: beta-channel
+
+jobs:
+  publish-beta:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate data
+        run: node scripts/validate_data.mjs
+
+      - name: Build Beta (channel build)
+        env:
+          XUEHANZI_BETA_BUILD: ${{ github.run_number }}
+          XUEHANZI_BETA_SHA: ${{ github.sha }}
+        run: npm run electron:build:beta
+
+      - name: Prepare channel assets and manifest
+        shell: pwsh
+        env:
+          BUILD: ${{ github.run_number }}
+        run: |
+          # Đọc đúng tiếng Việt từ git/node (Windows mặc định dùng bảng mã cũ)
+          [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+          $OutputEncoding = [Console]::OutputEncoding
+          $base = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $version = "$base-beta.$env:BUILD"
+          $installer = "release-beta/XueHanzi-Beta-Setup-v$version.exe"
+          $asar = "release-beta/win-unpacked/resources/app.asar"
+          if (-not (Test-Path $installer)) { throw "Không thấy $installer" }
+          if (-not (Test-Path $asar)) { throw "Không thấy $asar" }
+
+          New-Item -ItemType Directory -Force channel | Out-Null
+          Copy-Item $installer channel/XueHanzi-Beta-Setup.exe
+          Copy-Item $asar channel/app-beta.asar
+
+          $electron = node -p "require('electron/package.json').version"
+          $subject = git log -1 --pretty=%s
+          $short = "$env:GITHUB_SHA".Substring(0, 7)
+          $manifest = [ordered]@{
+            build         = [int]$env:BUILD
+            version       = $version
+            sha           = "$env:GITHUB_SHA"
+            ref           = "$env:GITHUB_REF_NAME"
+            date          = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            electron      = "$electron".Trim()
+            asarSize      = (Get-Item channel/app-beta.asar).Length
+            installerSize = (Get-Item channel/XueHanzi-Beta-Setup.exe).Length
+            notes         = "Beta #$env:BUILD ($short): $subject"
+          }
+          $json = $manifest | ConvertTo-Json
+          [System.IO.File]::WriteAllText("$PWD/channel/beta-manifest.json", $json, (New-Object System.Text.UTF8Encoding $false))
+          Get-Content channel/beta-manifest.json
+
+          $notes = @"
+          **Bản thử nội bộ của nhóm phát triển – KHÔNG dành cho người học.**
+          Người học hãy dùng bản chính thức ở mục Latest.
+
+          - Build: **#$env:BUILD** – ``$version``
+          - Commit: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/commit/$env:GITHUB_SHA
+          - Nội dung: $subject
+
+          Cài lần đầu: tải ``XueHanzi-Beta-Setup.exe``. Sau đó ứng dụng **XueHanzi Beta** tự cập nhật khi có build mới.
+          Bản Beta cài song song với bản chính thức, dữ liệu riêng ở ``%APPDATA%\XueHanzi-Beta``.
+          "@
+          [System.IO.File]::WriteAllText("$PWD/channel/notes.md", $notes, (New-Object System.Text.UTF8Encoding $false))
+
+      - name: Publish to beta-channel Pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $title = 'XueHanzi Beta (bản thử nội bộ – không dành cho người học)'
+          gh release view $env:BETA_TAG *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:BETA_TAG --prerelease --latest=false --target $env:GITHUB_SHA --title $title --notes-file channel/notes.md
+            if ($LASTEXITCODE -ne 0) { throw 'Không tạo được beta-channel' }
+          }
+          # Tải file cài và asar trước, manifest sau cùng: máy Beta chỉ thấy build mới
+          # khi các file của nó đã sẵn sàng.
+          gh release upload $env:BETA_TAG channel/XueHanzi-Beta-Setup.exe channel/app-beta.asar --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Tải file Beta thất bại' }
+          gh release upload $env:BETA_TAG channel/beta-manifest.json --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'Tải manifest thất bại' }
+          gh release edit $env:BETA_TAG --prerelease --latest=false --title $title --notes-file channel/notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'Cập nhật ghi chú thất bại' }
+
+      - name: Write summary
+        shell: pwsh
+        run: |
+          "## Đã đăng XueHanzi Beta #${{ github.run_number }}" >> $env:GITHUB_STEP_SUMMARY
+          "Trang tải: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/tag/$env:BETA_TAG" >> $env:GITHUB_STEP_SUMMARY
