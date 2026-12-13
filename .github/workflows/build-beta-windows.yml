@@ -1,0 +1,77 @@
+name: Build Windows Beta (PR)
+
+# Mỗi Pull Request vào main: build bản cài "XueHanzi Beta" để người duyệt tải về thử.
+# Bản Beta cài song song với bản chính thức, dữ liệu riêng (%APPDATA%\XueHanzi-Beta),
+# không tự cập nhật. Workflow này KHÔNG tạo GitHub Release và không đăng gì công khai.
+# Tải file: trang PR -> tab Checks -> "Build Windows Beta (PR)" -> Summary -> Artifacts.
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'reference/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-beta-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate data
+        run: node scripts/validate_data.mjs
+
+      - name: Build Windows Beta installer
+        run: npm run electron:build:beta
+
+      - name: Name artifact after PR and commit
+        id: name
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $sha = "${{ github.event.pull_request.head.sha || github.sha }}".Substring(0, 7)
+          $pr = "${{ github.event.pull_request.number }}"
+          $tag = if ($pr) { "pr$pr-$sha" } else { $sha }
+          $file = "XueHanzi-Beta-Setup-v$v-$tag.exe"
+          Move-Item "release-beta/XueHanzi-Beta-Setup-v$v.exe" "release-beta/$file"
+          "file=$file" >> $env:GITHUB_OUTPUT
+          "artifact=xuehanzi-beta-$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Upload Beta installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: release-beta/${{ steps.name.outputs.file }}
+          retention-days: 14
+          compression-level: 0
+
+      - name: Write summary
+        shell: pwsh
+        run: |
+          @"
+          ## Bản thử XueHanzi Beta
+
+          File: ``${{ steps.name.outputs.file }}`` (tải ở mục **Artifacts** bên dưới, GitHub nén thành .zip, giữ 14 ngày).
+
+          - Cài song song với bản chính thức, mục riêng "XueHanzi Beta" trong Settings > Apps.
+          - Dữ liệu riêng: ``%APPDATA%\XueHanzi-Beta``. Không đụng tiến độ thật.
+          - Không tự cập nhật. Đây không phải bản phát hành.
+          "@ >> $env:GITHUB_STEP_SUMMARY
