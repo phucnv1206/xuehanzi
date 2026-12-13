@@ -1,34 +1,39 @@
 # AGENTS.md — XueHanzi Architecture, Guardrails & Safe-Extension Guide
 
-Complete engineering handbook for AI coding agents and team contributors maintaining, customizing, or releasing **XueHanzi** (`v1.9.3+`, MIT-licensed Vietnamese-UI Chinese learning **Windows x64 Desktop (Electron)** app — Windows-only by design: **HSK 3.0 Levels 1–9 New Standard**, 122 Structured Course Lessons, 480 Everyday Spoken Words, 176 Graded Short Readings, 36 Graded Listening Tracks, Offline Speaking Lab & Pronunciation Scoring via **Sherpa-ONNX**, Vietnamese ↔ Chinese Dictionary with Handwriting & Online Translate, Radicals (merged into Vocab), Grammar, Offline Khải/Hành Calligraphy, SM-2 SRS, 11 Quiz Modes, HSK 5-Skill Placement & Promotion Exams, 12 Preset Themes + Custom with WebGL/seasonal intros, and 2-Layer Guided Tours). HSK 2.0 has been completely removed (`v1.4.0+`), and standalone web browser usage is intentionally disabled in `src/main.tsx` (`DesktopOnlyNotice` when Electron preload bridges are absent).
+Complete engineering handbook for AI coding agents and team contributors maintaining, customizing, or releasing **XueHanzi** (`v1.10.0+`, MIT-licensed Vietnamese-UI Chinese learning **Windows x64 & macOS (`arm64`/`x64`) Desktop (Electron)** app: **HSK 3.0 Levels 1–9 New Standard**, 122 Structured Course Lessons, 480 Everyday Spoken Words, 176 Graded Short Readings, 36 Graded Listening Tracks, Offline Speaking Lab & Pronunciation Scoring via **Sherpa-ONNX**, Vietnamese ↔ Chinese Dictionary with Handwriting & Online Translate, Radicals (merged into Vocab), Grammar, Offline Khải/Hành Calligraphy, SM-2 SRS, 11 Quiz Modes, HSK 5-Skill Placement & Promotion Exams, 12 Preset Themes + Custom with WebGL/seasonal intros, and 2-Layer Guided Tours). HSK 2.0 has been completely removed (`v1.4.0+`), and standalone web browser usage is intentionally disabled in `src/main.tsx` (`DesktopOnlyNotice` when Electron preload bridges are absent).
 
 ---
 
 ## 1. Quick Orientation & Architecture Diagram
 
 - **Frontend**: React 19 + TypeScript 5.8 (`strict`) + Vite 6 (`manualChunks` code splitting + `__APP_VERSION__` from `package.json`) + Tailwind CSS 4 (`@tailwindcss/vite`) + `lucide-react` + `hanzi-writer`.
-- **Desktop**: Electron 45 (`electron/main.cjs` + `electron/preload.cjs` + `electron/splash.html`, Windows `AppUserModelId: com.xuehanzi.desktop`, zero-dependency GitHub Releases auto-updater → `phucnv1206/xuehanzi`, startup auto-check + hot `app.asar` update) + `electron-builder` 26 (`win32 x64` assisted NSIS installer `XueHanzi-Setup.exe`, `oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `compression: "maximum"`, `electronLanguages: ["vi", "en-US", "zh-CN"]`, `deleteAppDataOnUninstall: false`).
+- **Desktop**: Electron 45 (`electron/main.cjs` + `electron/preload.cjs` + `electron/splash.html`, Windows `AppUserModelId: com.xuehanzi.desktop`, zero-dependency GitHub Releases auto-updater → `phucnv1206/xuehanzi`, startup auto-check + hot `app.asar` update) + `electron-builder` 26:
+  - **Windows (`win32 x64`)**: assisted NSIS installer `XueHanzi-Setup-vX.Y.Z.exe` (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `compression: "maximum"`, `electronLanguages: ["vi", "en-US", "zh-CN"]`, `deleteAppDataOnUninstall: false`).
+  - **macOS (`darwin arm64` & `x64`)**: `dmg` (`XueHanzi-vX.Y.Z-mac-arm64.dmg` & `XueHanzi-vX.Y.Z-mac-x64.dmg`, `identity: null`, `build/icon-mac.png`, `build/entitlements.mac.plist`) built automatically on `macos-latest` via `.github/workflows/build-macos.yml`.
 - **License & Author**: MIT (`LICENSE` at repo root) with third-party attributions (`React`, `Electron`, `Hanzi Writer`, `MakeMeAHanzi`, `Lucide`, Google Fonts OFL). Contact: `phucnv126@gmail.com`. All UI text is natural Vietnamese.
 
 ```text
 +------------------------------------------------------------------------------+
-|  Windows Desktop Shell: electron/{main.cjs, preload.cjs, splash.html}        |
-|  - Single-instance lock | app.setName('XueHanzi') -> %APPDATA%\XueHanzi      |
+|  Desktop Shell: electron/{main.cjs, preload.cjs, splash.html}               |
+|  - Single-instance lock | app.setName('XueHanzi')                            |
+|    -> %APPDATA%\XueHanzi (Win) / ~/Library/Application Support/XueHanzi (Mac)  |
 |  - Startup Splash: frameless 420x270 splashWindow (splash.html?v=X.Y.Z)      |
 |    paints <100ms offline -> mainWindow (maximized, show:false) reveals once  |
 |    BOTH 'ready-to-show' & 'did-finish-load' fire (8s fallback) -> destroy    |
-|  - Low-RAM Windows Tray Mode: optional close-to-tray destroys mainWindow     |
+|  - Low-RAM Tray / Menu Bar Mode: optional close-to-tray destroys mainWindow  |
 |    (~30 MB RAM), native Tray menu with 10 daily words + 2-way sync           |
 |  - Privileged protocol: app://xuehanzi/  ---> serves dist/ (+ SPA fallback)  |
-|  - Preload IPC bridges (6 bridges):                                          |
+|  - Preload IPC bridges (7 bridges):                                          |
 |      * window.xuehanziUpdater (startup auto-check + app.asar hot-update via  |
-|        original-fs + detached wscript.exe/.vbs + PS .bak + /S fallback)      |
+|        original-fs + detached wscript.exe/.vbs + PS .bak + /S [Win] or       |
+|        /bin/sh + ad-hoc codesign + .dmg Finder mount [Mac])                  |
 |      * window.xuehanziTts     (Baidu Fanyi Mandarin -> Youdao -> Google MP3) |
 |      * window.xuehanziDict    (Google Handwriting + 3-provider Translate)    |
 |      * window.xuehanziTray    (Tray 10-word daily sync & window toggle)      |
 |      * window.xuehanziSpeech  (Sherpa-ONNX v2.0.3 ephemeral warm WS server:  |
-|        SenseVoice & Paraformer-zh in %APPDATA%\XueHanzi\speech\, 0 MB idle)  |
+|        SenseVoice & Paraformer-zh in userData/speech/, win-x64 & osx-arm64/x64)|
 |      * window.xuehanziMemory  (memory:trim on-demand renderer/main trim)     |
+|      * window.xuehanziPlatform (platform, arch, isMac, isWindows)            |
 |  - BrowserWindow 1280x820 (min 960x640), sandbox:true, contextIsolation:true |
 +--------------------------------------+---------------------------------------+
                                        | loads app://xuehanzi/index.html
@@ -66,7 +71,7 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 |  - listeningTracks.ts (36 tracks, 196 l) |  |  - dictionary.ts (lazy index)  |
 |  - readingHsk30_1..9.ts (176 passages)   |  |  - tts.ts (IPC MP3 + LRU + WS) |
 |  - charInfo.ts (3,026 map / 3,020 CJK)   |  |  - speechScoring.ts +          |
-|  - grammar.ts (78) | sentenceOrders (60) |  |    pronunciationAnalysis.ts    |
+|  - grammar.ts (78) | sentenceOrders (110)|  |    pronunciationAnalysis.ts    |
 |  - specialNotes.ts (61) | tourGuides (13)|  |  - micDevice.ts (DSP + mic)    |
 +------------------------------------------+  |  - soundEffects.ts | pinyin.ts |
                                               |  - dailyTrayWords.ts (10/day)  |
@@ -80,7 +85,7 @@ Complete engineering handbook for AI coding agents and team contributors maintai
 ## 2. Golden Rules — Non-Negotiable Invariants ("DO NOT BREAK")
 
 1. **Persistence Contract (`xuehanzi_progress_v1` & `app://xuehanzi`)**:
-   - NEVER rename `STORAGE_KEY = 'xuehanzi_progress_v1'` in `src/store/useProgressStore.ts` or change `APP_SCHEME`/`APP_HOST` (`app://xuehanzi`) or `app.setName('XueHanzi')` in `electron/main.cjs`. User progress lives in `%APPDATA%\XueHanzi` (`Local Storage\leveldb`, `tray-state.json`, `speech\`) bound to that exact origin and MUST survive installer upgrades and uninstalls (`deleteAppDataOnUninstall: false`).
+   - NEVER rename `STORAGE_KEY = 'xuehanzi_progress_v1'` in `src/store/useProgressStore.ts` or change `APP_SCHEME`/`APP_HOST` (`app://xuehanzi`) or `app.setName('XueHanzi')` in `electron/main.cjs`. User progress lives in `%APPDATA%\XueHanzi` (Windows) / `~/Library/Application Support/XueHanzi` (macOS) (`Local Storage\leveldb`, `tray-state.json`, `speech\`) bound to that exact origin and MUST survive installer upgrades and uninstalls (`deleteAppDataOnUninstall: false`).
    - Preserve all 9 `localStorage` keys (`xuehanzi_progress_v1`, `xuehanzi_settings_v1`, `xuehanzi_daily10_v1`, `xuehanzi_onboarding_v1`, `xuehanzi_tours_seen_v1`, `xuehanzi_dict_history_v1`, `xuehanzi_speech_model_v1`, `xuehanzi_mic_device_v1`, `xuehanzi_dsp_filter_v1`).
    - NEVER delete existing keys in `StoredProgressData`. Any new top-level or `WordProgress` fields MUST be optional/defaulted safely in both `loadFromStorage()` and `createEmptyState()`.
    - ALWAYS mutate store state through `commit(...)` so `localStorage.setItem` runs synchronously on every user click.
@@ -98,18 +103,20 @@ Complete engineering handbook for AI coding agents and team contributors maintai
    - Whenever new CJK chars are added to `src/data/charInfo.ts`, run `npm.cmd run bundle:hanzi` (also runs automatically during `prebuild`) so `public/hanzi-data/` stays synced.
 5. **Electron Packaging, Splash, Auto-Updater, Speech & UI Theme Rules**:
    - `package.json` `"build.files"` intentionally includes `"dist/**/*"`, `"electron/**/*"`, `"build/icon.png"`, `"LICENSE"`, and `"!node_modules/**/*"` with `"npmRebuild": false` because Vite bundles all frontend dependencies into `dist/` and `electron/{main.cjs,preload.cjs}` use ONLY Node/Electron built-ins (`fs`, `original-fs`, `path`, `electron`, `http`, `child_process`, etc.). NEVER `require()` an npm package inside `electron/` unless you also update `"build.files"`.
-   - **Sherpa-ONNX Speech Engine & RAM Isolation**: Native speech binaries (`sherpa-onnx-v2.0.3`, `sherpa-onnx-offline-websocket-server.exe`, `sherpa-onnx-offline.exe`) and ASR models (`sensevoice`, `paraformer-zh`) are downloaded on demand into `%APPDATA%\XueHanzi\speech\{sherpa-bin,sherpa-models}` — NEVER bundle speech binaries/models into `app.asar`. Keep ephemeral server auto-kill on idle/tab leave (0 MB idle RAM) and legacy v1.8.x Whisper model cleanup intact.
-   - **ASAR Hot-Update Rule (`original-fs` + `wscript.exe`)**: Electron patches Node `fs` so `.asar` paths behave as read-only virtual filesystems (`fs.accessSync(..., W_OK)` throws `EACCES`). ALWAYS use Electron built-in `require('original-fs')` for real-disk `resources/app.asar` writability probes, `.asar` streaming, and magic-header validation (`04 00 00 00`). Launch the swap PowerShell script via detached `System32\wscript.exe //nologo <utf16le-bom.vbs>` (NOT direct `powershell.exe` / `cmd /c start`, which Windows kills on parent Electron exit), use cross-drive `Copy-Item` + `Remove-Item`, preserve `.bak` rollback + auto-relaunch, and keep silent `/S /D=<installDir>` installer fallback when `resources/` is non-writable.
-   - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC bridges: `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
+   - **Sherpa-ONNX Speech Engine & RAM Isolation**: Native speech binaries (`sherpa-onnx-v2.0.3` `win-x64` on Windows; `osx-arm64` / `osx-x64` on macOS, preserving `bin/` + `lib/*.dylib` + `DYLD_LIBRARY_PATH` + `askForMediaAccess('microphone')` TCC prompt) and ASR models (`sensevoice`, `paraformer-zh`) are downloaded on demand into `app.getPath('userData')/speech/{sherpa-bin,sherpa-models}` — NEVER bundle speech binaries/models into `app.asar`. Keep ephemeral server auto-kill on idle/tab leave (0 MB idle RAM) and legacy v1.8.x Whisper model cleanup intact.
+   - **ASAR Hot-Update Rule (`original-fs` + `wscript.exe` / macOS `/bin/sh`)**: Electron patches Node `fs` so `.asar` paths behave as read-only virtual filesystems (`fs.accessSync(..., W_OK)` throws `EACCES`). ALWAYS use Electron built-in `require('original-fs')` for real-disk `resources/app.asar` writability probes, `.asar` streaming, and magic-header validation (`04 00 00 00`). On Windows, launch the swap PowerShell script via detached `System32\wscript.exe //nologo <utf16le-bom.vbs>` (NOT direct `powershell.exe` / `cmd /c start`, which Windows kills on parent Electron exit), use cross-drive `Copy-Item` + `Remove-Item`, preserve `.bak` rollback + auto-relaunch, and keep silent `/S /D=<installDir>` installer fallback when `resources/` is non-writable. On macOS, strictly isolate `darwin` branches (`/bin/sh` swap + `xattr -dr com.apple.quarantine` + ad-hoc `codesign --force --deep --sign -` + `.dmg` Finder fallback, skipping AppTranslocation) so Windows behavior never regresses.
+   - Keep `electron/preload.cjs` strictly `contextIsolation: true` + `sandbox: true` compatible (only exposing narrow IPC bridges: `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory`, `window.xuehanziPlatform`), and keep strict host allowlist validation (`github.com/phucnv1206/xuehanzi/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) in `updater:download-and-install` and `updater:open-releases`.
    - **Dark/Tinted Theme `.bg-white` Override Guard**: `src/index.css` overrides `.bg-white` across themes (e.g., `ink-wash`, `sepia`, `slate-dark`, `midnight-ink`). Any scannable image (like `public/assets/donate-qr.jpg` in `SettingsDrawer.tsx`) MUST wrap `<img>` with inline `style={{ backgroundColor: '#FFFFFF' }}` so banking apps always read pure `#FFFFFF` contrast.
    - Keep `electron/splash.html` 100% self-contained offline (inline CSS/SVG, zero external fonts/URLs) so the splash paints in <100ms, and preserve `mainWindow` reveal synchronization (`ready-to-show` + `did-finish-load` + `8000ms` fallback) before `destroySplash()`.
    - Keep assisted NSIS installer settings (`oneClick: false`, `allowToChangeInstallationDirectory: true`, `allowElevation: true`, `perMachine: false`, `deleteAppDataOnUninstall: false`), `"electronLanguages": ["vi", "en-US", "zh-CN"]`, and `"compression": "maximum"`.
    - Add new static file extensions (e.g. `.mp3`, `.ogg`, `.wav`) to `MIME_TYPES` in `electron/main.cjs` or Electron will serve them as `application/octet-stream`.
    - Keep root `LICENSE` (MIT + `THIRD-PARTY NOTICES`), `"license": "MIT"` in `package.json`, `public/assets/donate-qr.jpg`, `phucnv126@gmail.com`, and `AboutLicenseModal.tsx` intact when customizing.
-6. **Mandatory Detailed Changelog & Clean Releases (`.asar` + `.exe` ONLY)**:
-   - Every time you commit a new version (`vX.Y.Z`) or publish a GitHub Release, write a clear summary of changes in **both** the `git commit` body and the GitHub Release notes (unless the user explicitly specifies concise release notes).
-   - GitHub Releases ship ONLY **2 compiled assets**: `app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe` (**NO `.zip` files**).
-   - NEVER commit binary build artifacts (`release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, `*.exe`) into Git — they belong strictly to **GitHub Releases**.
+6. **Mandatory Detailed Changelog & Clean Releases (4 Assets: `.asar` + `.exe` + 2 `.dmg`, NO `.zip`)**:
+   - Every time you commit a new version (`vX.Y.Z`) or publish a GitHub Release, write a clear summary of changes in **both** the `git commit` body and the GitHub Release notes (including the 1-step macOS Gatekeeper unlock instruction `xattr -cr /Applications/XueHanzi.app` / *System Settings → Privacy & Security → Open Anyway*).
+   - GitHub Releases ship **4 compiled assets** (**NO `.zip` files**):
+     - Built locally on Windows & uploaded before publishing: `app-vX.Y.Z.asar` (cross-platform hot-update) and `XueHanzi-Setup-vX.Y.Z.exe` (Windows x64 NSIS installer).
+     - Built & attached automatically by `.github/workflows/build-macos.yml` (`npm run electron:build:mac` with `--publish never`) when the non-prerelease GitHub Release is published: `XueHanzi-vX.Y.Z-mac-arm64.dmg` (Apple Silicon) and `XueHanzi-vX.Y.Z-mac-x64.dmg` (Intel).
+   - NEVER commit binary build artifacts (`release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, `*.exe`, `*.dmg`) into Git — they belong strictly to **GitHub Releases**.
    - `scripts/post_electron_build.mjs` runs automatically at the end of `npm.cmd run electron:build` to delete older versioned artifacts in `release/` so disk usage stays lean.
 7. **Fork / Derivative App Identity & Auto-Updater Isolation (MANDATORY for Forks)**:
    - If an agent or developer forks XueHanzi to build/distribute a **separate derivative app**, they **MUST** replace ALL upstream identity & update targets BEFORE building or shipping:
@@ -133,6 +140,8 @@ npm.cmd run bundle:hanzi        # Copy all CJK stroke JSONs -> public/hanzi-data
 npm.cmd run build               # prebuild (bundle:hanzi) -> tsc -b -> vite build (0 errors required)
 npm.cmd run electron:dev        # Launch Electron against app://xuehanzi/ (or $env:ELECTRON_DEV_URL)
 npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copies XueHanzi-Setup.exe + app-vX.Y.Z.asar & auto-prunes older release/*)
+# On macOS (or GitHub Actions macos-latest via .github/workflows/build-macos.yml):
+npm run electron:build:mac      # build -> electron-builder --mac dmg --arm64 --x64 --publish never
 ```
 
 > **Windows Live Preview & NSIS Notes**:
@@ -141,16 +150,17 @@ npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copi
 
 ---
 
-## 4. Complete File Map & Public API Reference (`v1.9.3`)
+## 4. Complete File Map & Public API Reference (`v1.10.0`)
 
 | Path | Responsibility & Key Exports |
 | --- | --- |
-| `LICENSE`, `package.json`, `vite.config.ts` | MIT license (`phucnv126`) + notices; build scripts (`electron:build` includes `post_electron_build.mjs`), win32 x64 `electron-builder` config, `__APP_VERSION__` define, `manualChunks` code splitting. |
-| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → maximized `mainWindow`, low-RAM Windows Tray mode (`%APPDATA%\XueHanzi\tray-state.json`), `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, `tts:synthesize` IPC (Baidu Fanyi → Youdao → Google), `dict:handwriting` & `dict:translate` IPC, `speech:*` IPC (Sherpa-ONNX `sherpa-onnx-v2.0.3` SenseVoice & Paraformer-zh warm server + auto-idle-kill + v1.8.x model cleanup), `memory:trim` IPC, zero-dep GitHub Releases updater (`updater:check`, `updater:download-and-install` via `original-fs` + `wscript.exe` `.vbs` swap + `/S` fallback, `updater:open-releases`). |
-| `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory` (typed in `src/vite-env.d.ts`). |
+| `LICENSE`, `package.json`, `vite.config.ts` | MIT license (`phucnv126`) + notices; build scripts (`electron:build` includes `post_electron_build.mjs`; `electron:build:mac` runs `--mac dmg --arm64 --x64 --publish never`), `win32 x64` & `darwin arm64/x64` `electron-builder` config, `__APP_VERSION__` define, `manualChunks` code splitting. |
+| `.github/workflows/build-macos.yml` | GitHub Actions workflow (`macos-latest`) triggered on `release: [published]` (or `workflow_dispatch`) to build `XueHanzi-vX.Y.Z-mac-{arm64,x64}.dmg` and upload them via `gh release upload --clobber`. |
+| `electron/main.cjs` | Single-instance lock, frameless `splashWindow` → maximized `mainWindow`, low-RAM Tray / macOS Menu Bar mode (`userData/tray-state.json`), `app://xuehanzi/` protocol + path-traversal guard + `MIME_TYPES`, `tts:synthesize` IPC (Baidu Fanyi → Youdao → Google), `dict:handwriting` & `dict:translate` IPC, `speech:*` IPC (Sherpa-ONNX `sherpa-onnx-v2.0.3` SenseVoice & Paraformer-zh warm server, `win-x64` & `osx-arm64/x64` + macOS `askForMediaAccess`), `memory:trim` IPC, zero-dep GitHub Releases updater (`updater:check` for `.exe`/`.dmg`/`.asar`, `updater:download-and-install` via `original-fs` + `wscript.exe`/`.dmg`/`/bin/sh` + `codesign`, `updater:open-releases`). |
+| `electron/preload.cjs` | Context-isolated, sandbox-safe preload exposing `window.xuehanziUpdater`, `window.xuehanziTts`, `window.xuehanziDict`, `window.xuehanziTray`, `window.xuehanziSpeech`, `window.xuehanziMemory`, `window.xuehanziPlatform` (typed in `src/vite-env.d.ts`). |
 | `electron/splash.html` | Self-contained offline startup splash (`420×270`, `#FAF8F5` card, inline SVG `#C83E37` seal `学`, dynamic `?v=` version pill with static fallback text). |
-| `build/icon.{png,ico}` | 256×256 PNG + multi-res ICO (16..256px) cinnabar `#C83E37` seal with STKaiti `学`. |
-| `scripts/validate_data.mjs` | Zero-dep validator checking 10,969 HSK 3.0 L1–9 words, 122 course lessons, 480 daily-life words (12 themes × 40), 176 reading passages (L1–4: 19/lvl, L5–9: 20/lvl), 36 listening tracks (4/lvl, 196 lines, 93 questions), 3,020/3,020 CJK chars (3,026 `charInfo` entries), 78 grammar points, 60 sentence orders, 61 special notes. |
+| `build/icon.{png,ico}`, `build/icon-mac.png`, `build/entitlements.mac.plist` | 256×256 PNG + multi-res ICO for Windows; 1024×1024 Dock-padded PNG + Apple entitlements (`audio-input`, JIT, network client) for macOS. |
+| `scripts/validate_data.mjs` | Zero-dep validator checking 10,969 HSK 3.0 L1–9 words, 122 course lessons, 480 daily-life words (12 themes × 40), 176 reading passages (L1–4: 19/lvl, L5–9: 20/lvl), 36 listening tracks (4/lvl, 196 lines, 93 questions), 3,020/3,020 CJK chars (3,026 `charInfo` entries), 78 grammar points, 110 sentence orders, 61 special notes. |
 | `scripts/bundle_hanzi_data.mjs` | Extracts all CJK keys from `src/data/charInfo.ts` and copies stroke JSONs from `node_modules/hanzi-writer-data` into `public/hanzi-data/` (auto-runs in `prebuild`). |
 | `scripts/post_electron_build.mjs` | Post-build hook copying `release/XueHanzi-Setup-v<v>.exe` → root `XueHanzi-Setup.exe`, `win-unpacked/resources/app.asar` → `release/app-v<v>.asar`, and deleting older versioned `release/` files. |
 | `public/assets/donate-qr.jpg` | Developer BIDV VietQR image rendered inside `SettingsDrawer.tsx` (`support` tab). |
@@ -192,12 +202,17 @@ npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copi
 2. Add any new field as optional/defaulted defensively in BOTH `createEmptyState()` AND `loadFromStorage()`.
 3. ALWAYS update through `commit((prev) => ({ ...prev, ... }))` in `src/store/useProgressStore.ts`.
 
-### Playbook 5: Versioning, Detailed Git Commit & GitHub Release Workflow (`.asar` + `.exe` ONLY)
+### Playbook 5: Versioning, Detailed Git Commit & GitHub Release Workflow (Windows `.exe`/`.asar` + macOS `.dmg`)
 
 > [!IMPORTANT]
 > **Git Repo vs. GitHub Releases — Critical Rule for All Contributors**:
-> - **DO NOT** `git add` or commit `release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, or `*.asar`. They are ignored in `.gitignore` (and GitHub rejects files >100 MB in Git history).
-> - **Commit ONLY source code, data `.ts`, scripts, and config files** to `main`, create a version tag `vX.Y.Z`, and upload **ONLY 2 compiled release assets** (`app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe`) to **GitHub Releases** — **NEVER create or upload `.zip` files**.
+> - **DO NOT** `git add` or commit `release/`, `dist/`, `public/hanzi-data/`, `XueHanzi-Setup.exe`, `*.asar`, `*.exe`, or `*.dmg`. They are ignored in `.gitignore` (and GitHub rejects files >100 MB in Git history).
+> - **Commit ONLY source code, data `.ts`, scripts, and config files** to `main`, create a version tag `vX.Y.Z`, and push **before** publishing the GitHub Release so `.github/workflows/build-macos.yml` builds from the exact commit.
+> - **GitHub Releases ship 4 compiled assets (NEVER `.zip`)**:
+>   1. `app-vX.Y.Z.asar` (uploaded from Windows build — shared hot-update for Windows & macOS)
+>   2. `XueHanzi-Setup-vX.Y.Z.exe` (uploaded from Windows build)
+>   3. `XueHanzi-vX.Y.Z-mac-arm64.dmg` (auto-built & attached by GitHub Actions)
+>   4. `XueHanzi-vX.Y.Z-mac-x64.dmg` (auto-built & attached by GitHub Actions)
 > - `npm.cmd run electron:build` runs `scripts/post_electron_build.mjs` automatically, copying root `XueHanzi-Setup.exe` & `release/app-vX.Y.Z.asar` and auto-pruning older versioned files in `release/`.
 
 #### Step-by-Step Release Checklist (`vX.Y.Z`)
@@ -205,7 +220,7 @@ npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copi
 1. **Bump Version**:
    - Update `"version": "X.Y.Z"` in `package.json`.
    - Update the fallback version text in `electron/splash.html` (e.g. `vX.Y.Z`).
-2. **Validate & Build Desktop Artifacts** (close any running `XueHanzi.exe` first):
+2. **Validate & Build Windows Desktop Artifacts** (close any running `XueHanzi.exe` first):
    ```powershell
    $env:PATH = "$env:LOCALAPPDATA\Programs\nodejs;$env:PATH"
    node scripts/validate_data.mjs   # MUST exit 0 with 0 errors
@@ -213,10 +228,10 @@ npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copi
    $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
    Get-ChildItem "release/app-v$v.asar", "release/XueHanzi-Setup-v$v.exe" | Select-Object Name, Length
    ```
-   Verify **ONLY the 2 release assets** for `vX.Y.Z` exist (and no stale versioned artifacts remain in `release/`):
-   - `release/app-vX.Y.Z.asar` (~17 MB — fast in-app hot-update via `original-fs` + PowerShell `.bak` swap)
-   - `release/XueHanzi-Setup-vX.Y.Z.exe` (~112 MB — full NSIS installer + silent `/S /D=<installDir>` fallback)
-3. **Commit Source Code with Changelog & Tag `vX.Y.Z`**:
+   Verify the 2 Windows assets for `vX.Y.Z` exist (and no stale versioned artifacts remain in `release/`):
+   - `release/app-vX.Y.Z.asar` (~18 MB — fast in-app hot-update on Windows & macOS)
+   - `release/XueHanzi-Setup-vX.Y.Z.exe` (~113 MB — full NSIS installer + silent `/S /D=<installDir>` fallback)
+3. **Commit Source Code with Changelog & Tag `vX.Y.Z` (Push BEFORE Creating Release)**:
    Check `git status` first to confirm no binary/build files are staged. On PowerShell, **always use single-quoted here-string `@'...'@`** (NOT `@"..."@`, which corrupts backticks):
    ```powershell
    git status
@@ -230,24 +245,18 @@ npm.cmd run electron:build      # build -> NSIS -> post_electron_build.mjs (copi
    '@
    git commit -m "release: vX.Y.Z — <tổng quan ngắn gọn>" -m $body
    git tag -a "vX.Y.Z" -m "XueHanzi vX.Y.Z — <tổng quan ngắn gọn>"
-   git push origin main
-   git push origin "vX.Y.Z"
+   git push origin main --follow-tags
    ```
    > **Security Note**: Never hardcode a GitHub Personal Access Token (PAT) in `.git/config` or commit files. Use Windows Credential Manager (`git push`) or inject an auth header transiently at runtime.
-4. **Publish GitHub Release (`vX.Y.Z` on `phucnv1206/xuehanzi`) & Upload the 2 Assets**:
-   - **Option A — GitHub CLI (`gh`)** (if installed):
-     ```powershell
-     gh release create "vX.Y.Z" `
-       "release/app-vX.Y.Z.asar" `
-       "release/XueHanzi-Setup-vX.Y.Z.exe" `
-       --title "XueHanzi vX.Y.Z" `
-       --notes "Mô tả thay đổi..."
-     ```
-   - **Option B — GitHub Web UI**: Open `https://github.com/phucnv1206/xuehanzi/releases/new`, choose tag `vX.Y.Z`, fill in the release notes, upload `app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe`, and click **Publish release**.
-   - **Option C — GitHub REST API via Node + `curl.exe` (when `gh` is not installed)**:
-     Fetch the token transiently in memory using Node `execFileSync('git', ['credential', 'fill'], { input: 'protocol=https\nhost=github.com\n\n', encoding: 'utf8' })` (never log/print the token; note direct PowerShell piping into `git credential fill` hits CRLF parsing issues), create the release via `POST https://api.github.com/repos/phucnv1206/xuehanzi/releases`, and upload the 2 binary files using `curl.exe --fail --data-binary @<file>` (`Content-Type: application/octet-stream`).
-5. **Post-Release Sanity Check**:
-   - Confirm `https://github.com/phucnv1206/xuehanzi/releases/tag/vX.Y.Z` shows the release notes and **2 downloadable assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe` — no `.zip`), as the in-app auto-updater matches both filenames by exact convention.
+4. **Create Draft Release → Upload 2 Windows Assets → Publish (`vX.Y.Z` on `phucnv1206/xuehanzi`)**:
+   - **Why Draft first?** Creating the release as `draft: true`, uploading `app-vX.Y.Z.asar` and `XueHanzi-Setup-vX.Y.Z.exe`, and then `PATCH`ing `draft: false` (`prerelease: false`) ensures `release: [published]` fires once with Windows assets already present while `.github/workflows/build-macos.yml` builds and attaches the 2 `.dmg` files (~2–3 minutes).
+   - Always include in the release notes: changelog for Windows & macOS + the 1-step Gatekeeper unlock note (`System Settings → Privacy & Security → Open Anyway` or `xattr -cr /Applications/XueHanzi.app`).
+   - **Option A — GitHub REST API via Node + `curl.exe` (recommended on Windows when `gh` is not installed)**:
+     Fetch the token transiently in memory using `execFileSync('git', ['credential', 'fill'], { input: 'protocol=https\nhost=github.com\n\n', encoding: 'utf8' })` (never log/print the token), `POST .../releases` with `draft: true`, upload the 2 Windows binary files via `curl.exe --fail --data-binary @<file>` (`Content-Type: application/octet-stream`), then `PATCH .../releases/<id>` with `{ "draft": false }`.
+   - **Option B — GitHub Web UI / CLI (`gh`)**: Create draft release at `https://github.com/phucnv1206/xuehanzi/releases/new` for tag `vX.Y.Z`, attach `app-vX.Y.Z.asar` + `XueHanzi-Setup-vX.Y.Z.exe`, then click **Publish release**.
+5. **Post-Release & macOS CI Sanity Check**:
+   - Monitor the `Build macOS DMG` workflow run (`GET /repos/phucnv1206/xuehanzi/actions/workflows/build-macos.yml/runs`) until `conclusion === "success"`. (If needed, re-trigger via `workflow_dispatch` with input `release_tag: "vX.Y.Z"`.)
+   - Confirm `https://github.com/phucnv1206/xuehanzi/releases/tag/vX.Y.Z` shows the release notes and **all 4 downloadable assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`, `XueHanzi-vX.Y.Z-mac-arm64.dmg`, `XueHanzi-vX.Y.Z-mac-x64.dmg` — no `.zip`), as the in-app auto-updater matches these filenames by exact convention.
 
 ---
 
@@ -277,4 +286,4 @@ Before declaring any change or release complete, verify ALL of the following:
 - [ ] `npm.cmd run build` (`bundle:hanzi` + `tsc -b` + `vite build`) exits `0` with **0 TypeScript / Vite errors**.
 - [ ] New/modified pages smoke-tested in Electron with **0 console errors, 0 page exceptions, 0 failed network requests** (verifying `app://xuehanzi/hanzi-data/<char>.json` returns `200 OK` offline).
 - [ ] `localStorage` persistence verified across reload/restart on `xuehanzi_progress_v1` (existing user data still loads without error).
-- [ ] If shipping a new version (`vX.Y.Z`): `npm.cmd run electron:build` succeeds and auto-prunes old `release/` artifacts, release notes + `git commit` written cleanly, tag `vX.Y.Z` pushed, and **ONLY the 2 assets** (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`) uploaded to GitHub Releases.
+- [ ] If shipping a new version (`vX.Y.Z`): `npm.cmd run electron:build` succeeds and auto-prunes old `release/` artifacts, release notes + `git commit` written cleanly, tag `vX.Y.Z` + `main` pushed, Draft Release created → Windows assets (`app-vX.Y.Z.asar`, `XueHanzi-Setup-vX.Y.Z.exe`) uploaded → Release published, and GitHub Actions `Build macOS DMG` finishes `success` attaching `XueHanzi-vX.Y.Z-mac-arm64.dmg` & `XueHanzi-vX.Y.Z-mac-x64.dmg` (4 assets total, no `.zip`).
