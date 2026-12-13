@@ -44,21 +44,44 @@ const TTS_MAX_CHARS = 300;
 const TTS_BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
+// Bản Beta (đóng gói bằng `npm run electron:build:beta`, xem electron-builder.beta.cjs)
+// được đánh dấu bằng trường "xuehanziChannel": "beta" trong package.json đóng gói kèm.
+// Bản chính thức không có trường này nên IS_BETA_BUILD = false và mọi thứ như cũ.
+const IS_BETA_BUILD = (() => {
+  try {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(app.getAppPath(), 'package.json'), 'utf8'),
+    );
+    return pkg.xuehanziChannel === 'beta';
+  } catch {
+    return false;
+  }
+})();
+const APP_DISPLAY_NAME = IS_BETA_BUILD ? 'XueHanzi Beta' : 'XueHanzi';
+
 // Ensure consistent %APPDATA%\XueHanzi storage directory across installs/upgrades
 app.setName('XueHanzi');
 
-// Bản chạy từ mã nguồn (npm run electron:dev, chưa đóng gói) lưu dữ liệu riêng ở
-// %APPDATA%\XueHanzi-Dev để thử code không làm hỏng tiến độ của bản đã cài.
-// Bản đã cài (app.isPackaged) vẫn dùng %APPDATA%\XueHanzi như cũ.
-// Riêng mô hình giọng nói (speech\) vẫn dùng chung thư mục của bản đã cài để
-// khỏi phải tải lại vài trăm MB (xem getSpeechBaseDir).
+// Thư mục dữ liệu theo từng kiểu chạy (bản chính thức KHÔNG đổi):
+// - Bản chính thức đã cài: %APPDATA%\XueHanzi (như cũ).
+// - Bản Beta đã cài:       %APPDATA%\XueHanzi-Beta (tách hẳn, kể cả mô hình giọng nói).
+// - Chạy từ mã nguồn (npm run electron:dev, chưa đóng gói): %APPDATA%\XueHanzi-Dev,
+//   riêng mô hình giọng nói (speech\) dùng chung thư mục của bản chính thức để
+//   khỏi phải tải lại vài trăm MB (xem getSpeechBaseDir).
 const SHARED_USER_DATA_DIR = app.getPath('userData');
-if (!app.isPackaged) {
+if (IS_BETA_BUILD) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'XueHanzi-Beta'));
+} else if (!app.isPackaged) {
   app.setPath('userData', path.join(app.getPath('appData'), 'XueHanzi-Dev'));
 }
+const SPEECH_USER_DATA_DIR = app.isPackaged
+  ? app.getPath('userData')
+  : SHARED_USER_DATA_DIR;
 
 if (process.platform === 'win32') {
-  app.setAppUserModelId('com.xuehanzi.desktop');
+  app.setAppUserModelId(
+    IS_BETA_BUILD ? 'com.xuehanzi.desktop.beta' : 'com.xuehanzi.desktop',
+  );
 }
 
 // Chromium & V8 memory-reduction switches (must run before app.whenReady)
@@ -493,6 +516,25 @@ function registerUpdaterIpc() {
     const currentVersion = app.getVersion();
     const hotUpdateEligible = canHotUpdateNow();
 
+    // Bản Beta không tự cập nhật: nếu không, nó sẽ tải bản chính thức về đè lên
+    // code đang thử.
+    if (IS_BETA_BUILD) {
+      return {
+        status: 'up-to-date',
+        currentVersion,
+        latestVersion: currentVersion,
+        releaseUrl: GITHUB_RELEASES_URL,
+        releaseNotes: '',
+        downloadUrl: '',
+        assetName: '',
+        assetSize: 0,
+        asarUrl: '',
+        asarName: '',
+        asarSize: 0,
+        canHotUpdate: false,
+      };
+    }
+
     try {
       const userAgent = `XueHanzi/${currentVersion}`;
       const tagRe = /\/releases\/tag\/([^/?#]+)$/;
@@ -731,6 +773,9 @@ function registerUpdaterIpc() {
   ipcMain.handle(
     'updater:download-and-install',
     async (_event, payload = {}) => {
+      if (IS_BETA_BUILD) {
+        return { ok: false, error: 'Bản Beta không tự cập nhật.' };
+      }
       if (isDownloadingUpdate) {
         return { ok: false, error: 'Đang tải bản cập nhật...' };
       }
@@ -1713,7 +1758,7 @@ function ensureTray() {
   }
   const icon = getTrayIconImage();
   tray = new Tray(icon);
-  tray.setToolTip('XueHanzi — 10 từ gợi ý mỗi ngày');
+  tray.setToolTip(`${APP_DISPLAY_NAME} — 10 từ gợi ý mỗi ngày`);
   refreshTrayMenu();
   if (process.platform !== 'darwin') {
     tray.on('click', () => {
@@ -1849,7 +1894,7 @@ let warmServerIdleTimer = null;
 let warmServerStartingPromise = null;
 
 function getSpeechBaseDir() {
-  return path.join(SHARED_USER_DATA_DIR, 'speech');
+  return path.join(SPEECH_USER_DATA_DIR, 'speech');
 }
 
 function getSpeechBinDir() {
@@ -3368,7 +3413,7 @@ function createMainWindow() {
     height: 820,
     minWidth: 960,
     minHeight: 640,
-    title: 'XueHanzi — Học tiếng Trung',
+    title: `${APP_DISPLAY_NAME} — Học tiếng Trung`,
     autoHideMenuBar: true,
     backgroundColor: '#FAF8F5',
     show: false,
